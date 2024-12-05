@@ -1,0 +1,203 @@
+import { StyleSheet, Image, ImageBackground, ImageStyle, Pressable, StyleProp, View, Text, TextStyle, useColorScheme, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { RootStackParamList } from '@/constants/RootStackParamList';
+import { useEffect, useState } from 'react';
+import * as Font from 'expo-font';
+import { Button, TextInput } from 'react-native-paper';
+import axios from 'axios';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+// import { Button } from "@react-native-material/core";
+
+import { PageDarkStyle, PageLightStyle, ROOT_FONT_FAMILY } from '@/constants/RootStyles';
+import { ThemeStyles } from '@/constants/Theme';
+
+type Props = NativeStackScreenProps<RootStackParamList, 'Register'>;
+
+export default function RegisterScreen({navigation}:Props) {
+  const theme = useColorScheme();
+  const [fontsLoaded, setFontsLoaded] = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [formValid, setFormValid] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [passwordVisible, setPasswordVisible] = useState(false)
+  const [confirmPasswordVisible, setConfirmPasswordVisible] = useState(false)
+
+  useEffect(() => {
+    async function loadFonts() {
+      const _user_token = await AsyncStorage.getItem('_user_token');
+      if (_user_token) {
+        navigation.navigate('Home')  
+        return;
+      }
+      await Font.loadAsync({
+        'PlayfairDisplay-Regular': require('@/assets/fonts/PlayfairDisplay-Regular.ttf'),
+      });
+      setFontsLoaded(true);
+    }
+    loadFonts();
+  }, []);
+
+  useEffect(() => {
+    // is Form Valid
+    let temp_form_valid = true
+    // to do email validation
+    if (email === '') {
+      temp_form_valid = false;
+    }
+    if (password !== confirmPassword) {
+      temp_form_valid = false;
+    }
+    setFormValid(temp_form_valid)
+  }, [email, password, confirmPassword])
+
+  const onRegister = () => {
+    if (!email || !password) {
+      alert('Please enter both Username or Email Address & Password')
+      return
+    }
+    setLoading(true)
+    axios.post(process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v1/register`, {
+      email,
+      password
+    }).then(async (res)=>{
+      let _data = res.data
+      if (!_data.success) {
+        alert(_data.error)
+        return
+      }
+      await AsyncStorage.setItem('_user', JSON.stringify(_data.user));
+      await AsyncStorage.setItem('_user_token', _data.token);
+      await AsyncStorage.setItem('_user_application_password', _data.application_password);
+      navigation.replace('Home')  
+      console.log(res.data)
+    }).catch(err=>{
+      alert('Error!! Please check your internet connection & try again')
+      console.log(err)
+    }).finally(()=>{
+      setLoading(false)
+    })
+  }
+
+  if (!fontsLoaded) {
+    return null
+  }
+  
+  return (
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+    <ImageBackground
+      source={(theme == 'dark' ? require('@/assets/images/black-marble-gold-accents.jpeg') : require('@/assets/images/white-marble-gold-accents.jpeg'))}
+      resizeMode="cover" // Or "contain" to fit the image within the view
+    >
+      <ScrollView
+        style={(theme == 'dark' ? PageDarkStyle : PageLightStyle)}>
+        <Text style={(theme == 'dark' ? HeadingStyle : HeadingStyleDark)}>LUX</Text>
+        <Image 
+          source={require('@/assets/images/lux-logo.png')}
+          resizeMode='contain'
+          style={styles.logo}
+        />
+        <View
+          style={{
+            marginHorizontal: 16,
+          }}>
+          <TextInput
+            onChangeText={setEmail}
+            value={email}
+            label='Email Address'
+            style={(theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight)}
+            placeholderTextColor="#000000"
+          />
+          <TextInput
+            onChangeText={setPassword}
+            secureTextEntry={!passwordVisible}
+            value={password}
+            label='Password'
+            placeholderTextColor="#000000"
+            style={(theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight)}
+            right={
+              <TextInput.Icon 
+                icon={passwordVisible ? 'eye' : 'eye-off'}
+                onPress={()=>{
+                  setPasswordVisible((!passwordVisible))
+                }}
+              />}
+          />
+          <TextInput
+            onChangeText={setConfirmPassword}
+            secureTextEntry={!confirmPasswordVisible}
+            value={confirmPassword}
+            label='Confirm Password'
+            placeholderTextColor="#000000"
+            style={(theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight)}
+            right={
+              <TextInput.Icon 
+                icon={confirmPasswordVisible ? 'eye' : 'eye-off'}
+                onPress={()=>{
+                  setConfirmPasswordVisible((!confirmPasswordVisible))
+                }}
+              />}
+          />
+        </View>
+        <View
+          style={{
+            margin: 16,
+          }}>
+          <Button 
+            mode="contained" 
+            onPress={() => onRegister()}
+            loading={loading}
+            disabled={loading || !formValid}>
+            Register
+          </Button>
+        </View>
+        <Text style={{ textAlign: 'center', marginBottom: 16 }}>or</Text>
+        <View
+          style={{
+            marginHorizontal: 16,
+          }}>
+          <Button 
+            mode="outlined" 
+            onPress={() => navigation.navigate('Login')}
+            style={(theme == 'dark' ? ThemeStyles.buttonOutlineWhite : ThemeStyles.buttonOutlineBlack)}
+          >
+            Login
+          </Button>
+        </View>
+        <Text style={{ textAlign: 'center', marginBottom: 16 }}>2024 &copy; LUX App</Text>
+      </ScrollView>
+    </ImageBackground>
+    </KeyboardAvoidingView>
+  );
+}
+
+const ImageBackGroundStyle = {
+  flex: 1,
+  justifyContent: 'flex-start',
+  alignItems: 'center',
+  width: '100%'
+}
+
+const HeadingStyle:TextStyle = {
+  color: '#fff',
+  textAlign: 'center',
+  alignContent: 'center',
+  fontSize: 96,
+  marginTop: 32,
+  fontFamily: ROOT_FONT_FAMILY
+}
+
+const HeadingStyleDark:TextStyle = {
+  ...HeadingStyle,
+  color: '#000',
+}
+
+const styles = StyleSheet.create({
+  logo: {
+    width: "100%",
+    height: 128,
+    alignSelf: 'center',
+  },
+});

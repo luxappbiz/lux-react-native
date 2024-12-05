@@ -1,0 +1,261 @@
+import { RootStackParamList } from '@/constants/RootStackParamList';
+import { ProductCardStyles } from '@/constants/RootStyles';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import axios from 'axios';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useCallback, useEffect, useState } from 'react';
+import { StyleSheet, ScrollView, Pressable, View, useColorScheme } from 'react-native';
+
+import { ActivityIndicator, SegmentedButtons, Button, Text } from 'react-native-paper';
+
+import ProfileProductCard from '@/components/ProfileProductCard';
+import SkeletonLoader from '@/components/SkeletonLoader';
+import ConfirmModal from '@/components/ConfirmModal';
+import { RefreshControl } from 'react-native-gesture-handler';
+
+import { ThemeStyles } from '@/constants/Theme';
+
+export default function ProfileTab(navigation: any) {
+  const theme = useColorScheme();
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(true);
+  const [user, setUser] = useState({});
+  const [confirmModalShow, setConfirmModalShow] = useState(false);
+  const [productIDToDelete, setProductIDToDelete] = useState(null);
+
+  const onRefresh = useCallback(() => {
+    setRefreshing(true)
+    getUser();
+  }, []);
+
+  useEffect(() => {
+    getUser();
+  }, []);
+
+  async function getUser() {
+    let _user = await AsyncStorage.getItem('_user');
+    const application_password = await AsyncStorage.getItem('_user_application_password');
+    if (!_user) {
+      return;
+    }
+    _user = JSON.parse(_user)
+    const userId = _user.ID;
+    setLoading(true);
+    axios.get(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wp/v2/users/' + userId, {
+      headers: {
+        'Authorization': 'Basic ' + btoa(_user.user_login+":"+application_password)
+      }
+    }).then((res) => {
+      // console.log(res)
+      setUser(res.data);
+    }).catch((err) => {
+      console.error(err);
+    }).finally(()=>{
+      setLoading(false);
+      setRefreshing(false)
+    })
+  }
+
+  const handleDeleteProduct = async (product_id: any) => {
+    let _user = await AsyncStorage.getItem('_user');
+    const application_password = await AsyncStorage.getItem('_user_application_password');
+    if (!_user) {
+      return;
+    }
+    _user = JSON.parse(_user)
+    const userId = _user.ID;
+    axios.delete(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wc/v3/products/' + product_id, {
+      headers: {
+        'Authorization': 'Basic ' + btoa(_user.user_login+":"+application_password)
+      }
+    }).then(() => {
+      // console.log('Refreshing user...')
+      getUser();
+      setLoading(false);      
+    }).catch((err) => {
+      console.error(err);
+    });
+  }
+
+  return (
+    <View style={(theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#f2f2f2' })}>
+      <ScrollView 
+        style={styles.productsList}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }>
+        {loading && (
+          <>
+            {Array.from({ length: 5 }).map((_, index) => (
+              <SkeletonLoader key={index} width="100%" height={64} style={styles.skeletonLoaderItem} />
+            ))}
+          </>
+        )}
+        {(!loading) && (
+          <View>
+            <View style={styles.sellerInfo}>
+              <Text 
+                style={[
+                  styles.sellerName,
+                  (theme == 'dark' ? ThemeStyles.textWhite : ThemeStyles.textBlack),
+                ]}
+              >{user.name}</Text>
+              {(user && user.info) && (
+                <Text style={styles.sellerEmail}>{user.info?.email}</Text>
+              )}
+            </View>
+            <View style={styles.sellerTabs}>
+              <View style={styles.sellerTab}>
+                <Text style={styles.sellerTabValue}>{user.products.length}</Text>
+                <Text style={styles.sellerTabLabel}>listed</Text>
+              </View>
+            </View>
+            {user.products.map((product:any, i:any) => {
+              return (
+                <View style={styles.productItem} key={i}>
+                  <ProfileProductCard product={product} />
+                  <View style={styles.productButtons}>
+                    <Button onPress={() => {
+                        navigation.navigate('SingleProductScreen', {id: parseInt(product.id)});
+                      }}
+                      icon="eye" mode="outlined"
+                      style={(theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#f2f2f2' })}
+                    >
+                      View
+                    </Button>
+                    <Button onPress={() => {
+                        navigation.navigate('EditProductScreen', {id: parseInt(product.id)});
+                      }}
+                      icon="pencil" mode="outlined"
+                      style={(theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#f2f2f2' })}
+                    >
+                      Edit
+                    </Button>
+                    <Button onPress={() => {
+                        setProductIDToDelete(parseInt(product.id));
+                        setConfirmModalShow(true);
+                      }}
+                      icon="delete" mode="outlined"
+                      style={(theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#f2f2f2' })}
+                    >
+                      Delete
+                    </Button>
+                  </View>
+                  {/*
+                  <SegmentedButtons
+                    value={''}
+                    onValueChange={(value) => {
+                      const product_id = parseInt(product.id);
+                      if (value == 'view') {
+                        navigation.navigate('SingleProductScreen', {id: product_id})
+                      }
+                      if (value == 'edit') {
+                        navigation.navigate('EditProductScreen', {id: product_id})
+                      }
+                      if (value == 'delete') {
+                        setProductIDToDelete(product_id);
+                        setConfirmModalShow(true);
+                      }
+                    }}
+                    buttons={[
+                      {
+                        value: 'view',
+                        label: 'View',
+                        icon: 'eye',
+                      },
+                      {
+                        value: 'edit',
+                        label: 'Edit',
+                        icon: 'pencil',
+                      },
+                      { 
+                        value: 'delete', 
+                        label: 'Delete',
+                        icon: 'delete',
+                      },
+                    ]}
+                  />
+                  */}
+                </View>
+              );
+            })}
+          </View>
+        )}
+      </ScrollView>
+      <ConfirmModal 
+        text="Are you sure you want to delete this product?" 
+        visible={confirmModalShow} 
+        onConfirm={async () => {
+          setConfirmModalShow(false);
+          await handleDeleteProduct(productIDToDelete);
+        }}
+        onCancel={() => {
+          setConfirmModalShow(false);
+        }}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  // sellerContainer: {
+  //   backgroundColor: "#ffffff",
+  // },
+  sellerInfo: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 8,
+    marginVertical: 16,
+    marginHorizontal: 8,
+  },
+  sellerName: {
+    textAlign: "center",
+    fontSize: 24,
+    marginBottom: 8,
+  },
+  sellerEmail: {
+    textAlign: "center",
+    color: "gray",
+  },
+  sellerTabs: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    borderTopWidth: 1,
+    borderTopColor: 'gray',
+    borderBottomWidth: 1,
+    borderBottomColor: 'gray',
+    marginBottom: 8,
+  },
+  sellerTab: {
+    textAlign: "center",
+    padding: 8,
+  },
+  sellerTabValue: {
+    textAlign: "center",
+    fontWeight: "bold",
+  },
+  sellerTabLabel: {
+    textAlign: "center",
+    color: "gray",
+  },
+  productsList: {
+    marginVertical: 8,
+    marginHorizontal: 8,
+  },
+  productItem: {
+    ...ProductCardStyles.card,
+    marginBottom: 16,
+  },
+  productButtons: {
+    flexDirection: 'row',
+    marginHorizontal: 8,
+    marginBottom: 8,
+    gap: 4, 
+    justifyContent: 'center',
+  },
+  skeletonLoaderItem: {
+    marginBottom: 16,
+  },
+});
