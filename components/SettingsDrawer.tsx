@@ -1,0 +1,76 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { createDrawerNavigator, DrawerContentScrollView, DrawerItem } from '@react-navigation/drawer';
+import { Image, Button, List, Text } from 'react-native-paper';
+import * as RootNavigation from './../app/RootNavigation';
+import { StyleSheet, View, useColorScheme } from 'react-native';
+
+export default function SettingsDrawer({setDrawerOpen}:any) {
+  const theme = useColorScheme();
+  const version = "0.0.14";
+  return (
+    <DrawerContentScrollView
+      style={(theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#f2f2f2' })}
+    >
+      <List.Section style={styles.settingsDrawer}>
+        <List.Item
+          title="Create Product"
+          style={styles.listItem}
+          onPress={ async () => {
+            setDrawerOpen(false)
+            RootNavigation.navigate("CreateProductScreen")
+          }}
+          left={() => <List.Icon icon="plus" />}
+        />
+        <List.Item
+          title="Settings"
+          style={styles.listItem}
+          onPress={ async () => {
+            setDrawerOpen(false)
+            RootNavigation.navigate("AccountSettingsScreen")
+          }}
+          left={() => <List.Icon icon="cog" />}
+        />
+        <List.Item
+          title="Log Out"
+          style={styles.listItem}
+          onPress={ async () => {
+            await AsyncStorage.clear()
+            setDrawerOpen(false)
+            RootNavigation.navigate("Login")
+          }}
+          left={() => <List.Icon icon="logout" />}
+        />
+      </List.Section>
+      <View style={styles.settingsDrawerFooter}>
+        {/*
+        <Image 
+          source={require('@/assets/images/lux-logo.png')}
+          resizeMode='contain'
+          style={styles.logo}
+        />
+        */}
+        <Text>2024 &copy; LUX App</Text>
+        <Text>Version {version}</Text>
+      </View>
+    </DrawerContentScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  settingsDrawer: {
+    flexGrow: 1,
+    height: "100%",
+  },
+  listItem: {
+    paddingLeft: 12,
+  },
+  settingsDrawerFooter: {
+    padding: 8,
+    alignItems: "center",
+  },
+  logo: {
+    width: "100%",
+    height: 128,
+    alignSelf: 'center',
+  },
+});

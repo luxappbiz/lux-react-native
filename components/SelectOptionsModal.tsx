@@ -1,0 +1,117 @@
+import { useState } from 'react';
+import { StyleSheet, View, Modal, Text, useColorScheme, Pressable } from 'react-native';
+import { Button, RadioButton } from 'react-native-paper';
+
+export default function SelectOptionsModal(props) {
+  const [selected, setSelected] = useState(null);
+  const theme = useColorScheme();
+
+  const handleSelect = (value) => {
+    setSelected(value);
+  }
+
+  function confirmHandler() {
+    props.onConfirm(selected);
+  }
+
+  return (
+    <Modal visible={props.visible} animationType="slide">
+      <View style={styles.textContainer}
+        style={[
+          styles.textContainer,
+          (theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#ffffff' }),
+        ]}
+      >
+        <Text style={(theme == 'dark' ? { color: '#ffffff' } : { color: '#000000' })}>{props.text}</Text>
+        {(props.options && props.options.length) && (
+          <View>
+            {props.options.map((option: any, i: number) => {
+              return (
+                <Pressable style={styles.radioButton} key={i}
+                  onPress={() => handleSelect(option.value)}
+                >
+                  <View style={[
+                    styles.radioButtonCircle, 
+                    { borderColor: option.value === selected ? 'blue' : 'gray' }]}
+                  >
+                    {option.value === selected && <View style={styles.selectedRb} />}
+                  </View>
+                  {/*
+                  <RadioButton
+                    value={option.value}
+                    status={ checked === option.value ? 'checked' : 'unchecked' }
+                    onPress={() => setChecked(option.value)}
+                  />
+                  */}
+                  <Text style={(theme == 'dark' ? { color: '#ffffff' } : { color: '#000000' })}>{option.label}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        )}
+        <View style={styles.buttonContainer}>
+          <View style={styles.button}>
+            <Button 
+              onPress={confirmHandler}
+              icon="check" mode="outlined" 
+              style={{ color: '#000000' }}
+            >
+              Confirm
+            </Button>
+          </View>
+          <View style={styles.button}>
+            <Button 
+              onPress={props.onCancel}
+              icon="close" mode="outlined" 
+              style={{ color: '#000000' }}
+            >
+              Cancel
+            </Button>
+          </View>
+        </View>
+      </View>
+    </Modal>
+  );
+};
+
+const styles = StyleSheet.create({
+  textContainer: {
+    flex: 1,
+    flexDirection: 'column',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 16,
+    marginBottom: 24,
+  },
+  radioButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginVertical: 5,
+  },
+  radioButtonCircle: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 2,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 10
+  },
+  selectedRb: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: 'blue',
+  },
+  buttonContainer: {
+    width: '100%',
+    flexDirection: 'row',
+    justifyContent: 'center',
+    marginTop: 16,
+  },
+  button: {
+    width: '40%',
+    marginHorizontal: 8,
+  },
+});
+
