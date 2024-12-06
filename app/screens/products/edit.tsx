@@ -2,7 +2,7 @@ import { RootStackParamList } from '@/constants/RootStackParamList';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
-import { StyleSheet, Pressable, ScrollView, View, useColorScheme } from 'react-native';
+import { StyleSheet, Pressable, View, useColorScheme } from 'react-native';
 import { Avatar, Button, Icon, IconButton, Text, TextInput } from 'react-native-paper';
 import * as ImagePicker from 'expo-image-picker';
 import { Image } from 'react-native';
@@ -116,7 +116,7 @@ export default function EditProductScreen({route, navigation}:Props) {
     );
   }
   return (
-    <ScrollView style={styles.container}>
+    <View style={styles.container}>
       <Pressable onPress={selectImage}>
         {(thumbnail && thumbnail.uri) ? (
           <Image 
@@ -170,7 +170,7 @@ export default function EditProductScreen({route, navigation}:Props) {
       >
         Update Product
       </Button>
-    </ScrollView>
+    </View>
   );
 }
 

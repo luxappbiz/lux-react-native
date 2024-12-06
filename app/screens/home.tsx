@@ -1,6 +1,6 @@
 import { RootStackParamList } from '@/constants/RootStackParamList';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useContext, useEffect, useState } from 'react';
 import axios from 'axios';
 import { StyleSheet, Text, View, Image, Pressable, ScrollView, ViewStyle, useColorScheme } from 'react-native';
 import { Button, IconButton } from 'react-native-paper';
@@ -19,6 +19,7 @@ import SkeletonLoader from '@/components/SkeletonLoader';
 import ProductCard from '@/components/ProductCard';
 
 import { ProductCardStyles, ProductsListingStyles } from '@/constants/RootStyles';
+import { UserContext } from '../context/user-context';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Home'>;
 
@@ -34,6 +35,7 @@ function HomeScreenBody(navigation: any) {
   const [category, setCategory] = useState(0); // category id
   const [refreshing, setRefreshing] = useState(true);
   const [selectOptionsModalShow, setSelectOptionsModalShow] = useState(false);
+  const {user, setUser, userToken, setUserToken, userApplicationPassword, setUserApplicationPassword} = useContext(UserContext);
 
   // To do: Get categories from '/wp-json/wc/v3/products/categories'
   const categories = [
@@ -44,13 +46,12 @@ function HomeScreenBody(navigation: any) {
   ];
 
   useEffect(() => {
-    AsyncStorage.getItem('_user_token').then((_user_token) => {
-      if (!_user_token) {
-        navigation.navigate('Login');
-        return;
-      }
-    });
-    getProducts();
+    if (userToken) {
+      getProducts();
+      return
+    }
+    navigation.replace('Login');
+    return;
   }, []);
 
   useEffect(() => {
