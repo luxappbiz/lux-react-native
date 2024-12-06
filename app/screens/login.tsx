@@ -22,14 +22,14 @@ export default function LoginScreen({navigation}:Props) {
   const [fontsLoaded, setFontsLoaded] = useState(false);
   const [loading, setLoading] = useState(false);
   const [passwordVisible, setPasswordVisible] = useState(false);
-  const {user, setUser, userToken, setUserToken, userApplicationPassword, setUserApplicationPassword} = useContext(UserContext);
+  const { userToken, setUser, setUserToken, setUserApplicationPassword } = useContext(UserContext);
 
   useEffect(() => {
-    console.log({userToken})
-    if (userToken) {
-      navigation.replace('Home');
-      return;
-    }
+    // console.log({userToken})
+    // if (userToken) {
+    //   navigation.replace('Home');
+    //   return;
+    // }
     async function loadFonts() {
       await Font.loadAsync({
         'PlayfairDisplay-Regular': require('@/assets/fonts/PlayfairDisplay-Regular.ttf'),
@@ -54,9 +54,9 @@ export default function LoginScreen({navigation}:Props) {
         alert(_data.error);
         return;
       }
-      await setUser(_data.user)
-      await setUserToken(_data.token)
-      await setUserApplicationPassword(_data.application_password)
+      await setUser(_data.user);
+      await setUserToken(_data.token);
+      await setUserApplicationPassword(_data.application_password);
       setLoading(false);
       navigation.replace('Home');
     }).catch((err) => {

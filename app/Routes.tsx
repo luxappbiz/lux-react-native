@@ -22,9 +22,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 
 export const Routes = ({ colorScheme, loggedIn, drawerOpen, setDrawerOpen }: any) => {
   const Stack = createNativeStackNavigator<RootStackParamList>()
-  const { user, setUser, userToken, setUserToken, userApplicationPassword, setUserApplicationPassword } = useContext(UserContext)
+  const { userToken, setUser, setUserToken, setUserApplicationPassword } = useContext(UserContext);
 
-  
+  // const { user, setUser, userToken, setUserToken, userApplicationPassword, setUserApplicationPassword } = useContext(UserContext)
+
   return (
     <Drawer
       open={drawerOpen}
@@ -39,6 +40,24 @@ export const Routes = ({ colorScheme, loggedIn, drawerOpen, setDrawerOpen }: any
       screenOptions={{
         headerTintColor: colorScheme === 'dark' ? '#ffffff' : '#000000',
       }}>
+                  {state.isLoading ? (
+            // We haven't finished checking for the token yet
+            <Stack.Screen name="Splash" component={SplashScreen} />
+          ) : state.userToken == null ? (
+            // No token found, user isn't signed in
+            <Stack.Screen
+              name="SignIn"
+              component={SignInScreen}
+              options={{
+                title: 'Sign in',
+                // When logging out, a pop animation feels intuitive
+                animationTypeForReplace: state.isSignout ? 'pop' : 'push',
+              }}
+            />
+          ) : (
+            // User is signed in
+            <Stack.Screen name="Home" component={HomeScreen} />
+          )}
       <Stack.Screen
         name='Login'
         component={LoginScreen}
