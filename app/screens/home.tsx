@@ -34,7 +34,7 @@ function HomeScreenBody(navigation: any) {
   const [category, setCategory] = useState(0); // category id
   const [refreshing, setRefreshing] = useState(true);
   const [selectOptionsModalShow, setSelectOptionsModalShow] = useState(false);
-  const nextPageIdentifierRef = useRef(true);
+  const hasNextPage = useRef(true);
   const currentPage = useRef(1);
   const [isFirstPageReceived, setIsFirstPageReceived] = useState(false);
 
@@ -63,10 +63,14 @@ function HomeScreenBody(navigation: any) {
     if (!refreshing) {
       setLoading(true);
     }
+    currentPage.current = 1
+    hasNextPage.current = true;
     getProducts();
   }, [orderBy, order, category, searchStr]);
 
   const onRefresh = useCallback(() => {
+    currentPage.current = 1
+    hasNextPage.current = true;
     setRefreshing(true);
     getProducts();
   }, []);
@@ -98,7 +102,7 @@ function HomeScreenBody(navigation: any) {
       const temp_products = res.data;
       // setIsLoading(false);
       if (temp_products && temp_products.length < 4) {
-        nextPageIdentifierRef.current = null;
+        hasNextPage.current = null;
       }
       currentPage.current = currentPage.current+1
       !isFirstPageReceived && setIsFirstPageReceived(true);
@@ -142,7 +146,7 @@ function HomeScreenBody(navigation: any) {
   }
 
   const ListEndLoader = () => {
-    if (!isFirstPageReceived) {
+    if (hasNextPage.current != null) {
       // Show loader at the end of list when fetching next page data.
       return <ActivityIndicator size={'large'} />;
     }
@@ -156,7 +160,7 @@ function HomeScreenBody(navigation: any) {
   }
 
   const fetchNextPage = () => {
-    if (nextPageIdentifierRef.current == null) {
+    if (hasNextPage.current == null) {
       // End of data.
       return;
     }
