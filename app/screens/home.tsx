@@ -34,7 +34,7 @@ function HomeScreenBody(navigation: any) {
   const [category, setCategory] = useState(0); // category id
   const [refreshing, setRefreshing] = useState(true);
   const [selectOptionsModalShow, setSelectOptionsModalShow] = useState(false);
-  const nextPageIdentifierRef = useRef(null);
+  const nextPageIdentifierRef = useRef(true);
   const currentPage = useRef(1);
   const [isFirstPageReceived, setIsFirstPageReceived] = useState(false);
 
@@ -95,18 +95,13 @@ function HomeScreenBody(navigation: any) {
         'Authorization': 'Basic ' + process.env.EXPO_PUBLIC_WOOCOMMERCE_AUTH_CODE
       }
     }).then((res) => {
-      currentPage.current = currentPage.current+1
       const temp_products = res.data;
-
       // setIsLoading(false);
-      !isFirstPageReceived && setIsFirstPageReceived(true);
-      console.log(temp_products.length)
-      if (temp_products.length >= 4) {
-        nextPageIdentifierRef.current = true;
-      } else {
+      if (temp_products && temp_products.length < 4) {
         nextPageIdentifierRef.current = null;
       }
-
+      currentPage.current = currentPage.current+1
+      !isFirstPageReceived && setIsFirstPageReceived(true);
       setProducts([...products ,...temp_products]);
     }).catch(err=>{
       alert('Error!! Unable to load Products.')
