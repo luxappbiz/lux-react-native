@@ -9,6 +9,7 @@ import { RootStackParamList } from '@/constants/RootStackParamList';
 import { ThemeStyles } from '@/constants/Theme';
 
 import Message from '@/components/chats/Message';
+import ChatForm from '@/components/chats/ChatForm';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ChatsScreen'>;
 
@@ -41,6 +42,7 @@ export default function ChatsScreen({route, navigation}:Props) {
       {
         "id": 1,
         "sender_user_id": 1,
+        "sender_full_name": "Justin Estrada",
         "receiver_user_id": 2,
         "message": "Vires in Numeris",
         "reactions": null,
@@ -50,6 +52,7 @@ export default function ChatsScreen({route, navigation}:Props) {
       {
         "id": 2,
         "sender_user_id": 1,
+        "sender_full_name": "Justin Estrada",
         "receiver_user_id": 2,
         "message": "Die with memories not dreams",
         "reactions": null,
@@ -72,7 +75,7 @@ export default function ChatsScreen({route, navigation}:Props) {
     const isCurrentUser = item.sender === 'Current User'; // Replace 'Current User' with logic to determine if it's the current user
     return (
       <Message 
-        sender="Justin Estrada" 
+        sender={item.sender_full_name} 
         message={item.message} 
         isCurrentUser={true}
       />
@@ -93,7 +96,7 @@ export default function ChatsScreen({route, navigation}:Props) {
         </View>
       )}
       <View>
-        <Text>Create Chat Message Form</Text>
+        <ChatForm receiver_user_id={2}/>
       </View>
     </View>
   );
