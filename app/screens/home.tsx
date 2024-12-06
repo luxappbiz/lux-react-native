@@ -1,9 +1,9 @@
 import { RootStackParamList } from '@/constants/RootStackParamList';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import axios from 'axios';
-import { StyleSheet, Text, View, Image, Pressable, ScrollView, ViewStyle, useColorScheme } from 'react-native';
-import { Button, IconButton } from 'react-native-paper';
+import { StyleSheet, Text, View, Image, Pressable, ScrollView, ViewStyle, useColorScheme, FlatList } from 'react-native';
+import { ActivityIndicator, Button, IconButton } from 'react-native-paper';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import Ionicons from 'react-native-vector-icons/Ionicons';
@@ -34,6 +34,9 @@ function HomeScreenBody(navigation: any) {
   const [category, setCategory] = useState(0); // category id
   const [refreshing, setRefreshing] = useState(true);
   const [selectOptionsModalShow, setSelectOptionsModalShow] = useState(false);
+  const nextPageIdentifierRef = useRef(null);
+  const currentPage = useRef(1);
+  const [isFirstPageReceived, setIsFirstPageReceived] = useState(false);
 
   // To do: Get categories from '/wp-json/wc/v3/products/categories'
   const categories = [
@@ -50,10 +53,16 @@ function HomeScreenBody(navigation: any) {
         return;
       }
     });
+    if (!refreshing) {
+      setLoading(true);
+    }
     getProducts();
   }, []);
 
   useEffect(() => {
+    if (!refreshing) {
+      setLoading(true);
+    }
     getProducts();
   }, [orderBy, order, category, searchStr]);
 
@@ -63,9 +72,6 @@ function HomeScreenBody(navigation: any) {
   }, []);
 
   const getProducts = () => {
-    if (!refreshing) {
-      setLoading(true);
-    }
     let api_url = process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wc/v3/products?status=publish';
     if (orderBy !== '') {
       api_url += '&orderby=' + orderBy;
@@ -79,13 +85,29 @@ function HomeScreenBody(navigation: any) {
     if (searchStr !== '') {
       api_url += '&search=' + searchStr;
     }
+    api_url += '&search=' + searchStr;
+    api_url += '&page='+currentPage.current;
+    api_url += '&per_page=4';
+
+
     axios.get(api_url, {
       headers: {
         'Authorization': 'Basic ' + process.env.EXPO_PUBLIC_WOOCOMMERCE_AUTH_CODE
       }
     }).then((res) => {
+      currentPage.current = currentPage.current+1
       const temp_products = res.data;
-      setProducts(temp_products);
+
+      // setIsLoading(false);
+      !isFirstPageReceived && setIsFirstPageReceived(true);
+      console.log(temp_products.length)
+      if (temp_products.length >= 4) {
+        nextPageIdentifierRef.current = true;
+      } else {
+        nextPageIdentifierRef.current = null;
+      }
+
+      setProducts([...products ,...temp_products]);
     }).catch(err=>{
       alert('Error!! Unable to load Products.')
     }).finally(()=>{
@@ -123,6 +145,28 @@ function HomeScreenBody(navigation: any) {
   if (orderBy !== '') {
     results_text += ' ordered by ' + orderBy
   }
+
+  const ListEndLoader = () => {
+    if (!isFirstPageReceived) {
+      // Show loader at the end of list when fetching next page data.
+      return <ActivityIndicator size={'large'} />;
+    }
+  };
+
+  const renderItem = ({item}) => {
+    const product = item
+    return <Pressable style={ListingProductCardStyles} onPress={()=>{onProductClick(product.id)}}>
+    <ProductCard product={product} />
+  </Pressable>
+  }
+
+  const fetchNextPage = () => {
+    if (nextPageIdentifierRef.current == null) {
+      // End of data.
+      return;
+    }
+    getProducts();
+  };
   
   return (
     <View style={(theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#f2f2f2' })}>
@@ -180,8 +224,26 @@ function HomeScreenBody(navigation: any) {
           setSelectOptionsModalShow(false);
         }}
       />
-      {!loading ? (
-        <ScrollView 
+      {(!loading && products.length === 0) && (
+        <Text style={(theme == 'dark' ? { color: '#ffffff' } : { color: '#000000' })}>No products found.</Text>
+      )}
+      {(!loading && products.length !== 0) && (
+        <>
+          <Text 
+            style={[
+              (theme == 'dark' ? { color: '#ffffff' } : { color: '#000000' }),
+              styles.resultsText
+            ]}
+          >{results_text}</Text>
+        </>
+      )}
+      {!loading && products.length ? (
+        <FlatList
+          data={products}
+          renderItem={renderItem}
+          onEndReached={fetchNextPage}
+          onEndReachedThreshold={0.8}
+          ListFooterComponent={ListEndLoader} 
           style={[
             (theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#f2f2f2' }),
             styles.productsList
@@ -189,30 +251,7 @@ function HomeScreenBody(navigation: any) {
           refreshControl={
             <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
           }
-          >
-          <View>
-            {products.length === 0 && (
-              <Text style={(theme == 'dark' ? { color: '#ffffff' } : { color: '#000000' })}>No products found.</Text>
-            )}
-            {products.length !== 0 && (
-              <>
-                <Text 
-                  style={[
-                    (theme == 'dark' ? { color: '#ffffff' } : { color: '#000000' }),
-                    styles.resultsText
-                  ]}
-                >{results_text}</Text>
-                {products.map((product: any, i: number) => {
-                  return (
-                    <Pressable style={ListingProductCardStyles} onPress={()=>{onProductClick(product.id)}} key={i}>
-                      <ProductCard product={product} />
-                    </Pressable>
-                  )
-                })}
-              </>
-            )}
-          </View>
-        </ScrollView>
+          />
       ) : (
         <View style={styles.productsList}>
           {Array.from({ length: 5 }).map((_, index) => (
