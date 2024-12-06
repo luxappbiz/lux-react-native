@@ -65,12 +65,14 @@ function HomeScreenBody(navigation: any) {
     }
     currentPage.current = 1
     hasNextPage.current = true;
+    setProducts([]);
     getProducts();
   }, [orderBy, order, category, searchStr]);
 
   const onRefresh = useCallback(() => {
     currentPage.current = 1
     hasNextPage.current = true;
+    setProducts([]);
     setRefreshing(true);
     getProducts();
   }, []);
