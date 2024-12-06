@@ -10,6 +10,7 @@ import RenderHTML from 'react-native-render-html';
 import { SingleProductStyles } from '@/constants/RootStyles';
 import { formatCurrency } from '@/constants/Utilities';
 
+import VideoPlayer from '@/components/VideoPlayer';
 import ImageSlider from '@/components/ImageSlider';
 import SkeletonLoader from '@/components/SkeletonLoader';
 import { FavoriteContext } from '../context/favorite-context';
@@ -87,6 +88,12 @@ export const SingleProductScreen = ({route, navigation}:Props) => {
       {!loading ? (
         <>
           <ScrollView>
+            {product.video && (
+              <>
+                <Text>{product.video}</Text>
+                <VideoPlayer videoUrl={product.video}/>
+              </>
+            )}
             {(product.images && product?.images.length) && (
               <ImageSlider images={product.images} />
             )}
