@@ -24,6 +24,7 @@ import CreateProductScreen from './screens/createProduct';
 import SellerProfileScreen from './screens/sellerProfile';
 import AccountSettingsScreen from './screens/accountSettings';
 import EditProductScreen from './screens/products/edit';
+import ChatsScreen from './screens/chats';
 
 import FavoriteProvider from './providers/favourites-provider';
 
@@ -175,6 +176,14 @@ export default function RootLayout() {
                 component={AccountSettingsScreen}
                 options={{
                   title: 'Account Settings',
+                  headerTitleAlign: 'center',
+                }}
+              />
+              <Stack.Screen
+                name='ChatsScreen'
+                component={ChatsScreen}
+                options={{
+                  title: 'General Chat',
                   headerTitleAlign: 'center',
                 }}
               />
