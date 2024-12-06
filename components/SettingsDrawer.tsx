@@ -21,6 +21,8 @@ export default function SettingsDrawer({setDrawerOpen}:any) {
           }}
           left={() => <List.Icon icon="plus" />}
         />
+        {/*
+          * Disable Chat Menu item for now
         <List.Item
           title="Chats"
           style={styles.listItem}
@@ -30,6 +32,7 @@ export default function SettingsDrawer({setDrawerOpen}:any) {
           }}
           left={() => <List.Icon icon="chat-outline" />}
         />
+        */}
         <List.Item
           title="Settings"
           style={styles.listItem}
