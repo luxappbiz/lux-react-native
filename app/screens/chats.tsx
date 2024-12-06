@@ -8,6 +8,8 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '@/constants/RootStackParamList';
 import { ThemeStyles } from '@/constants/Theme';
 
+import Message from '@/components/chats/Message';
+
 type Props = NativeStackScreenProps<RootStackParamList, 'ChatsScreen'>;
 
 interface Message {
@@ -16,22 +18,6 @@ interface Message {
   message: string;
   timestamp: string;
 }
-
-const ChatBubble = ({ sender, message, isCurrentUser }: { sender: string, message: string, isCurrentUser: boolean }) => {
-  const textStyle = isCurrentUser ? styles.currentUserText : styles.otherUserText;
-
-  return (
-    <View style={[styles.bubbleContainer, { alignItems: isCurrentUser ? 'flex-end' : 'flex-start' }]}>
-      <View style={[
-        (isCurrentUser ? styles.currentUserBubble : styles.otherUserBubble),
-        styles.bubble,
-      ]}>
-        <Text style={textStyle}>{message}</Text>
-      </View>
-      <Text style={styles.timestamp}>{sender} - {new Date().toLocaleTimeString().substr(0, 5)}</Text>
-    </View>
-  );
-};
 
 export default function ChatsScreen({route, navigation}:Props) {
   const theme = useColorScheme();
@@ -85,7 +71,7 @@ export default function ChatsScreen({route, navigation}:Props) {
   const renderItem = ({ item }: { item: Message }) => {
     const isCurrentUser = item.sender === 'Current User'; // Replace 'Current User' with logic to determine if it's the current user
     return (
-      <ChatBubble 
+      <Message 
         sender="Justin Estrada" 
         message={item.message} 
         isCurrentUser={true}
@@ -119,35 +105,5 @@ const styles = StyleSheet.create({
   flatList: {
     padding: 10,
     backgroundColor: '#e5e5e5',
-  },
-  bubbleContainer: {
-    marginVertical: 5,
-  },
-  bubble: {
-    borderRadius: 20,
-    paddingHorizontal: 15,
-    paddingVertical: 10,
-  },
-  currentUserBubble: {
-    backgroundColor: '#007AFF',
-    alignSelf: 'flex-end',
-    marginRight: 10,
-  },
-  otherUserBubble: {
-    backgroundColor: '#f0f0f0',
-    alignSelf: 'flex-start',
-    marginLeft: 10,
-  },
-  currentUserText: {
-    color: 'white',
-  },
-  otherUserText: {
-    color: 'black',
-  },
-  timestamp: {
-    fontSize: 10,
-    color: '#888',
-    marginTop: 2,
-    alignSelf: 'flex-end',
   },
 });
