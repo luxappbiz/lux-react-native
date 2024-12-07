@@ -8,6 +8,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '@/constants/RootStackParamList';
 import { ThemeStyles } from '@/constants/Theme';
 
+import SkeletonLoader from '@/components/SkeletonLoader';
 import Message from '@/components/chats/Message';
 import ChatForm from '@/components/chats/ChatForm';
 
@@ -17,7 +18,7 @@ export default function ChatsScreen({route, navigation}:Props) {
   const theme = useColorScheme();
   // const [chats, setChats] = useState({});
   const [messages, setMessages] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     console.log('receiver_user_id', route.params.receiver_user_id)
@@ -60,6 +61,7 @@ export default function ChatsScreen({route, navigation}:Props) {
       })
       if (res.data.success) {
         setMessages(res.data.messages);
+        setLoading(false);
       } else {
         console.error(res.data.error);
         // setError(res.data.error);
@@ -92,7 +94,6 @@ export default function ChatsScreen({route, navigation}:Props) {
       }
     ]);
     */
-    setLoading(false);
   }
 
   const addChatMessage = async (receiver_user_id: number, message: string) => {
@@ -127,8 +128,13 @@ export default function ChatsScreen({route, navigation}:Props) {
 
   if (loading) {
     return (
-      <View style={{ padding: 10 }}>
-        <Text style={{ textAlign: "center" }}>Loading...</Text>
+      <View style={{ padding: 16 }}>
+        {Array.from({ length: 5 }).map((_, index) => (
+          <SkeletonLoader key={index} width="100%" height={64} style={[
+            styles.skeletonLoaderItem,
+            { marginBottom: 16 }
+          ]} />
+        ))}
       </View>
     );
   }
