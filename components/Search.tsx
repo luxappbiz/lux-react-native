@@ -2,9 +2,7 @@ import React, { useState } from 'react';
 import { View, TextInput, StyleSheet, TouchableOpacity, Text, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
-const Search = ({ onSearch }) => {
-  const [searchText, setSearchText] = useState('');
-
+const Search = ({ onSearch , searchText, setSearchText }) => {
   // Function to handle search
   const handleSearch = () => {
     if (onSearch && typeof onSearch === 'function') {
