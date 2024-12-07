@@ -183,7 +183,7 @@ export default function RootLayout() {
                 name='ChatsScreen'
                 component={ChatsScreen}
                 options={{
-                  title: 'General Chat',
+                  title: 'Chat',
                   headerTitleAlign: 'center',
                 }}
               />
