@@ -88,14 +88,12 @@ function HomeScreenBody(navigation: any) {
     if (category !== 0) {
       api_url += '&category=' + category;
     }
-    if (searchStr !== '') {
+    if (searchStr !== '' && searchStr !== ' ' && searchStr != undefined) {
       api_url += '&search=' + searchStr;
+    } else {
+      api_url += '&page=' + currentPage.current;
+      api_url += '&per_page=4';      
     }
-    api_url += '&search=' + searchStr;
-    api_url += '&page='+currentPage.current;
-    api_url += '&per_page=4';
-
-
     axios.get(api_url, {
       headers: {
         'Authorization': 'Basic ' + process.env.EXPO_PUBLIC_WOOCOMMERCE_AUTH_CODE
@@ -108,9 +106,12 @@ function HomeScreenBody(navigation: any) {
       }
       currentPage.current = currentPage.current+1
       !isFirstPageReceived && setIsFirstPageReceived(true);
-      setProducts([...products ,...temp_products]);
-    }).catch(err=>{
-      alert('Error!! Unable to load Products.')
+      setProducts([
+        ...products,
+        ...temp_products
+      ]);
+    }).catch((err) => {
+      alert('Error unable to load products.')
     }).finally(()=>{
       setLoading(false);
       setRefreshing(false)
@@ -143,6 +144,10 @@ function HomeScreenBody(navigation: any) {
 
   const products_count = (!loading && products.length) ? products.length : 0;
   let results_text = 'Showing ' + products_count + ' results';
+  if (category !== 0) {
+    const selectedCategory = categories.find(item => item.value === category);
+    results_text += ` in ${selectedCategory.label}`
+  }
   if (orderBy !== '') {
     results_text += ' ordered by ' + orderBy
   }
@@ -155,15 +160,18 @@ function HomeScreenBody(navigation: any) {
   };
 
   const renderItem = ({item}) => {
-    const product = item
-    return <Pressable style={ListingProductCardStyles} onPress={()=>{onProductClick(product.id)}}>
-    <ProductCard product={product} />
-  </Pressable>
+    const product = item;
+    return (
+      <Pressable style={ListingProductCardStyles} onPress={() => {
+        onProductClick(product.id);
+      }}>
+        <ProductCard product={product} />
+      </Pressable>
+    );
   }
 
   const fetchNextPage = () => {
     if (hasNextPage.current == null) {
-      // End of data.
       return;
     }
     getProducts();
@@ -183,40 +191,34 @@ function HomeScreenBody(navigation: any) {
           <ProductListSortFilters order={order} categories={categories} onSort={handleSort}/>
           */}
         </View>
-        <View style={styles.filterButtonsContainer}>
-          <Button mode="text"
-            onPress={() => {
-              handleSort();
-            }}
-            icon={order === 'asc' ? 'sort-descending' : 'sort-ascending'}
-            style={styles.priceButton}
-          >
-            <Text style={{ margin: 0 }}>$</Text>
-          </Button>
-          {/*
-          <SelectDropdown 
-            selectText=""
-            options={categories}
-            onSelect={(item) => {
-              handleSelectCategory(item.value)
-            }}
-          />
-          */}
-          <Button mode="text"
-            onPress={() => {
-              setSelectOptionsModalShow(true);
-            }}
-            icon="filter"
-            style={styles.priceButton}
-          >
-            <Text style={{ margin: 0 }}>&nbsp;</Text>
-          </Button>
-        </View>
+        {/*
+          <View style={styles.filterButtonsContainer}>
+            <Button mode="text"
+              onPress={() => {
+                handleSort();
+              }}
+              icon={order === 'asc' ? 'sort-descending' : 'sort-ascending'}
+              style={styles.priceButton}
+            >
+              <Text style={{ margin: 0 }}>$</Text>
+            </Button>
+            <Button mode="text"
+              onPress={() => {
+                setSelectOptionsModalShow(true);
+              }}
+              icon="filter"
+              style={styles.priceButton}
+            >
+              <Text style={{ margin: 0 }}>&#9871;</Text>
+            </Button>
+          </View>
+        */}
       </View>
       <SelectOptionsModal 
         text="Select Category" 
         visible={selectOptionsModalShow} 
         options={categories}
+        defaultSelected={0}
         onConfirm={async (value) => {
           setSelectOptionsModalShow(false);
           handleSelectCategory(value);
@@ -229,14 +231,14 @@ function HomeScreenBody(navigation: any) {
         <Text style={(theme == 'dark' ? { color: '#ffffff' } : { color: '#000000' })}>No products found.</Text>
       )}
       {(!loading && products.length !== 0) && (
-        <>
+        <View style={{ marginHorizontal: 8 }}>
           <Text 
             style={[
               (theme == 'dark' ? { color: '#ffffff' } : { color: '#000000' }),
               styles.resultsText
             ]}
           >{results_text}</Text>
-        </>
+        </View>
       )}
       {!loading && products.length ? (
         <FlatList
@@ -252,7 +254,7 @@ function HomeScreenBody(navigation: any) {
           refreshControl={
             <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
           }
-          />
+        />
       ) : (
         <View style={styles.productsList}>
           {Array.from({ length: 5 }).map((_, index) => (

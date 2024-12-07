@@ -3,7 +3,7 @@ import { StyleSheet, View, Modal, Text, useColorScheme, Pressable } from 'react-
 import { Button, RadioButton } from 'react-native-paper';
 
 export default function SelectOptionsModal(props) {
-  const [selected, setSelected] = useState(null);
+  const [selected, setSelected] = useState(props.defaultSelected);
   const theme = useColorScheme();
 
   const handleSelect = (value) => {
@@ -22,7 +22,14 @@ export default function SelectOptionsModal(props) {
           (theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#ffffff' }),
         ]}
       >
-        <Text style={(theme == 'dark' ? { color: '#ffffff' } : { color: '#000000' })}>{props.text}</Text>
+        {props.text && (
+          <View style={{ marginBottom: 16 }}>
+            <Text style={[
+              (theme == 'dark' ? { color: '#ffffff' } : { color: '#000000' }),
+              { fontSize: 20 },
+            ]}>{props.text}</Text>
+          </View>
+        )}
         {(props.options && props.options.length) && (
           <View>
             {props.options.map((option: any, i: number) => {
