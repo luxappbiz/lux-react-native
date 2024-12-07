@@ -43,7 +43,7 @@ const FavoriteProvider = ({ children }:any) => {
 
   const removeFavorite = async (product_id:any) => {
     setLoadingFavorite(true);
-    const timeStamp = new Date().getTime()
+    const timeStamp = new Date().getTime();
     try {
       const res = await axios.delete(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/lux/v1/favourites?timestamp='+timeStamp,
         {

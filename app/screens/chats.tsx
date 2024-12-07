@@ -20,18 +20,55 @@ export default function ChatsScreen({route, navigation}:Props) {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    console.log('receiver_user_id', route.params.id)
-    loadChats();
+    console.log('receiver_user_id', route.params.receiver_user_id)
+    getChatMessages();
   }, []);
 
-  async function loadChats() {
+  const getAuthToken = async () => {
     let _user = await AsyncStorage.getItem('_user');
-    // console.log('loadUserData _user', _user);
+    const application_password = await AsyncStorage.getItem('_user_application_password');
+    if (!_user) {
+      return null;
+    }
+    _user = JSON.parse(_user)
+    return btoa(_user.user_login + ":" + application_password)
+  }
+
+  const getChatMessages = async () => {
+    let _user = await AsyncStorage.getItem('_user');
+    const application_password = await AsyncStorage.getItem('_user_application_password');
     if (!_user) {
       return;
     }
-    _user = JSON.parse(_user)
+    _user = JSON.parse(_user);
     const userId = _user.ID;
+    try {
+      // console.log('getChatMessages', userId, route.params.receiver_user_id);
+      const timeStamp = new Date().getTime();
+      // const res = await axios.get(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/lux/v1/chats?timestamp=' + timeStamp, { // Live
+      // const res = await axios.get('http://localhost:8888/luxapp.biz/wp-json/lux/v1/chats', { // Test
+      //   data: {
+      //     // 'sender_user_id': userId,
+      //     // 'receiver_user_id': route.params.receiver_user_id
+      //     'sender_user_id': 1,
+      //     'receiver_user_id': 2
+      //   },
+      const res = await axios.get('http://localhost:8888/luxapp.biz/wp-json/lux/v1/chats?sender_user_id=1&receiver_user_id=2', { // Test
+        headers: {
+          'Authorization': 'Basic ' + btoa(_user.user_login + ":" + application_password)
+        }
+      })
+      if (res.data.success) {
+        setMessages([]);
+      } else {
+        console.error(res.data.error);
+        // setError(res.data.error);
+      }
+    } catch (error) {
+      console.error(error);
+      // setError(error);
+    }
+    /*
     setMessages([
       {
         "id": 1,
@@ -54,7 +91,8 @@ export default function ChatsScreen({route, navigation}:Props) {
         "created_at": "2024-12-06 14:55:30",
       }
     ]);
-    await setLoading(false);
+    */
+    setLoading(false);
   }
 
   const addChatMessage = async (receiver_user_id: number, message: string) => {
