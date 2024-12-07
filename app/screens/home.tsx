@@ -28,7 +28,7 @@ function HomeScreenBody(navigation: any) {
   const theme = useColorScheme();
   const [loading, setLoading] = useState(true)
   const [products, setProducts] = useState([]);
-  const [searchStr, setSearchStr] = useState('');
+  const [searchStr, setSearchStr] = useState(null);
   const [order, setOrder] = useState('desc');
   const [orderBy, setOrderBy] = useState('');
   const [category, setCategory] = useState(0); // category id
@@ -72,7 +72,7 @@ function HomeScreenBody(navigation: any) {
   const onRefresh = useCallback(() => {
     currentPage.current = 1
     hasNextPage.current = true;
-    setSearchStr('');
+    setSearchStr(null);
     setOrderBy('');
     setOrder('desc');
     setRefreshing(true);
@@ -90,7 +90,7 @@ function HomeScreenBody(navigation: any) {
     if (category !== 0) {
       api_url += '&category=' + category;
     }
-    if (searchStr !== '' && searchStr !== ' ' && searchStr != undefined) {
+    if (searchStr) {
       api_url += '&search=' + searchStr;
     }
     api_url += '&page='+currentPage.current;
@@ -122,7 +122,7 @@ function HomeScreenBody(navigation: any) {
     })
   }
 
-  function handleSearch(text: string) {
+  function handleSearch() {
     setLoading(true)
     setOrderBy('');
     setOrder('desc');
