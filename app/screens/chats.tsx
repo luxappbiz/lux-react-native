@@ -59,7 +59,7 @@ export default function ChatsScreen({route, navigation}:Props) {
         }
       })
       if (res.data.success) {
-        setMessages([]);
+        setMessages(res.data.messages);
       } else {
         console.error(res.data.error);
         // setError(res.data.error);
