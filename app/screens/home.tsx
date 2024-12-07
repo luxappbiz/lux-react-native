@@ -1,9 +1,9 @@
 import { RootStackParamList } from '@/constants/RootStackParamList';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import axios from 'axios';
-import { StyleSheet, Text, View, Image, Pressable, ScrollView, ViewStyle, useColorScheme } from 'react-native';
-import { Button, IconButton } from 'react-native-paper';
+import { StyleSheet, Text, View, Image, Pressable, ScrollView, ViewStyle, useColorScheme, FlatList } from 'react-native';
+import { ActivityIndicator, Button, IconButton } from 'react-native-paper';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import Ionicons from 'react-native-vector-icons/Ionicons';
@@ -34,6 +34,9 @@ function HomeScreenBody(navigation: any) {
   const [category, setCategory] = useState(0); // category id
   const [refreshing, setRefreshing] = useState(true);
   const [selectOptionsModalShow, setSelectOptionsModalShow] = useState(false);
+  const hasNextPage = useRef(true);
+  const currentPage = useRef(1);
+  const [isFirstPageReceived, setIsFirstPageReceived] = useState(false);
 
   // To do: Get categories from '/wp-json/wc/v3/products/categories'
   const categories = [
@@ -50,22 +53,31 @@ function HomeScreenBody(navigation: any) {
         return;
       }
     });
+    if (!refreshing) {
+      setLoading(true);
+    }
     getProducts();
   }, []);
 
   useEffect(() => {
+    if (!refreshing) {
+      setLoading(true);
+    }
+    currentPage.current = 1
+    hasNextPage.current = true;
+    setProducts([]);
     getProducts();
   }, [orderBy, order, category, searchStr]);
 
   const onRefresh = useCallback(() => {
+    currentPage.current = 1
+    hasNextPage.current = true;
+    setProducts([]);
     setRefreshing(true);
     getProducts();
   }, []);
 
   const getProducts = () => {
-    if (!refreshing) {
-      setLoading(true);
-    }
     let api_url = process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wc/v3/products?status=publish';
     if (orderBy !== '') {
       api_url += '&orderby=' + orderBy;
@@ -76,8 +88,11 @@ function HomeScreenBody(navigation: any) {
     if (category !== 0) {
       api_url += '&category=' + category;
     }
-    if (searchStr !== '') {
+    if (searchStr !== '' && searchStr !== ' ' && searchStr != undefined) {
       api_url += '&search=' + searchStr;
+    } else {
+      api_url += '&page=' + currentPage.current;
+      api_url += '&per_page=4';      
     }
     axios.get(api_url, {
       headers: {
@@ -85,9 +100,18 @@ function HomeScreenBody(navigation: any) {
       }
     }).then((res) => {
       const temp_products = res.data;
-      setProducts(temp_products);
-    }).catch(err=>{
-      alert('Error!! Unable to load Products.')
+      // setIsLoading(false);
+      if (temp_products && temp_products.length < 4) {
+        hasNextPage.current = null;
+      }
+      currentPage.current = currentPage.current+1
+      !isFirstPageReceived && setIsFirstPageReceived(true);
+      setProducts([
+        ...products,
+        ...temp_products
+      ]);
+    }).catch((err) => {
+      alert('Error unable to load products.')
     }).finally(()=>{
       setLoading(false);
       setRefreshing(false)
@@ -120,9 +144,38 @@ function HomeScreenBody(navigation: any) {
 
   const products_count = (!loading && products.length) ? products.length : 0;
   let results_text = 'Showing ' + products_count + ' results';
+  if (category !== 0) {
+    const selectedCategory = categories.find(item => item.value === category);
+    results_text += ` in ${selectedCategory.label}`
+  }
   if (orderBy !== '') {
     results_text += ' ordered by ' + orderBy
   }
+
+  const ListEndLoader = () => {
+    if (hasNextPage.current != null) {
+      // Show loader at the end of list when fetching next page data.
+      return <ActivityIndicator size={'large'} />;
+    }
+  };
+
+  const renderItem = ({item}) => {
+    const product = item;
+    return (
+      <Pressable style={ListingProductCardStyles} onPress={() => {
+        onProductClick(product.id);
+      }}>
+        <ProductCard product={product} />
+      </Pressable>
+    );
+  }
+
+  const fetchNextPage = () => {
+    if (hasNextPage.current == null) {
+      return;
+    }
+    getProducts();
+  };
   
   return (
     <View style={(theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#f2f2f2' })}>
@@ -138,40 +191,34 @@ function HomeScreenBody(navigation: any) {
           <ProductListSortFilters order={order} categories={categories} onSort={handleSort}/>
           */}
         </View>
-        <View style={styles.filterButtonsContainer}>
-          <Button mode="text"
-            onPress={() => {
-              handleSort();
-            }}
-            icon={order === 'asc' ? 'sort-descending' : 'sort-ascending'}
-            style={styles.priceButton}
-          >
-            <Text style={{ margin: 0 }}>$</Text>
-          </Button>
-          {/*
-          <SelectDropdown 
-            selectText=""
-            options={categories}
-            onSelect={(item) => {
-              handleSelectCategory(item.value)
-            }}
-          />
-          */}
-          <Button mode="text"
-            onPress={() => {
-              setSelectOptionsModalShow(true);
-            }}
-            icon="filter"
-            style={styles.priceButton}
-          >
-            <Text style={{ margin: 0 }}>&nbsp;</Text>
-          </Button>
-        </View>
+        {/*
+          <View style={styles.filterButtonsContainer}>
+            <Button mode="text"
+              onPress={() => {
+                handleSort();
+              }}
+              icon={order === 'asc' ? 'sort-descending' : 'sort-ascending'}
+              style={styles.priceButton}
+            >
+              <Text style={{ margin: 0 }}>$</Text>
+            </Button>
+            <Button mode="text"
+              onPress={() => {
+                setSelectOptionsModalShow(true);
+              }}
+              icon="filter"
+              style={styles.priceButton}
+            >
+              <Text style={{ margin: 0 }}>&#9871;</Text>
+            </Button>
+          </View>
+        */}
       </View>
       <SelectOptionsModal 
         text="Select Category" 
         visible={selectOptionsModalShow} 
         options={categories}
+        defaultSelected={0}
         onConfirm={async (value) => {
           setSelectOptionsModalShow(false);
           handleSelectCategory(value);
@@ -180,8 +227,26 @@ function HomeScreenBody(navigation: any) {
           setSelectOptionsModalShow(false);
         }}
       />
-      {!loading ? (
-        <ScrollView 
+      {(!loading && products.length === 0) && (
+        <Text style={(theme == 'dark' ? { color: '#ffffff' } : { color: '#000000' })}>No products found.</Text>
+      )}
+      {(!loading && products.length !== 0) && (
+        <View style={{ marginHorizontal: 8 }}>
+          <Text 
+            style={[
+              (theme == 'dark' ? { color: '#ffffff' } : { color: '#000000' }),
+              styles.resultsText
+            ]}
+          >{results_text}</Text>
+        </View>
+      )}
+      {!loading && products.length ? (
+        <FlatList
+          data={products}
+          renderItem={renderItem}
+          onEndReached={fetchNextPage}
+          onEndReachedThreshold={0.8}
+          ListFooterComponent={ListEndLoader} 
           style={[
             (theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#f2f2f2' }),
             styles.productsList
@@ -189,30 +254,7 @@ function HomeScreenBody(navigation: any) {
           refreshControl={
             <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
           }
-          >
-          <View>
-            {products.length === 0 && (
-              <Text style={(theme == 'dark' ? { color: '#ffffff' } : { color: '#000000' })}>No products found.</Text>
-            )}
-            {products.length !== 0 && (
-              <>
-                <Text 
-                  style={[
-                    (theme == 'dark' ? { color: '#ffffff' } : { color: '#000000' }),
-                    styles.resultsText
-                  ]}
-                >{results_text}</Text>
-                {products.map((product: any, i: number) => {
-                  return (
-                    <Pressable style={ListingProductCardStyles} onPress={()=>{onProductClick(product.id)}} key={i}>
-                      <ProductCard product={product} />
-                    </Pressable>
-                  )
-                })}
-              </>
-            )}
-          </View>
-        </ScrollView>
+        />
       ) : (
         <View style={styles.productsList}>
           {Array.from({ length: 5 }).map((_, index) => (

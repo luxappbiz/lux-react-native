@@ -52,7 +52,7 @@ export const SingleProductScreen = ({route, navigation}:Props) => {
       setProduct(res.data);
       setLoading(false);
       navigation.setOptions({ title: res.data.name });
-    }).catch(err=>{
+    }).catch(err => {
       alert(err.message);
     });
   }
