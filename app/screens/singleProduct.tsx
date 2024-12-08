@@ -123,7 +123,8 @@ export const SingleProductScreen = ({route, navigation}:Props) => {
             */}
             <View style={styles.buttonContainer}>
               <Button onPress={() => {
-                  navigation.navigate('SellerProfileScreen', {id: parseInt(product.author.id)});
+                  navigation.navigate('ChatsScreen', {receiver_user_id: parseInt(product.author.id)});
+                  // navigation.navigate('SellerProfileScreen', {id: parseInt(product.author.id)});
                 }}
                 icon="mail" mode="contained"
               >
