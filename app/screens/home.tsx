@@ -28,7 +28,7 @@ function HomeScreenBody(navigation: any) {
   const theme = useColorScheme();
   const [loading, setLoading] = useState(true)
   const [products, setProducts] = useState([]);
-  const [searchStr, setSearchStr] = useState('');
+  const [searchStr, setSearchStr] = useState(null);
   const [order, setOrder] = useState('desc');
   const [orderBy, setOrderBy] = useState('');
   const [category, setCategory] = useState(0); // category id
@@ -56,7 +56,7 @@ function HomeScreenBody(navigation: any) {
     if (!refreshing) {
       setLoading(true);
     }
-    getProducts();
+    getProducts(true);
   }, []);
 
   useEffect(() => {
@@ -66,18 +66,20 @@ function HomeScreenBody(navigation: any) {
     currentPage.current = 1
     hasNextPage.current = true;
     setProducts([]);
-    getProducts();
-  }, [orderBy, order, category, searchStr]);
+    getProducts(true);
+  }, [orderBy, order, category]);
 
   const onRefresh = useCallback(() => {
     currentPage.current = 1
     hasNextPage.current = true;
-    setProducts([]);
+    setSearchStr(null);
+    setOrderBy('');
+    setOrder('desc');
     setRefreshing(true);
-    getProducts();
+    getProducts(true);
   }, []);
 
-  const getProducts = () => {
+  const getProducts = (resetProducts = false) => {
     let api_url = process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wc/v3/products?status=publish';
     if (orderBy !== '') {
       api_url += '&orderby=' + orderBy;
@@ -88,28 +90,30 @@ function HomeScreenBody(navigation: any) {
     if (category !== 0) {
       api_url += '&category=' + category;
     }
-    if (searchStr !== '' && searchStr !== ' ' && searchStr != undefined) {
+    if (searchStr) {
       api_url += '&search=' + searchStr;
-    } else {
-      api_url += '&page=' + currentPage.current;
-      api_url += '&per_page=4';      
     }
+    api_url += '&page='+currentPage.current;
+    api_url += '&per_page=4';
+    console.log({api_url})
     axios.get(api_url, {
       headers: {
         'Authorization': 'Basic ' + process.env.EXPO_PUBLIC_WOOCOMMERCE_AUTH_CODE
       }
     }).then((res) => {
       const temp_products = res.data;
-      // setIsLoading(false);
       if (temp_products && temp_products.length < 4) {
         hasNextPage.current = null;
       }
-      currentPage.current = currentPage.current+1
       !isFirstPageReceived && setIsFirstPageReceived(true);
-      setProducts([
-        ...products,
-        ...temp_products
-      ]);
+      if (!resetProducts) {
+        setProducts([
+          ...products,
+          ...temp_products
+        ]);
+      } else {
+        setProducts(temp_products);
+      }
     }).catch((err) => {
       alert('Error unable to load products.')
     }).finally(()=>{
@@ -118,10 +122,13 @@ function HomeScreenBody(navigation: any) {
     })
   }
 
-  function handleSearch(text: string) {
-    setSearchStr(text);
+  function handleSearch() {
+    setLoading(true)
     setOrderBy('');
     setOrder('desc');
+    currentPage.current = 1
+    hasNextPage.current = true;
+    getProducts(true);
   }
 
   function handleSort() {
@@ -174,6 +181,7 @@ function HomeScreenBody(navigation: any) {
     if (hasNextPage.current == null) {
       return;
     }
+    currentPage.current = currentPage.current+1
     getProducts();
   };
   
@@ -186,7 +194,7 @@ function HomeScreenBody(navigation: any) {
         ]}
       >
         <View style={styles.searchContainer}>
-          <Search onSearch={handleSearch}/>
+          <Search onSearch={handleSearch} searchText={searchStr} setSearchText={setSearchStr} />
           {/*
           <ProductListSortFilters order={order} categories={categories} onSort={handleSort}/>
           */}
