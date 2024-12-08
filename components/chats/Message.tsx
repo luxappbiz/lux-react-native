@@ -1,7 +1,7 @@
 
 import { Text, View, StyleSheet } from 'react-native';
 
-export default function Message ({ sender, message, isCurrentUser }: { sender: string, message: string, isCurrentUser: boolean }) {
+export default function Message ({ data, sender, message, isCurrentUser }: { sender: string, message: string, isCurrentUser: boolean }) {
   const textStyle = isCurrentUser ? styles.currentUserText : styles.otherUserText;
 
   return (
@@ -12,7 +12,7 @@ export default function Message ({ sender, message, isCurrentUser }: { sender: s
       ]}>
         <Text style={textStyle}>{message}</Text>
       </View>
-      <Text style={styles.timestamp}>{sender} - {new Date().toLocaleTimeString().substr(0, 5)}</Text>
+      {/*<Text style={styles.timestamp}>{sender} - {data.updated_at}</Text>*/}
     </View>
   );
 };

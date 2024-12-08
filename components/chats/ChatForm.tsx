@@ -1,17 +1,13 @@
 import { useState } from 'react';
 import { View, TextInput, Button, StyleSheet } from 'react-native';
 
-interface ChatFormProps {
-  receiver_user_id: number; // Pass the ID of the person you're chatting with
-}
-
-const ChatForm: React.FC<ChatFormProps> = ({ receiver_user_id, onAdd }) => {
+const ChatForm: React.FC<ChatFormProps> = ({ onAdd }) => {
   const [message, setMessage] = useState('');
   // const dispatch = useDispatch();
 
   const handleSendMessage = () => {
     if (message.trim() === '') return;
-    onAdd(receiver_user_id, message);
+    onAdd(message);
     setMessage('');
   };
 

@@ -16,12 +16,16 @@ type Props = NativeStackScreenProps<RootStackParamList, 'ChatsScreen'>;
 
 export default function ChatsScreen({route, navigation}:Props) {
   const theme = useColorScheme();
+  const [senderUserID, setSenderUserID] = useState(1);
+  const [receiverUserID, setReceiverUserID] = useState(2);
   // const [chats, setChats] = useState({});
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    console.log('receiver_user_id', route.params.receiver_user_id)
+    console.log('receiver_user_id', route.params.receiver_user_id);
+    // setReceiverUserID(route.params.receiver_user_id); // Live
+    setReceiverUserID(2); // Test
     getChatMessages();
   }, []);
 
@@ -43,6 +47,9 @@ export default function ChatsScreen({route, navigation}:Props) {
     }
     _user = JSON.parse(_user);
     const userId = _user.ID;
+    await setReceiverUserID(2); // Test
+    // setSenderUserID(userId); // Live
+    await setSenderUserID(1); // Test
     try {
       // console.log('getChatMessages', userId, route.params.receiver_user_id);
       const timeStamp = new Date().getTime();
@@ -54,7 +61,11 @@ export default function ChatsScreen({route, navigation}:Props) {
       //     'sender_user_id': 1,
       //     'receiver_user_id': 2
       //   },
-      const res = await axios.get('http://localhost:8888/luxapp.biz/wp-json/lux/v1/chats?sender_user_id=1&receiver_user_id=2', { // Test
+      // Hard coded Sender User ID & Receiver User ID for testing
+      const sender_user_id = 1;
+      const receiver_user_id = 2;
+      const res = await axios.get(process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v1/chats?sender_user_id=${senderUserID}&receiver_user_id=${receiverUserID}`, { // LIVE
+      // const res = await axios.get(`http://localhost:8888/luxapp.biz/wp-json/lux/v1/chats?sender_user_id=${senderUserID}&receiver_user_id=${receiverUserID}`, { // Test
         headers: {
           'Authorization': 'Basic ' + btoa(_user.user_login + ":" + application_password)
         }
@@ -70,38 +81,22 @@ export default function ChatsScreen({route, navigation}:Props) {
       console.error(error);
       // setError(error);
     }
-    /*
-    setMessages([
-      {
-        "id": 1,
-        "sender_user_id": 1,
-        "sender_full_name": "Justin Estrada",
-        "receiver_user_id": 2,
-        "message": "Vires in Numeris",
-        "reactions": null,
-        "updated_at": "2024-12-06 14:55:30",
-        "created_at": "2024-12-06 14:55:30",
-      },
-      {
-        "id": 2,
-        "sender_user_id": 1,
-        "sender_full_name": "Justin Estrada",
-        "receiver_user_id": 2,
-        "message": "Die with memories not dreams",
-        "reactions": null,
-        "updated_at": "2024-12-06 14:55:30",
-        "created_at": "2024-12-06 14:55:30",
-      }
-    ]);
-    */
   }
 
-  const addChatMessage = async (receiver_user_id: number, message: string) => {
+  const addChatMessage = async (message: string) => {
+    if (message.trim() === '') return;
     const timeStamp = new Date().getTime()
     try {
-      const res = await axios.post(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/lux/v1/chats?timestamp=' + timeStamp,
+      console.log('chat data sending...', {
+          'sender_user_id': senderUserID,
+          'receiver_user_id': receiverUserID,
+          'message': message,
+        })
+      const res = await axios.post(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/lux/v1/chats?timestamp=' + timeStamp, // LIVE
+      // const res = await axios.post('http://localhost:8888/luxapp.biz/wp-json/lux/v1/chats?timestamp=' + timeStamp, // TEST
         {
-          'receiver_user_id': receiver_user_id,
+          'sender_user_id': senderUserID,
+          'receiver_user_id': receiverUserID,
           'message': message,
         },
         {
@@ -114,7 +109,16 @@ export default function ChatsScreen({route, navigation}:Props) {
       if (res.data.success) {
         setMessages([
           ...messages,
-          // new message goes here
+          {
+            "id": res.data.message_id,
+            "sender_user_id": senderUserID,
+            "sender_full_name": "Senders Full Name",
+            "receiver_user_id": receiverUserID,
+            "message": message,
+            "reactions": null,
+            "updated_at": "now",
+            "created_at": "now",            
+          }
         ]);
       } else {
         console.error(res.data.error);
@@ -147,9 +151,10 @@ export default function ChatsScreen({route, navigation}:Props) {
           renderItem={({item}) => {
             return (
               <Message 
-                sender={item.sender_full_name} 
+                data={item}
+                sender={item.sender_first_name + ' ' + item.sender_last_name} 
                 message={item.message} 
-                isCurrentUser={true}
+                isCurrentUser={senderUserID == item.sender_user_id}
               />
             );
           }}
