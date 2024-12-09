@@ -29,12 +29,10 @@ const styles = StyleSheet.create({
   currentUserBubble: {
     backgroundColor: '#007AFF',
     alignSelf: 'flex-end',
-    marginRight: 10,
   },
   otherUserBubble: {
     backgroundColor: '#f0f0f0',
     alignSelf: 'flex-start',
-    marginLeft: 10,
   },
   currentUserText: {
     color: 'white',

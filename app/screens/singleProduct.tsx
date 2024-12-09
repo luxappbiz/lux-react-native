@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import axios from 'axios';
 import { useLayoutEffect, useEffect, useState, useContext } from 'react';
-import { StyleSheet, ScrollView, View, Image, useWindowDimensions, useColorScheme } from 'react-native';
+import { StyleSheet, ScrollView, View, Image, useWindowDimensions, useColorScheme, Pressable } from 'react-native';
 import { Button, IconButton, Text } from 'react-native-paper';
 import RenderHTML from 'react-native-render-html';
 
@@ -112,7 +112,19 @@ export const SingleProductScreen = ({route, navigation}:Props) => {
               {(product.categories && product?.categories.length) && (
                 <Text style={styles.category}>{product?.categories[0].name}</Text>
               )}
-              <Text style={SingleProductStyles.title}>{product.name}</Text>
+              <Text style={styles.title}>{product.name}</Text>
+              <Pressable style={styles.sellerInfo} onPress={() => {
+                navigation.navigate('SellerProfileScreen', {id: parseInt(product.author.id)});
+              }}>
+                <Image 
+                  source={require('@/assets/images/lux-logo.png')}
+                  resizeMode='contain' style={styles.sellerImage}
+                />
+                <View style={styles.sellerNameConainer}>
+                  <Text style={{ fontSize: 10 }}>Listed by</Text>
+                  <Text>{product.name}</Text>
+                </View>
+              </Pressable>
               <Text style={SingleProductStyles.price}>{formatCurrency(product.price)}</Text>
               {product.description && (
                 <RenderHTML 
@@ -134,7 +146,6 @@ export const SingleProductScreen = ({route, navigation}:Props) => {
                 <View style={styles.buttonContainer}>
                   <Button onPress={() => {
                       navigation.navigate('ChatsScreen', {receiver_user_id: parseInt(product.author.id)});
-                      // navigation.navigate('SellerProfileScreen', {id: parseInt(product.author.id)});
                     }}
                     icon="mail" mode="contained"
                   >
@@ -182,7 +193,25 @@ const styles = StyleSheet.create({
   },
   category: {
     fontSize: 14,
-    marginBottom: 8,
+    marginBottom: 4,
+  },
+  title: {
+    fontSize: 24,
+    marginBottom: 4,
+  },
+  sellerInfo: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    columnGap: 16,
+    marginBottom: 16,
+  },
+  sellerImage: {
+    height: 40,
+    width: 40,
+  },
+  sellerNameContainer: {
+    flexDirection: 'row',
   },
   toolbar: {
     flexDirection: 'row',

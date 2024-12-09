@@ -196,9 +196,9 @@ export default function ProfileTab(navigation: any) {
                   (theme == 'dark' ? ThemeStyles.textWhite : ThemeStyles.textBlack),
                 ]}
               >{user.name}</Text>
-              {(user && user.info) && (
+              {/*(user && user.info) && (
                 <Text style={styles.sellerEmail}>{user.info?.email}</Text>
-              )}
+              )*/}
             </View>
             <View style={styles.sellerTabs}>
               <View style={styles.sellerTab}>
@@ -272,6 +272,7 @@ const styles = StyleSheet.create({
   },
   sellerName: {
     textAlign: "center",
+    textTransform: "capitalize",
     fontSize: 24,
     marginBottom: 8,
   },
