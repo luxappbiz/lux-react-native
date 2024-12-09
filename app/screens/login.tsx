@@ -58,7 +58,7 @@ export default function LoginScreen({navigation}:Props) {
       await setUserToken(_data.token);
       await setUserApplicationPassword(_data.application_password);
       setLoading(false);
-      navigation.replace('Home');
+      // navigation.replace('Home');
     }).catch((err) => {
       setLoading(false);
       alert('Error! Please check your internet connection & try again.');

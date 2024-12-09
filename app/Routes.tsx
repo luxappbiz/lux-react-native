@@ -20,59 +20,45 @@ import { useContext, useEffect, useState } from 'react'
 import { UserContext } from './context/user-context'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 
-export const Routes = ({ colorScheme, loggedIn, drawerOpen, setDrawerOpen }: any) => {
+export const Routes = ({ colorScheme, drawerOpen, setDrawerOpen }: any) => {
   const Stack = createNativeStackNavigator<RootStackParamList>()
-  const { userToken, setUser, setUserToken, setUserApplicationPassword } = useContext(UserContext);
-
-  // const { user, setUser, userToken, setUserToken, userApplicationPassword, setUserApplicationPassword } = useContext(UserContext)
+  const { userToken, isUserLoading, setUser, setUserToken, setUserApplicationPassword } = useContext(UserContext)
+  console.log({ userToken })
+  if (isUserLoading) {
+    return
+  }
+  if (userToken == null) {
+    return (
+      <RoutesContainer
+        drawerOpen={drawerOpen}
+        setDrawerOpen={setDrawerOpen}
+        colorScheme={colorScheme}
+        loggedIn={false}>
+        <Stack.Screen
+          name='Login'
+          component={LoginScreen}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name='LostPassword'
+          component={LostPasswordScreen}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name='Register'
+          component={RegisterScreen}
+          options={{ headerShown: false }}
+        />
+      </RoutesContainer>
+    )
+  }
 
   return (
-    <Drawer
-      open={drawerOpen}
-      onOpen={() => setDrawerOpen(true)}
-      onClose={() => setDrawerOpen(false)}
-      hideStatusBarOnOpen={loggedIn}
-      renderDrawerContent={() => {
-        return <SettingsDrawer setDrawerOpen={setDrawerOpen} />
-      }}>
-    <Stack.Navigator
-      initialRouteName={loggedIn ? 'Home' : 'Login'}
-      screenOptions={{
-        headerTintColor: colorScheme === 'dark' ? '#ffffff' : '#000000',
-      }}>
-                  {state.isLoading ? (
-            // We haven't finished checking for the token yet
-            <Stack.Screen name="Splash" component={SplashScreen} />
-          ) : state.userToken == null ? (
-            // No token found, user isn't signed in
-            <Stack.Screen
-              name="SignIn"
-              component={SignInScreen}
-              options={{
-                title: 'Sign in',
-                // When logging out, a pop animation feels intuitive
-                animationTypeForReplace: state.isSignout ? 'pop' : 'push',
-              }}
-            />
-          ) : (
-            // User is signed in
-            <Stack.Screen name="Home" component={HomeScreen} />
-          )}
-      <Stack.Screen
-        name='Login'
-        component={LoginScreen}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name='LostPassword'
-        component={LostPasswordScreen}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name='Register'
-        component={RegisterScreen}
-        options={{ headerShown: false }}
-      />
+    <RoutesContainer
+      drawerOpen={drawerOpen}
+      setDrawerOpen={setDrawerOpen}
+      colorScheme={colorScheme}
+      loggedIn={true}>
       <Stack.Screen
         name='Home'
         component={HomeScreen}
@@ -148,7 +134,39 @@ export const Routes = ({ colorScheme, loggedIn, drawerOpen, setDrawerOpen }: any
           headerTitleAlign: 'center',
         }}
       />
+    </RoutesContainer>
+  )
+}
+
+const RoutesContainer = ({ drawerOpen, setDrawerOpen, colorScheme, loggedIn, children }) => {
+  const Stack = createNativeStackNavigator<RootStackParamList>()
+  if (loggedIn) {
+    return (
+      <Drawer
+        open={drawerOpen}
+        onOpen={() => setDrawerOpen(true)}
+        onClose={() => setDrawerOpen(false)}
+        hideStatusBarOnOpen={!loggedIn}
+        renderDrawerContent={() => {
+          return <SettingsDrawer setDrawerOpen={setDrawerOpen} />
+        }}>
+        <Stack.Navigator
+          // initialRouteName={loggedIn ? 'Home' : 'Login'}
+          screenOptions={{
+            headerTintColor: colorScheme === 'dark' ? '#ffffff' : '#000000',
+          }}>
+          {children}
+        </Stack.Navigator>
+      </Drawer>
+    )
+  }
+  return (
+    <Stack.Navigator
+      // initialRouteName={loggedIn ? 'Home' : 'Login'}
+      screenOptions={{
+        headerTintColor: colorScheme === 'dark' ? '#ffffff' : '#000000',
+      }}>
+      {children}
     </Stack.Navigator>
-    </Drawer>
   )
 }

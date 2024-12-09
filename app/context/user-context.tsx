@@ -1,10 +1,11 @@
 import { createContext, useCallback } from 'react';
 
 export const UserContext = createContext({
-  user: {}, 
-  setUser: ({})=>{}, 
-  userToken: '', 
+  user: null,
+  setUser: ({})=>{},
+  userToken: null,
   setUserToken: ({})=>{},
-  userApplicationPassword: '',
+  userApplicationPassword: null,
   setUserApplicationPassword: ({})=>{}, 
+  isUserLoading: true
 });

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useReducer, useMemo } from 'react';
+import React, { useCallback, useEffect, useReducer, useMemo, useState } from 'react';
 import { UserContext } from '../context/user-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -6,7 +6,7 @@ const initialState = {
   user: null,
   userToken: null,
   userApplicationPassword: null,
-  isLoading: true,
+  isUserLoading: true,
 };
 
 const reducer = (state: any, action: any) => {
@@ -15,7 +15,7 @@ const reducer = (state: any, action: any) => {
       return {
         ...state,
         ...action.payload,
-        isLoading: false,
+        isUserLoading: false,
       };
     case 'SET_USER':
       return {
@@ -41,7 +41,6 @@ const reducer = (state: any, action: any) => {
 
 const UserProvider = ({ children }: any) => {
   const [state, dispatch] = useReducer(reducer, initialState);
-
   // Restore state from AsyncStorage on mount
   useEffect(() => {
     const bootstrapAsync = async () => {

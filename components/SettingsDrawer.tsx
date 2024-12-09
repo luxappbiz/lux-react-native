@@ -9,7 +9,7 @@ import { UserContext } from '@/app/context/user-context';
 export default function SettingsDrawer({setDrawerOpen}:any) {
   const theme = useColorScheme();
   const version = "0.0.14";
-  const {user, setUser, userToken, setUserToken, userApplicationPassword, setUserApplicationPassword} = useContext(UserContext);
+  const { userToken, isUserLoading, setUser, setUserToken, setUserApplicationPassword } = useContext(UserContext)
 
   return (
     <DrawerContentScrollView
@@ -38,12 +38,12 @@ export default function SettingsDrawer({setDrawerOpen}:any) {
           title="Log Out"
           style={styles.listItem}
           onPress={ async () => {
-            setUser({})
-            setUserToken('')
-            setUserApplicationPassword('')
             await AsyncStorage.clear()
             setDrawerOpen(false)
-            RootNavigation.navigate("Login")
+            await setUser(null)
+            await setUserToken(null)
+            await setUserApplicationPassword(null)
+            // RootNavigation.navigate("Login")
           }}
           left={() => <List.Icon icon="logout" />}
         />
