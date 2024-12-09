@@ -20,6 +20,7 @@ import EditProductScreen from './screens/products/edit'
 import { useContext, useEffect, useState } from 'react'
 import { UserContext } from './context/user-context'
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import FavoriteProvider from './providers/favourites-provider'
 
 export const Routes = ({ colorScheme, drawerOpen, setDrawerOpen }: any) => {
   const Stack = createNativeStackNavigator<RootStackParamList>()
@@ -155,22 +156,24 @@ const RoutesContainer = ({ drawerOpen, setDrawerOpen, colorScheme, loggedIn, chi
   const Stack = createNativeStackNavigator<RootStackParamList>()
   if (loggedIn) {
     return (
-      <Drawer
-        open={drawerOpen}
-        onOpen={() => setDrawerOpen(true)}
-        onClose={() => setDrawerOpen(false)}
-        hideStatusBarOnOpen={!loggedIn}
-        renderDrawerContent={() => {
-          return <SettingsDrawer setDrawerOpen={setDrawerOpen} />
-        }}>
-        <Stack.Navigator
-          // initialRouteName={loggedIn ? 'Home' : 'Login'}
-          screenOptions={{
-            headerTintColor: colorScheme === 'dark' ? '#ffffff' : '#000000',
+      <FavoriteProvider>
+        <Drawer
+          open={drawerOpen}
+          onOpen={() => setDrawerOpen(true)}
+          onClose={() => setDrawerOpen(false)}
+          hideStatusBarOnOpen={!loggedIn}
+          renderDrawerContent={() => {
+            return <SettingsDrawer setDrawerOpen={setDrawerOpen} />
           }}>
-          {children}
-        </Stack.Navigator>
-      </Drawer>
+          <Stack.Navigator
+            // initialRouteName={loggedIn ? 'Home' : 'Login'}
+            screenOptions={{
+              headerTintColor: colorScheme === 'dark' ? '#ffffff' : '#000000',
+            }}>
+            {children}
+          </Stack.Navigator>
+        </Drawer>
+      </FavoriteProvider>
     )
   }
   return (
