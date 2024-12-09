@@ -49,6 +49,7 @@ export default function LoginScreen({navigation}:Props) {
       login,
       password
     }).then(async (res) => {
+      setLoading(false);
       let _data = res.data
       if (!_data.success) {
         alert(_data.error);
@@ -57,7 +58,6 @@ export default function LoginScreen({navigation}:Props) {
       await setUser(_data.user);
       await setUserToken(_data.token);
       await setUserApplicationPassword(_data.application_password);
-      setLoading(false);
       // navigation.replace('Home');
     }).catch((err) => {
       setLoading(false);
@@ -115,7 +115,7 @@ export default function LoginScreen({navigation}:Props) {
           mode="contained" 
           onPress={() => onLogin()}
           loading={loading}
-          // disabled={loading}
+          disabled={loading}
           // style={{
           //   backgroundColor: '#000000',
           //   margin: 16,
