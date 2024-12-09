@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Button, Card, Divider, TextInput } from 'react-native-paper';
 import axios from 'axios';
@@ -132,7 +132,7 @@ export default function ProfileTab(navigation: any) {
     )  
   }
   return (
-    <View style={styles.container}>
+    <ScrollView style={styles.container}>
       <View style={styles.row}>
         <View style={styles.firstColumn}>
           <TextInput
@@ -198,7 +198,7 @@ export default function ProfileTab(navigation: any) {
         mode='contained'
         onPress={updatePassword}
       >Update Password</Button>
-    </View>
+    </ScrollView>
   );
 }
 

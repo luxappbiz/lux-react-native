@@ -1,7 +1,7 @@
 import { StyleSheet, Image, ImageBackground, ImageStyle, Pressable, StyleProp, Text, TextStyle, useColorScheme, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '@/constants/RootStackParamList';
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import * as Font from 'expo-font';
 import { Button, TextInput } from 'react-native-paper';
 import axios from 'axios';
@@ -11,6 +11,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { PageDarkStyle, PageLightStyle, ROOT_FONT_FAMILY } from '@/constants/RootStyles';
 import { ThemeStyles } from '@/constants/Theme';
+import { UserContext } from '../context/user-context';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Login'>;
 
@@ -21,14 +22,15 @@ export default function LoginScreen({navigation}:Props) {
   const [fontsLoaded, setFontsLoaded] = useState(false);
   const [loading, setLoading] = useState(false);
   const [passwordVisible, setPasswordVisible] = useState(false);
+  const { userToken, setUser, setUserToken, setUserApplicationPassword } = useContext(UserContext);
 
   useEffect(() => {
+    // console.log({userToken})
+    // if (userToken) {
+    //   navigation.replace('Home');
+    //   return;
+    // }
     async function loadFonts() {
-      const _user_token = await AsyncStorage.getItem('_user_token');
-      if (_user_token) {
-        navigation.replace('Home');
-        return;
-      }
       await Font.loadAsync({
         'PlayfairDisplay-Regular': require('@/assets/fonts/PlayfairDisplay-Regular.ttf'),
       });
@@ -47,22 +49,21 @@ export default function LoginScreen({navigation}:Props) {
       login,
       password
     }).then(async (res) => {
+      setLoading(false);
       let _data = res.data
       if (!_data.success) {
         alert(_data.error);
         return;
       }
-      await AsyncStorage.setItem('_user', JSON.stringify(_data.user));
-      await AsyncStorage.setItem('_user_token', _data.token);
-      await AsyncStorage.setItem('_user_application_password', _data.application_password);
-      navigation.navigate('Home');
-      // console.log(res.data)
+      await setUser(_data.user);
+      await setUserToken(_data.token);
+      await setUserApplicationPassword(_data.application_password);
+      // navigation.replace('Home');
     }).catch((err) => {
+      setLoading(false);
       alert('Error! Please check your internet connection & try again.');
       console.log(err);
-    }).finally(() => {
-      setLoading(false);
-    });
+    })
   }
 
   if (!fontsLoaded) {
@@ -114,7 +115,7 @@ export default function LoginScreen({navigation}:Props) {
           mode="contained" 
           onPress={() => onLogin()}
           loading={loading}
-          // disabled={loading}
+          disabled={loading}
           // style={{
           //   backgroundColor: '#000000',
           //   margin: 16,

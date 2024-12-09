@@ -3,10 +3,14 @@ import { createDrawerNavigator, DrawerContentScrollView, DrawerItem } from '@rea
 import { Image, Button, List, Text } from 'react-native-paper';
 import * as RootNavigation from './../app/RootNavigation';
 import { StyleSheet, View, useColorScheme } from 'react-native';
+import { useContext } from 'react';
+import { UserContext } from '@/app/context/user-context';
 
 export default function SettingsDrawer({setDrawerOpen}:any) {
   const theme = useColorScheme();
   const version = "0.0.14";
+  const { userToken, isUserLoading, setUser, setUserToken, setUserApplicationPassword } = useContext(UserContext);
+
   return (
     <DrawerContentScrollView
       style={(theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#f2f2f2' })}
@@ -48,7 +52,10 @@ export default function SettingsDrawer({setDrawerOpen}:any) {
           onPress={ async () => {
             await AsyncStorage.clear()
             setDrawerOpen(false)
-            RootNavigation.navigate("Login")
+            await setUser(null)
+            await setUserToken(null)
+            await setUserApplicationPassword(null)
+            // RootNavigation.navigate("Login")
           }}
           left={() => <List.Icon icon="logout" />}
         />

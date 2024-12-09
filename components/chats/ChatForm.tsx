@@ -33,7 +33,9 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 8,
+    paddingTop: 8,
+    paddingHorizontal: 8,
+    paddingBottom: 24,
     borderTopWidth: 1,
     borderTopColor: '#ccc',
     backgroundColor: '#fff',
