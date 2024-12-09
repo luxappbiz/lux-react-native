@@ -15,10 +15,12 @@ import SettingsDrawer from '@/components/SettingsDrawer'
 import CreateProductScreen from './screens/createProduct'
 import SellerProfileScreen from './screens/sellerProfile'
 import AccountSettingsScreen from './screens/accountSettings'
+import ChatsScreen from './screens/chats';
 import EditProductScreen from './screens/products/edit'
 import { useContext, useEffect, useState } from 'react'
 import { UserContext } from './context/user-context'
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import FavoriteProvider from './providers/favourites-provider'
 
 export const Routes = ({ colorScheme, drawerOpen, setDrawerOpen }: any) => {
   const Stack = createNativeStackNavigator<RootStackParamList>()
@@ -121,10 +123,12 @@ export const Routes = ({ colorScheme, drawerOpen, setDrawerOpen }: any) => {
       <Stack.Screen
         name='SellerProfileScreen'
         component={SellerProfileScreen}
-        options={{
+        options={({ route }) => ({
+          headerBackTitle: 'Back',
+          headerTruncatedBackTitle: (route.params?.title || 'Back').slice(0, 15) + '...',
           title: 'Seller Profile', // todo make dynamic
           headerTitleAlign: 'center',
-        }}
+        })}
       />
       <Stack.Screen
         name='AccountSettingsScreen'
@@ -134,6 +138,16 @@ export const Routes = ({ colorScheme, drawerOpen, setDrawerOpen }: any) => {
           headerTitleAlign: 'center',
         }}
       />
+      <Stack.Screen
+        name='ChatsScreen'
+        component={ChatsScreen}
+        options={({ route }) => ({
+          headerBackTitle: 'Back',
+          headerTruncatedBackTitle: (route.params?.title || 'Back').slice(0, 15) + '...',
+          title: 'Chat',
+          headerTitleAlign: 'center',
+        })}
+      />
     </RoutesContainer>
   )
 }
@@ -142,22 +156,24 @@ const RoutesContainer = ({ drawerOpen, setDrawerOpen, colorScheme, loggedIn, chi
   const Stack = createNativeStackNavigator<RootStackParamList>()
   if (loggedIn) {
     return (
-      <Drawer
-        open={drawerOpen}
-        onOpen={() => setDrawerOpen(true)}
-        onClose={() => setDrawerOpen(false)}
-        hideStatusBarOnOpen={!loggedIn}
-        renderDrawerContent={() => {
-          return <SettingsDrawer setDrawerOpen={setDrawerOpen} />
-        }}>
-        <Stack.Navigator
-          // initialRouteName={loggedIn ? 'Home' : 'Login'}
-          screenOptions={{
-            headerTintColor: colorScheme === 'dark' ? '#ffffff' : '#000000',
+      <FavoriteProvider>
+        <Drawer
+          open={drawerOpen}
+          onOpen={() => setDrawerOpen(true)}
+          onClose={() => setDrawerOpen(false)}
+          hideStatusBarOnOpen={!loggedIn}
+          renderDrawerContent={() => {
+            return <SettingsDrawer setDrawerOpen={setDrawerOpen} />
           }}>
-          {children}
-        </Stack.Navigator>
-      </Drawer>
+          <Stack.Navigator
+            // initialRouteName={loggedIn ? 'Home' : 'Login'}
+            screenOptions={{
+              headerTintColor: colorScheme === 'dark' ? '#ffffff' : '#000000',
+            }}>
+            {children}
+          </Stack.Navigator>
+        </Drawer>
+      </FavoriteProvider>
     )
   }
   return (

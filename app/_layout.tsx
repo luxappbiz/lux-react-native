@@ -80,9 +80,7 @@ export default function RootLayout() {
     <NavigationContainer independent={true} theme={colorScheme === 'dark' ? DarkTheme : DefaultTheme} ref={navigationRef} >
       <PaperProvider theme={theme}>
         <UserProvider>
-          <FavoriteProvider>
-            <Routes colorScheme={colorScheme} loggedIn={loggedIn} drawerOpen={drawerOpen} setDrawerOpen={setDrawerOpen}/> 
-          </FavoriteProvider>
+          <Routes colorScheme={colorScheme} loggedIn={loggedIn} drawerOpen={drawerOpen} setDrawerOpen={setDrawerOpen}/> 
         </UserProvider>
       </PaperProvider>
     </NavigationContainer>

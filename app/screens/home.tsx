@@ -1,6 +1,6 @@
 import { RootStackParamList } from '@/constants/RootStackParamList';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useCallback, useEffect, useRef, useState, useContext } from 'react';
+import { useCallback, useEffect, useRef, useState, useContext, useLayoutEffect } from 'react';
 import axios from 'axios';
 import { StyleSheet, Text, View, Image, Pressable, ScrollView, ViewStyle, useColorScheme, FlatList } from 'react-native';
 import { ActivityIndicator, Button, IconButton } from 'react-native-paper';
@@ -80,6 +80,22 @@ function HomeScreenBody(navigation: any) {
     setRefreshing(true);
     getProducts(true);
   }, []);
+
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      title: 'Home',
+      headerRight: () => {
+        return (
+          <IconButton
+            icon="plus"
+            onPress={() => {
+              navigation.navigate('CreateProductScreen');
+            }}
+          />
+        );
+      },
+    });
+  }, [navigation]);
 
   const getProducts = (resetProducts = false) => {
     let api_url = process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wc/v3/products?status=publish';
