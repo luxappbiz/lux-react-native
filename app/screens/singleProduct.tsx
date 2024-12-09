@@ -24,12 +24,25 @@ export const SingleProductScreen = ({route, navigation}:Props) => {
   const [loading, setLoading] = useState(true);
   const [product, setProduct] = useState({}) as any;
   const [favorited, setFavorited] = useState(false);
+  const [userID, setUserID] = useState();
 
   const { width } = useWindowDimensions();
 
   const product_id = route.params?.id;
 
+  const getUserID = async () => {
+    let _user = await AsyncStorage.getItem('_user');
+    const application_password = await AsyncStorage.getItem('_user_application_password');
+    if (!_user) {
+      return null;
+    }
+    _user = JSON.parse(_user)
+    const userId = _user.ID;
+    setUserID(userId);
+  }
+
   useEffect(() => {
+    getUserID();
     getProduct();
   }, []);
 
@@ -52,7 +65,7 @@ export const SingleProductScreen = ({route, navigation}:Props) => {
       setProduct(res.data);
       setLoading(false);
       navigation.setOptions({ title: res.data.name });
-    }).catch(err=>{
+    }).catch(err => {
       alert(err.message);
     });
   }
@@ -111,43 +124,43 @@ export const SingleProductScreen = ({route, navigation}:Props) => {
                 />
               )}
             </View>
-          </ScrollView>
-          <View 
-            style={[
-              styles.toolbar,
-              (theme == 'dark' ? {backgroundColor: '#121212'} : {backgroundColor: '#ffffff'}),
-            ]}
-          >
-            {/*
-            // To do: Check if product is owned by user then do not show Contact Seller button
-            */}
-            <View style={styles.buttonContainer}>
-              <Button onPress={() => {
-                  navigation.navigate('SellerProfileScreen', {id: parseInt(product.author.id)});
-                }}
-                icon="mail" mode="contained"
+            {(product.author.id != userID) && (
+              <View 
+                style={[
+                  styles.toolbar,
+                  (theme == 'dark' ? {backgroundColor: '#121212'} : {backgroundColor: '#ffffff'}),
+                ]}
               >
-                Contact Seller
-              </Button>
-            </View>
-            {/*
-            <View style={styles.buttonRightContainer}>
-              {favorited ? (
-                <Button onPress={removeFavorite}
-                  icon="heart" mode="outlined"
-                >
-                  Unfavorite
-                </Button>
-              ) : (
-                <Button onPress={addFavorite}
-                  icon="heart" mode="outlined"
-                >
-                  Favorite
-                </Button>
-              )}
-            </View>
-            */}
-          </View>
+                <View style={styles.buttonContainer}>
+                  <Button onPress={() => {
+                      navigation.navigate('ChatsScreen', {receiver_user_id: parseInt(product.author.id)});
+                      // navigation.navigate('SellerProfileScreen', {id: parseInt(product.author.id)});
+                    }}
+                    icon="mail" mode="contained"
+                  >
+                    Contact Seller
+                  </Button>
+                </View>
+                {/*
+                <View style={styles.buttonRightContainer}>
+                  {favorited ? (
+                    <Button onPress={removeFavorite}
+                      icon="heart" mode="outlined"
+                    >
+                      Unfavorite
+                    </Button>
+                  ) : (
+                    <Button onPress={addFavorite}
+                      icon="heart" mode="outlined"
+                    >
+                      Favorite
+                    </Button>
+                  )}
+                </View>
+                */}
+              </View>
+            )}
+          </ScrollView>
         </>
       ) : (
         <View style={{ margin: 8 }}>

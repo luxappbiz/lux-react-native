@@ -1,44 +1,34 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { View, TextInput, StyleSheet, TouchableOpacity, Text, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
-const Search = ({ onSearch }) => {
-  const [searchText, setSearchText] = useState('');
+const Search = ({ onSearch , searchText, setSearchText }) => {
 
-  // Function to handle search
-  const handleSearch = () => {
-    if (onSearch && typeof onSearch === 'function') {
-      onSearch(searchText);
-    }
-  };
-
-  const clearSearch = () => {
-    if (onSearch && typeof onSearch === 'function') {
-      setSearchText('');
-      onSearch('');
-    }    
-  }
+  const clearSearch = useCallback(() => {
+    setSearchText(null)
+    onSearch();
+  }, []);
 
   return (
     <View style={styles.container}>
       <View style={styles.searchContainer}>
-        {searchText === '' ? (
-          <Ionicons name="search" size={24} color="#888" style={styles.searchIcon} />
-        ) : (
+        {searchText ? (
           <Pressable onPress={clearSearch}>
             <Ionicons name="close" size={24} color="#888" style={styles.searchIcon} />            
           </Pressable>
+        ) : (
+          <Ionicons name="search" size={24} color="#888" style={styles.searchIcon} />
         )}
         <TextInput
           style={styles.searchInput}
           placeholder="Search..."
           value={searchText}
           onChangeText={setSearchText}
-          onSubmitEditing={handleSearch}
+          onSubmitEditing={onSearch}
           returnKeyType="search"
         />
       </View>
-      <TouchableOpacity onPress={handleSearch} style={styles.searchButton}>
+      <TouchableOpacity onPress={onSearch} style={styles.searchButton}>
         <Ionicons name="search" size={16} color="#fff" style={styles.searchIcon} />
       </TouchableOpacity>
     </View>
