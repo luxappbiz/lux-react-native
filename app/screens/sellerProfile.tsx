@@ -1,11 +1,10 @@
+import { useCallback, useEffect, useState, useLayoutEffect } from 'react';
 import { RootStackParamList } from '@/constants/RootStackParamList';
 import { ProductCardStyles } from '@/constants/RootStyles';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import axios from 'axios';
-import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, ScrollView, Pressable, View } from 'react-native';
-
-import { ActivityIndicator, Text } from 'react-native-paper';
+import { ActivityIndicator, Text, IconButton } from 'react-native-paper';
 
 import ProfileProductCard from '@/components/ProfileProductCard';
 import SkeletonLoader from '@/components/SkeletonLoader';
@@ -21,6 +20,21 @@ export default function SellerProfileScreen({route, navigation}:Props) {
   useEffect(() => {
     getUser();
   }, [])
+
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerRight: () => {
+        return (
+          <IconButton
+            icon="message"
+            onPress={() => {
+              navigation.navigate('ChatsScreen', {receiver_user_id: parseInt(route.params.id)});
+            }}
+          />
+        );
+      },
+    });
+  }, [navigation]);
 
   const onRefresh = useCallback(() => {
     setRefreshing(true)

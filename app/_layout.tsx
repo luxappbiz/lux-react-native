@@ -182,10 +182,12 @@ export default function RootLayout() {
               <Stack.Screen
                 name='ChatsScreen'
                 component={ChatsScreen}
-                options={{
+                options={({ route }) => ({
+                  headerBackTitle: 'Back',
+                  headerTruncatedBackTitle: (route.params?.title || 'Back').slice(0, 15) + '...',
                   title: 'Chat',
                   headerTitleAlign: 'center',
-                }}
+                })}
               />
             </Stack.Navigator>
           </Drawer>

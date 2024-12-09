@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { View, TextInput, Button, StyleSheet } from 'react-native';
 
-const ChatForm: React.FC<ChatFormProps> = ({ onAdd }) => {
+const ChatForm: React.FC<ChatFormProps> = ({ onAdd, sending }) => {
   const [message, setMessage] = useState('');
   // const dispatch = useDispatch();
 
@@ -17,13 +17,13 @@ const ChatForm: React.FC<ChatFormProps> = ({ onAdd }) => {
         style={styles.input}
         value={message}
         onChangeText={setMessage}
-        placeholder="Type your message..."
+        placeholder="Start typing..."
         multiline={true}
       />
       <Button 
-        title="Send" 
+        title={sending ? 'Sending' : 'Send'} 
         onPress={handleSendMessage} 
-        disabled={!message.trim().length} 
+        disabled={(!message.trim().length) || sending} 
       />
     </View>
   );
@@ -33,15 +33,15 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 10,
+    padding: 8,
     borderTopWidth: 1,
     borderTopColor: '#ccc',
     backgroundColor: '#fff',
+    columnGap: 8,
   },
   input: {
     flex: 1,
     height: 40,
-    marginRight: 10,
     padding: 10,
     borderColor: '#ccc',
     borderWidth: 1,
