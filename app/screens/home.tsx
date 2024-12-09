@@ -10,8 +10,9 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { RefreshControl } from 'react-native-gesture-handler';
 
-import ProfileTab from '../tabs/profile';
 import FavoritesTab from '../tabs/favorites';
+import ProfileTab from '../tabs/profile';
+import ConversationsTab from '../tabs/conversations';
 import Search from '@/components/Search';
 // import ProductListSortFilters from '@/components/ProductListSortFilters';
 import SelectOptionsModal from '@/components/SelectOptionsModal';
@@ -328,6 +329,17 @@ export default function HomeScreen({navigation}:Props) {
             tabBarLabel: 'Profile',
             tabBarIcon: ({ color, size }) => (
               <Ionicons name="person" color={color} size={size} />
+            ),
+          }}
+        />
+        <Tab.Screen name="ConversationsTab" component={() => {
+          navigation.setOptions({ title: 'Messages' });
+          return ConversationsTab(navigation);
+        }}
+          options={{
+            tabBarLabel: 'Messages',
+            tabBarIcon: ({ color, size }) => (
+              <Ionicons name="chat" color={color} size={size} />
             ),
           }}
         />

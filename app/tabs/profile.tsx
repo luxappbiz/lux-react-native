@@ -200,12 +200,14 @@ export default function ProfileTab(navigation: any) {
                 <Text style={styles.sellerEmail}>{user.info?.email}</Text>
               )*/}
             </View>
-            <View style={styles.sellerTabs}>
-              <View style={styles.sellerTab}>
-                <Text style={styles.sellerTabValue}>{user.products.length}</Text>
-                <Text style={styles.sellerTabLabel}>listed</Text>
+            {(user && user.products !== undefined) && (
+              <View style={styles.sellerTabs}>
+                <View style={styles.sellerTab}>
+                  <Text style={styles.sellerTabValue}>{user?.products.length}</Text>
+                  <Text style={styles.sellerTabLabel}>listed</Text>
+                </View>
               </View>
-            </View>
+            )}
             {user.products.map((product:any, i:any) => {
               return (
                 <View style={styles.productItem} key={i}>
