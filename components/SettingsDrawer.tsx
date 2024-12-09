@@ -8,7 +8,7 @@ import { UserContext } from '@/app/context/user-context';
 
 export default function SettingsDrawer({setDrawerOpen}:any) {
   const theme = useColorScheme();
-  const version = "0.0.14";
+  const version = "0.0.15";
   const { userToken, isUserLoading, setUser, setUserToken, setUserApplicationPassword } = useContext(UserContext);
 
   return (
