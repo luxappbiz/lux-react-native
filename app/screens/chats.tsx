@@ -1,5 +1,7 @@
 
-import { useEffect, useState, useLayoutEffect } from 'react';
+import { useEffect, useState, 
+  // useLayoutEffect, 
+  useContext } from 'react';
 import { useColorScheme, StyleSheet, Text, View, FlatList } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
@@ -7,6 +9,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '@/constants/RootStackParamList';
 import { ThemeStyles } from '@/constants/Theme';
 
+import { UserContext } from '@/app/context/user-context';
 import SkeletonLoader from '@/components/SkeletonLoader';
 import Message from '@/components/chats/Message';
 import ChatForm from '@/components/chats/ChatForm';
@@ -22,10 +25,13 @@ export default function ChatsScreen({route, navigation}:Props) {
   const [errorMsg, setErrorMsg] = useState('');
   const [sending, setSending] = useState(false);
   const [authToken, setAuthToken] = useState(null);
+  const userContextVars = useContext(UserContext);
 
   useEffect(() => {
     setReceiverUserID(route.params.receiver_user_id);
-    getAuthToken();
+    // getAuthToken();
+    setSenderUserID(userContextVars.user.ID);
+    setAuthToken(btoa(userContextVars.user.user_login + ":" + userContextVars.userApplicationPassword));
   }, []);
 
   useEffect(() => {
@@ -36,9 +42,10 @@ export default function ChatsScreen({route, navigation}:Props) {
     }
   }, [receiverUserID, senderUserID, authToken]);
 
-  useLayoutEffect(() => {
-  });
+  // useLayoutEffect(() => {
+  // });
 
+  /*
   const getAuthToken = async () => {
     let _user = await AsyncStorage.getItem('_user');
     const application_password = await AsyncStorage.getItem('_user_application_password');
@@ -50,6 +57,7 @@ export default function ChatsScreen({route, navigation}:Props) {
     setSenderUserID(userId);
     setAuthToken(btoa(_user.user_login + ":" + application_password));
   }
+  */
 
   const getChatMessages = async () => {
     try {
@@ -91,7 +99,7 @@ export default function ChatsScreen({route, navigation}:Props) {
         },
         {
           headers: {
-            'Authorization': 'Basic ' + await getAuthToken()
+            'Authorization': 'Basic ' + authToken
           }
         }
       );
