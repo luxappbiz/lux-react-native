@@ -113,18 +113,31 @@ export const SingleProductScreen = ({route, navigation}:Props) => {
                 <Text style={styles.category}>{product?.categories[0].name}</Text>
               )}
               <Text style={styles.title}>{product.name}</Text>
-              <Pressable style={styles.sellerInfo} onPress={() => {
-                navigation.navigate('SellerProfileScreen', {id: parseInt(product.author.id)});
-              }}>
-                <Image 
-                  source={require('@/assets/images/lux-logo.png')}
-                  resizeMode='contain' style={styles.sellerImage}
-                />
-                <View style={styles.sellerNameConainer}>
-                  <Text style={{ fontSize: 10 }}>Listed by</Text>
-                  <Text>{product.name}</Text>
+              {(product.author.id != userID) ? (
+                <Pressable style={styles.sellerInfo} onPress={() => {
+                  navigation.navigate('SellerProfileScreen', {id: parseInt(product.author.id)});
+                }}>
+                  <Image 
+                    source={require('@/assets/images/lux-logo.png')}
+                    resizeMode='contain' style={styles.sellerImage}
+                  />
+                  <View style={styles.sellerNameConainer}>
+                    <Text style={{ fontSize: 10 }}>Listed by</Text>
+                    <Text>Placeholder Seller Name</Text>
+                  </View>
+                </Pressable>
+              ) : (
+                <View style={styles.sellerInfo}>
+                  <Image 
+                    source={require('@/assets/images/lux-logo.png')}
+                    resizeMode='contain' style={styles.sellerImage}
+                  />
+                  <View style={styles.sellerNameConainer}>
+                    <Text style={{ fontSize: 10 }}>Listed by</Text>
+                    <Text>You</Text>
+                  </View>
                 </View>
-              </Pressable>
+              )}
               <Text style={SingleProductStyles.price}>{formatCurrency(product.price)}</Text>
               {product.description && (
                 <RenderHTML 

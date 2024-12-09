@@ -15,6 +15,7 @@ import SettingsDrawer from '@/components/SettingsDrawer'
 import CreateProductScreen from './screens/createProduct'
 import SellerProfileScreen from './screens/sellerProfile'
 import AccountSettingsScreen from './screens/accountSettings'
+import ChatsScreen from './screens/chats';
 import EditProductScreen from './screens/products/edit'
 import { useContext, useEffect, useState } from 'react'
 import { UserContext } from './context/user-context'
@@ -121,10 +122,12 @@ export const Routes = ({ colorScheme, drawerOpen, setDrawerOpen }: any) => {
       <Stack.Screen
         name='SellerProfileScreen'
         component={SellerProfileScreen}
-        options={{
+        options={({ route }) => ({
+          headerBackTitle: 'Back',
+          headerTruncatedBackTitle: (route.params?.title || 'Back').slice(0, 15) + '...',
           title: 'Seller Profile', // todo make dynamic
           headerTitleAlign: 'center',
-        }}
+        })}
       />
       <Stack.Screen
         name='AccountSettingsScreen'
@@ -133,6 +136,16 @@ export const Routes = ({ colorScheme, drawerOpen, setDrawerOpen }: any) => {
           title: 'Account Settings',
           headerTitleAlign: 'center',
         }}
+      />
+      <Stack.Screen
+        name='ChatsScreen'
+        component={ChatsScreen}
+        options={({ route }) => ({
+          headerBackTitle: 'Back',
+          headerTruncatedBackTitle: (route.params?.title || 'Back').slice(0, 15) + '...',
+          title: 'Chat',
+          headerTitleAlign: 'center',
+        })}
       />
     </RoutesContainer>
   )
