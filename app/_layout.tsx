@@ -1,7 +1,7 @@
 import { DarkTheme, DefaultTheme, NavigationContainer, ThemeProvider, useNavigation } from '@react-navigation/native';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useReducer, useState } from 'react';
 import 'react-native-reanimated';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
@@ -24,22 +24,37 @@ import CreateProductScreen from './screens/createProduct';
 import SellerProfileScreen from './screens/sellerProfile';
 import AccountSettingsScreen from './screens/accountSettings';
 import EditProductScreen from './screens/products/edit';
+import ChatsScreen from './screens/chats';
 
 import FavoriteProvider from './providers/favourites-provider';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import UserProvider from './providers/user-provider';
+import { Routes } from './Routes';
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync()
 const Stack = createNativeStackNavigator<RootStackParamList>()
 
 export default function RootLayout() {
+  const [loggedIn, setLoggedIn] = useState(false)
   const colorScheme = useColorScheme();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
   const [loaded] = useFonts({
     SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
   });
   const [theme, setTheme] = useState({
     ...DefaultTheme,
   });
-  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  useEffect(() => {
+    const loadingFunction = async ()=>{
+      const _user_token = await AsyncStorage.getItem('_user_token')
+      console.log({_user_token})
+      setLoggedIn((_user_token != null))
+    }
+    loadingFunction()
+  }, []);
 
   useEffect(() => {
     if (colorScheme) {
@@ -63,124 +78,10 @@ export default function RootLayout() {
 
   return (
     <NavigationContainer independent={true} theme={colorScheme === 'dark' ? DarkTheme : DefaultTheme} ref={navigationRef} >
-      <PaperProvider theme={theme} >
-        <FavoriteProvider>
-          <Drawer
-            open={drawerOpen}
-            onOpen={() => setDrawerOpen(true)}
-            onClose={() => setDrawerOpen(false)}
-            renderDrawerContent={() => {
-              return <SettingsDrawer setDrawerOpen={setDrawerOpen} />;
-            }}
-          >
-            <Stack.Navigator initialRouteName='Home' 
-              screenOptions={{
-                headerTintColor: colorScheme === 'dark' ? '#ffffff' : '#000000',
-              }}
-            >
-              <Stack.Screen
-                name='Login'
-                component={LoginScreen}
-                options={{ headerShown: false }}
-              />
-              <Stack.Screen
-                name='LostPassword'
-                component={LostPasswordScreen}
-                options={{ headerShown: false }}
-              />
-              <Stack.Screen
-                name='Register'
-                component={RegisterScreen}
-                options={{ headerShown: false }}
-              />
-              <Stack.Screen
-                name='Home'
-                component={HomeScreen}
-                options={({ route }) => ({
-                  title: route.params?.name,
-                  headerTitleAlign: 'center',
-                  headerLeft: () => (
-                    <IconButton
-                      icon='menu'
-                      onPress={() => {
-                        setDrawerOpen(true)
-                      }}
-                      iconColor={colorScheme === 'dark' ? '#ffffff' : '#000000'}
-                    />
-                  ),
-                  /*
-                  headerRight: () => (
-                    <IconButton
-                      icon='plus-box'
-                      onPress={() => {
-                        console.log('To do: Open Create Product screen.')
-                      }}
-                    />
-                  ),
-                  */
-                })}
-              />
-              <Stack.Screen
-                name='SingleProductScreen'
-                component={SingleProductScreen}
-                options={({ route }) => ({
-                  title: route.params.name,
-                  headerTitleAlign: 'center',
-                  headerRight: () => (
-                    <IconButton
-                      icon='heart-outline' // todo: if favorited heart else heart-outlined
-                      onPress={() => {
-                        console.log('To do: Favorite.')
-                      }}
-                      iconColor="#000000"
-                    />
-                  ),
-                })}
-              />
-              <Stack.Screen
-                name='CreateProductScreen'
-                component={CreateProductScreen}
-                options={{
-                  title: 'Create Product',
-                  headerTitleAlign: 'center',
-                }}
-              />
-              <Stack.Screen
-                name='EditProductScreen'
-                component={EditProductScreen}
-                options={({ route }) => ({
-                  title: route.params.name,
-                  headerTitleAlign: 'center',
-                  headerRight: () => (
-                    <IconButton
-                      icon='eye-outline'
-                      onPress={() => {
-                        console.log('To do: Favorite.')
-                      }}
-                      iconColor="#000000"
-                    />
-                  ),
-                })}
-              />
-              <Stack.Screen
-                name='SellerProfileScreen'
-                component={SellerProfileScreen}
-                options={{
-                  title: 'Seller Profile', // todo make dynamic
-                  headerTitleAlign: 'center',
-                }}
-              />
-              <Stack.Screen
-                name='AccountSettingsScreen'
-                component={AccountSettingsScreen}
-                options={{
-                  title: 'Account Settings',
-                  headerTitleAlign: 'center',
-                }}
-              />
-            </Stack.Navigator>
-          </Drawer>
-        </FavoriteProvider>
+      <PaperProvider theme={theme}>
+        <UserProvider>
+          <Routes colorScheme={colorScheme} loggedIn={loggedIn} drawerOpen={drawerOpen} setDrawerOpen={setDrawerOpen}/> 
+        </UserProvider>
       </PaperProvider>
     </NavigationContainer>
   )

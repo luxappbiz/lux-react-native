@@ -3,10 +3,12 @@ import { ProductCardStyles } from '@/constants/RootStyles';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, useLayoutEffect } from 'react';
 import { StyleSheet, ScrollView, Pressable, View, useColorScheme } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
+import { Image } from 'react-native';
 
-import { ActivityIndicator, SegmentedButtons, Button, Text } from 'react-native-paper';
+import { ActivityIndicator, SegmentedButtons, Button, Text, IconButton, TextInput } from 'react-native-paper';
 
 import ProfileProductCard from '@/components/ProfileProductCard';
 import SkeletonLoader from '@/components/SkeletonLoader';
@@ -20,6 +22,11 @@ export default function ProfileTab(navigation: any) {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(true);
   const [user, setUser] = useState({});
+  const [editProfileShow, setEditProfileShow] = useState(false);
+  // const [avatarURL, setAvatarURL] = useState({}) as any;
+  const [avatarURL, setAvatarURL] = useState('http://luxapp.biz/wp-content/uploads/2024/11/LUX-Bugatti.png');
+  const [sellerName, setSellerName] = useState('');
+  const [updatingProfile, setUpdatingProfile] = useState(false);
   const [confirmModalShow, setConfirmModalShow] = useState(false);
   const [productIDToDelete, setProductIDToDelete] = useState(null);
 
@@ -52,7 +59,7 @@ export default function ProfileTab(navigation: any) {
       console.error(err);
     }).finally(()=>{
       setLoading(false);
-      setRefreshing(false)
+      setRefreshing(false);
     })
   }
 
@@ -69,12 +76,101 @@ export default function ProfileTab(navigation: any) {
         'Authorization': 'Basic ' + btoa(_user.user_login+":"+application_password)
       }
     }).then(() => {
-      // console.log('Refreshing user...')
       getUser();
       setLoading(false);      
     }).catch((err) => {
       console.error(err);
     });
+  }
+
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      title: !editProfileShow ? 'Profile' : 'Edit Profile',
+      headerRight: () => {
+        return (
+          <IconButton
+            icon={!editProfileShow ? 'pencil' : 'close'}
+            onPress={() => {
+              if (!editProfileShow) {
+                setEditProfileShow(true);
+              } else {
+                setEditProfileShow(false);                
+              }
+            }}
+          />
+        );
+      },
+    });
+  }, [navigation, editProfileShow, setEditProfileShow]);
+
+  const selectImage = async () => {
+    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (status !== 'granted') {
+      alert('Permission to access media library is required!');
+      return;
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      quality: 1,
+    });
+    if (!result.canceled) {
+      setAvatarURL(result.assets[0]);
+    }
+  };
+
+  if (editProfileShow) {
+    return (
+      <View style={[
+        (theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#f2f2f2' }),
+        { marginHorizontal: 16 }
+      ]}>
+        <Pressable onPress={selectImage}>
+          {(avatarURL) ? (
+            <Image 
+              style={{ width:'100%', height: 320 }} 
+              source={{ uri: avatarURL }} />
+          ) : (
+            <View style={{
+              padding: 96,
+            }}>
+              <Button icon="plus" mode="contained">Select Image</Button>
+            </View>
+          )}
+        </Pressable>
+        {avatarURL && (
+          <Button 
+            icon='close'
+            style={{
+              marginVertical: 16
+            }}
+            onPress={() => {
+              setAvatarURL(null);
+            }}
+            mode="outlined"
+          >Remove Image</Button>
+        )}
+        <View>
+          <TextInput
+            label="Seller Name"
+            value={user.name}
+            onChangeText={(value) => setSellerName(value)}
+            style={(theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight)}
+            placeholderTextColor="#000000"
+          />
+        </View>
+        <Button 
+          loading={updatingProfile} 
+          disabled={updatingProfile} 
+          mode="contained" 
+          onPress={() => {
+            alert('Do something');
+          }}
+        >
+          Update Profile
+        </Button>
+      </View>
+    );   
   }
 
   return (
@@ -100,9 +196,9 @@ export default function ProfileTab(navigation: any) {
                   (theme == 'dark' ? ThemeStyles.textWhite : ThemeStyles.textBlack),
                 ]}
               >{user.name}</Text>
-              {(user && user.info) && (
+              {/*(user && user.info) && (
                 <Text style={styles.sellerEmail}>{user.info?.email}</Text>
-              )}
+              )*/}
             </View>
             <View style={styles.sellerTabs}>
               <View style={styles.sellerTab}>
@@ -141,41 +237,6 @@ export default function ProfileTab(navigation: any) {
                       Delete
                     </Button>
                   </View>
-                  {/*
-                  <SegmentedButtons
-                    value={''}
-                    onValueChange={(value) => {
-                      const product_id = parseInt(product.id);
-                      if (value == 'view') {
-                        navigation.navigate('SingleProductScreen', {id: product_id})
-                      }
-                      if (value == 'edit') {
-                        navigation.navigate('EditProductScreen', {id: product_id})
-                      }
-                      if (value == 'delete') {
-                        setProductIDToDelete(product_id);
-                        setConfirmModalShow(true);
-                      }
-                    }}
-                    buttons={[
-                      {
-                        value: 'view',
-                        label: 'View',
-                        icon: 'eye',
-                      },
-                      {
-                        value: 'edit',
-                        label: 'Edit',
-                        icon: 'pencil',
-                      },
-                      { 
-                        value: 'delete', 
-                        label: 'Delete',
-                        icon: 'delete',
-                      },
-                    ]}
-                  />
-                  */}
                 </View>
               );
             })}
@@ -211,6 +272,7 @@ const styles = StyleSheet.create({
   },
   sellerName: {
     textAlign: "center",
+    textTransform: "capitalize",
     fontSize: 24,
     marginBottom: 8,
   },

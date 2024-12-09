@@ -1,7 +1,7 @@
 {
   "name": "lux-app",
   "main": "expo-router/entry",
-  "version": "0.0.13",
+  "version": "0.0.15",
   "scripts": {
     "start": "expo start",
     "reset-project": "node ./scripts/reset-project.js",
@@ -24,6 +24,7 @@
     "axios": "^1.7.7",
     "expo": "^51.0.39",
     "expo-av": "^15.0.1",
+    "expo-build-properties": "^0.13.1",
     "expo-constants": "~16.0.2",
     "expo-font": "~12.0.9",
     "expo-image-picker": "~15.0.7",

@@ -2,7 +2,7 @@ import { RootStackParamList } from '@/constants/RootStackParamList';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
-import { StyleSheet, Pressable, ScrollView, View, useColorScheme } from 'react-native';
+import { StyleSheet, Pressable, View, useColorScheme, ScrollView } from 'react-native';
 import { Avatar, Button, Icon, IconButton, Text, TextInput } from 'react-native-paper';
 import * as ImagePicker from 'expo-image-picker';
 import { Image } from 'react-native';
@@ -17,15 +17,15 @@ type Props = NativeStackScreenProps<RootStackParamList, 'EditProductScreen'>;
 
 export default function EditProductScreen({route, navigation}:Props) {
   const theme = useColorScheme();
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(false);
   const [thumbnail, setThumbnail] = useState({}) as any;
-  const [name, setName] = useState('')
-  const [price, setPrice] = useState('')
-  const [creatingProduct, setCreatingProduct] = useState(false)
+  const [name, setName] = useState('');
+  const [price, setPrice] = useState('');
+  const [creatingProduct, setCreatingProduct] = useState(false);
 
   useEffect(() => {
     getProduct();
-  }, [])
+  }, []);
 
   const getProduct = () => {
     setLoading(true);
@@ -38,9 +38,9 @@ export default function EditProductScreen({route, navigation}:Props) {
       setPrice(res.data.regular_price)
       setThumbnail({uri:res.data.images[0]})
       navigation.setOptions({ title: res.data.name });
-    }).catch(err=>{
+    }).catch(err => {
       alert(err.message);
-    }).finally(()=>{
+    }).finally(() => {
       setLoading(false);
     })
   }
@@ -133,11 +133,9 @@ export default function EditProductScreen({route, navigation}:Props) {
       {(thumbnail && thumbnail.uri) && (
         <Button 
           icon='close'
-          style={{
-            marginVertical:10
-          }}
+          style={{ marginVertical: 8 }}
           onPress={() => {
-            setThumbnail(null)
+            setThumbnail(null);
           }}
           mode="outlined"
         >Remove Image</Button>

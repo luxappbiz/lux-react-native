@@ -1,18 +1,19 @@
 
-import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View, useColorScheme } from 'react-native';
+import { useContext, useEffect, useState } from 'react';
+import { ScrollView, StyleSheet, Text, View, useColorScheme } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Button, Card, Divider, TextInput } from 'react-native-paper';
 import axios from 'axios';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '@/constants/RootStackParamList';
 import { ThemeStyles } from '@/constants/Theme';
+import { UserContext } from '../context/user-context';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'AccountSettingsScreen'>;
 
 export default function AccountSettingsScreen({route, navigation}:Props) {
+  const {user, setUser, userToken, setUserToken, userApplicationPassword, setUserApplicationPassword} = useContext(UserContext);
   const theme = useColorScheme();
-  const [user, setUser] = useState({});
   const [userLoaded, setUserLoaded] = useState(true);
   const [userUpdating, setUserUpdating] = useState(false);
 
@@ -31,13 +32,11 @@ export default function AccountSettingsScreen({route, navigation}:Props) {
   }, []);
 
   async function loadUserData() {
-    let _user = await AsyncStorage.getItem('_user');
     // console.log('loadUserData _user', _user);
-    if (!_user) {
+    if (!user) {
       return;
     }
-    _user = JSON.parse(_user)
-    const userId = _user.ID;
+    const userId = user.ID;
     // axios.get(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wc/v3/customers/' + userId,  {
     //   headers: {
     //     'Authorization': 'Basic ' + process.env.EXPO_PUBLIC_WOOCOMMERCE_AUTH_CODE
@@ -116,7 +115,7 @@ export default function AccountSettingsScreen({route, navigation}:Props) {
         alert('Incorrect Current Password.')
         return;
       }
-      AsyncStorage.setItem('_user_application_password', validate_password_response.data.application_password)
+      setUserApplicationPassword(validate_password_response.data.application_password)
       const password_update_response = await axios.post(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wp/v2/users/'+_user.ID,{
         "password": newPassword,
       }, {
@@ -140,7 +139,7 @@ export default function AccountSettingsScreen({route, navigation}:Props) {
     )  
   }
   return (
-    <View style={styles.container}>
+    <ScrollView style={styles.container}>
       <View style={styles.row}>
         <View style={styles.firstColumn}>
           <TextInput
@@ -223,7 +222,7 @@ export default function AccountSettingsScreen({route, navigation}:Props) {
         />
       </View>
       <Button loading={userUpdating} disabled={userUpdating} mode="contained" onPress={updatePassword}>Update Password</Button>
-    </View>
+    </ScrollView>
   );
 }
 

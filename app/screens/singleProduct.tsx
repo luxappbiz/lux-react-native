@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import axios from 'axios';
 import { useLayoutEffect, useEffect, useState, useContext } from 'react';
-import { StyleSheet, ScrollView, View, Image, useWindowDimensions, useColorScheme } from 'react-native';
+import { StyleSheet, ScrollView, View, Image, useWindowDimensions, useColorScheme, Pressable } from 'react-native';
 import { Button, IconButton, Text } from 'react-native-paper';
 import RenderHTML from 'react-native-render-html';
 
@@ -25,12 +25,25 @@ export const SingleProductScreen = ({route, navigation}:Props) => {
   const [loading, setLoading] = useState(true);
   const [product, setProduct] = useState({}) as any;
   const [favorited, setFavorited] = useState(false);
+  const [userID, setUserID] = useState();
 
   const { width } = useWindowDimensions();
 
   const product_id = route.params?.id;
 
+  const getUserID = async () => {
+    let _user = await AsyncStorage.getItem('_user');
+    const application_password = await AsyncStorage.getItem('_user_application_password');
+    if (!_user) {
+      return null;
+    }
+    _user = JSON.parse(_user)
+    const userId = _user.ID;
+    setUserID(userId);
+  }
+
   useEffect(() => {
+    getUserID();
     getProduct();
   }, []);
 
@@ -53,7 +66,7 @@ export const SingleProductScreen = ({route, navigation}:Props) => {
       setProduct(res.data);
       setLoading(false);
       navigation.setOptions({ title: res.data.name });
-    }).catch(err=>{
+    }).catch(err => {
       alert(err.message);
     });
   }
@@ -84,7 +97,7 @@ export const SingleProductScreen = ({route, navigation}:Props) => {
   }
 
   return (
-    <View>
+    <ScrollView>
       {!loading ? (
         <>
           <ScrollView>
@@ -106,7 +119,32 @@ export const SingleProductScreen = ({route, navigation}:Props) => {
               {(product.categories && product?.categories.length) && (
                 <Text style={styles.category}>{product?.categories[0].name}</Text>
               )}
-              <Text style={SingleProductStyles.title}>{product.name}</Text>
+              <Text style={styles.title}>{product.name}</Text>
+              {(product.author.id != userID) ? (
+                <Pressable style={styles.sellerInfo} onPress={() => {
+                  navigation.navigate('SellerProfileScreen', {id: parseInt(product.author.id)});
+                }}>
+                  <Image 
+                    source={require('@/assets/images/lux-logo.png')}
+                    resizeMode='contain' style={styles.sellerImage}
+                  />
+                  <View style={styles.sellerNameConainer}>
+                    <Text style={{ fontSize: 10 }}>Listed by</Text>
+                    <Text>Placeholder Seller Name</Text>
+                  </View>
+                </Pressable>
+              ) : (
+                <View style={styles.sellerInfo}>
+                  <Image 
+                    source={require('@/assets/images/lux-logo.png')}
+                    resizeMode='contain' style={styles.sellerImage}
+                  />
+                  <View style={styles.sellerNameConainer}>
+                    <Text style={{ fontSize: 10 }}>Listed by</Text>
+                    <Text>You</Text>
+                  </View>
+                </View>
+              )}
               <Text style={SingleProductStyles.price}>{formatCurrency(product.price)}</Text>
               {product.description && (
                 <RenderHTML 
@@ -118,43 +156,42 @@ export const SingleProductScreen = ({route, navigation}:Props) => {
                 />
               )}
             </View>
-          </ScrollView>
-          <View 
-            style={[
-              styles.toolbar,
-              (theme == 'dark' ? {backgroundColor: '#121212'} : {backgroundColor: '#ffffff'}),
-            ]}
-          >
-            {/*
-            // To do: Check if product is owned by user then do not show Contact Seller button
-            */}
-            <View style={styles.buttonContainer}>
-              <Button onPress={() => {
-                  navigation.navigate('SellerProfileScreen', {id: parseInt(product.author.id)});
-                }}
-                icon="mail" mode="contained"
+            {(product.author.id != userID) && (
+              <View 
+                style={[
+                  styles.toolbar,
+                  (theme == 'dark' ? {backgroundColor: '#121212'} : {backgroundColor: '#ffffff'}),
+                ]}
               >
-                Contact Seller
-              </Button>
-            </View>
-            {/*
-            <View style={styles.buttonRightContainer}>
-              {favorited ? (
-                <Button onPress={removeFavorite}
-                  icon="heart" mode="outlined"
-                >
-                  Unfavorite
-                </Button>
-              ) : (
-                <Button onPress={addFavorite}
-                  icon="heart" mode="outlined"
-                >
-                  Favorite
-                </Button>
-              )}
-            </View>
-            */}
-          </View>
+                <View style={styles.buttonContainer}>
+                  <Button onPress={() => {
+                      navigation.navigate('ChatsScreen', {receiver_user_id: parseInt(product.author.id)});
+                    }}
+                    icon="mail" mode="contained"
+                  >
+                    Contact Seller
+                  </Button>
+                </View>
+                {/*
+                <View style={styles.buttonRightContainer}>
+                  {favorited ? (
+                    <Button onPress={removeFavorite}
+                      icon="heart" mode="outlined"
+                    >
+                      Unfavorite
+                    </Button>
+                  ) : (
+                    <Button onPress={addFavorite}
+                      icon="heart" mode="outlined"
+                    >
+                      Favorite
+                    </Button>
+                  )}
+                </View>
+                */}
+              </View>
+            )}
+          </ScrollView>
         </>
       ) : (
         <View style={{ margin: 8 }}>
@@ -165,7 +202,7 @@ export const SingleProductScreen = ({route, navigation}:Props) => {
           <SkeletonLoader width="100%" height={32} style={{ marginBottom: 16 }} />
         </View>
       )}
-    </View>
+    </ScrollView>
   );
 }
 
@@ -176,7 +213,25 @@ const styles = StyleSheet.create({
   },
   category: {
     fontSize: 14,
-    marginBottom: 8,
+    marginBottom: 4,
+  },
+  title: {
+    fontSize: 24,
+    marginBottom: 4,
+  },
+  sellerInfo: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    columnGap: 16,
+    marginBottom: 16,
+  },
+  sellerImage: {
+    height: 40,
+    width: 40,
+  },
+  sellerNameContainer: {
+    flexDirection: 'row',
   },
   toolbar: {
     flexDirection: 'row',
