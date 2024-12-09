@@ -1,6 +1,6 @@
 
 import { useContext, useEffect, useState } from 'react';
-import { StyleSheet, Text, View, useColorScheme } from 'react-native';
+import { ScrollView, StyleSheet, Text, View, useColorScheme } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Button, Card, Divider, TextInput } from 'react-native-paper';
 import axios from 'axios';
@@ -139,7 +139,7 @@ export default function AccountSettingsScreen({route, navigation}:Props) {
     )  
   }
   return (
-    <View style={styles.container}>
+    <ScrollView style={styles.container}>
       <View style={styles.row}>
         <View style={styles.firstColumn}>
           <TextInput
@@ -222,7 +222,7 @@ export default function AccountSettingsScreen({route, navigation}:Props) {
         />
       </View>
       <Button loading={userUpdating} disabled={userUpdating} mode="contained" onPress={updatePassword}>Update Password</Button>
-    </View>
+    </ScrollView>
   );
 }
 

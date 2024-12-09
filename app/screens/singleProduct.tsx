@@ -83,7 +83,7 @@ export const SingleProductScreen = ({route, navigation}:Props) => {
   }
 
   return (
-    <View>
+    <ScrollView>
       {!loading ? (
         <>
           <ScrollView>
@@ -158,7 +158,7 @@ export const SingleProductScreen = ({route, navigation}:Props) => {
           <SkeletonLoader width="100%" height={32} style={{ marginBottom: 16 }} />
         </View>
       )}
-    </View>
+    </ScrollView>
   );
 }
 
