@@ -12,11 +12,13 @@ import SelectDropdown from '@/components/SelectDropdown';
 import { formatCurrency } from '@/constants/Utilities';
 
 import { ThemeStyles } from '@/constants/Theme';
+import SelectOptionsModal from '@/components/SelectOptionsModal';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'CreateProductScreen'>;
 
 export default function CreateProductScreen({route, navigation}:Props) {
   const theme = useColorScheme();
+  const [selectOptionsModalShow, setSelectOptionsModalShow] = useState(false);
   const [thumbnail, setThumbnail] = useState({}) as any;
   const [name, setName] = useState('');
   const [price, setPrice] = useState('');
@@ -63,7 +65,9 @@ export default function CreateProductScreen({route, navigation}:Props) {
       setName('');
       setPrice('');
       setCategory(16);
-      alert('Product Created');
+      setThumbnail({})
+      alert('Product Created 🎉');
+      navigation.replace('Home')
     }).catch((err) => {
       console.log(err);
       alert('Error, unable to create product. Please check your internet and try again.');
@@ -136,14 +140,28 @@ export default function CreateProductScreen({route, navigation}:Props) {
           placeholderTextColor="#000000"
         />
       </View>
-      <View style={{ marginBottom: 16 }}>
-        <SelectDropdown 
-          selectText="Select Category"
+      <View style={{ marginVertical: 16 }}>
+        <SelectOptionsModal
+          text="Select Category" 
+          visible={selectOptionsModalShow} 
           options={categories}
-          onSelect={(item) => {
-            handleSelectCategory(item.value);
+          defaultSelected={0}
+          onConfirm={async (value) => {
+            setSelectOptionsModalShow(false);
+            handleSelectCategory(value);
+          }}
+          onCancel={() => {
+            setSelectOptionsModalShow(false);
           }}
         />
+      <Button 
+        mode="outlined" 
+        onPress={()=>{
+          setSelectOptionsModalShow(true);
+        }}
+      >
+        {category?'Selected Category: '+categories.find(c=>{return c.value == category})?.label:'Select Category'}
+      </Button>
       </View>     
       <Button 
         loading={creatingProduct} 
