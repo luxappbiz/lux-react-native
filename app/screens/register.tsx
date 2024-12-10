@@ -23,13 +23,14 @@ export default function RegisterScreen({navigation}:Props) {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [formValid, setFormValid] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [passwordVisible, setPasswordVisible] = useState(false)
-  const [confirmPasswordVisible, setConfirmPasswordVisible] = useState(false)
+  const [passwordVisible, setPasswordVisible] = useState(false);
+  const [confirmPasswordVisible, setConfirmPasswordVisible] = useState(false);
   const {user, setUser, userToken, setUserToken, userApplicationPassword, setUserApplicationPassword} = useContext(UserContext);
+  const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
     if (userToken) {
-      navigation.navigate('Home')  
+      navigation.navigate('Home');
       return;
     }
     async function loadFonts() {
@@ -45,52 +46,59 @@ export default function RegisterScreen({navigation}:Props) {
     // is Form Valid
     let temp_form_valid = true
     // to do email validation
-    if (email === '') {
+    if (email === '' || !isEmailValid(email)) {
       temp_form_valid = false;
     }
     if (password !== confirmPassword) {
       temp_form_valid = false;
     }
     setFormValid(temp_form_valid)
-  }, [email, password, confirmPassword])
+  }, [email, password, confirmPassword]);
+
+  function isEmailValid(email) {
+    return email.toLowerCase().match(
+      /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|.(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
+    );
+  }
 
   const onRegister = () => {
     if (!email || !password) {
-      alert('Please enter both Username or Email Address & Password')
-      return
+      alert('Email address & password required.');
+      return;
     }
-    setLoading(true)
+    setLoading(true);
     axios.post(process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v1/register`, {
       email,
       password
-    }).then(async (res)=>{
-      let _data = res.data
-      setLoading(false)
+    }).then(async (res) => {
+      let _data = res.data;
+      setLoading(false);
       if (!_data.success) {
-        alert(_data.error)
-        return
+        setErrorMsg(_data.error);
+        console.error(_data.error);
+        return;
       }
-      await setUser(_data.user)
-      await setUserToken(_data.token)
-      await setUserApplicationPassword(_data.application_password)
-      navigation.replace('Home')
-    }).catch(err=>{
-      setLoading(false)
-      alert('Error!! Please check your internet connection & try again')
-      console.log(err)
-    })
+      await setUser(_data.user);
+      await setUserToken(_data.token);
+      await setUserApplicationPassword(_data.application_password);
+      navigation.replace('Home');
+    }).catch((err) => {
+      setErrorMsg('Error, please check your internet connection & try again.');
+      console.error(err);
+      setLoading(false);
+    });
   }
 
   if (!fontsLoaded) {
-    return null
+    return null;
   }
   
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-    <ImageBackground
-      source={(theme == 'dark' ? require('@/assets/images/black-marble-gold-accents.jpeg') : require('@/assets/images/white-marble-gold-accents.jpeg'))}
-      resizeMode="cover" // Or "contain" to fit the image within the view
-    >
+      <ImageBackground
+        source={(theme == 'dark' ? require('@/assets/images/black-marble-gold-accents.jpeg') : require('@/assets/images/white-marble-gold-accents.jpeg'))}
+        resizeMode="cover" // Or "contain" to fit the image within the view
+      >
       <ScrollView
         style={(theme == 'dark' ? PageDarkStyle : PageLightStyle)}>
         <Text style={(theme == 'dark' ? HeadingStyle : HeadingStyleDark)}>LUX</Text>
@@ -102,21 +110,29 @@ export default function RegisterScreen({navigation}:Props) {
         <View
           style={{
             marginHorizontal: 16,
-          }}>
-          <TextInput
-            onChangeText={setEmail}
-            value={email}
-            label='Email Address'
-            style={(theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight)}
-            placeholderTextColor="#000000"
-          />
+        }}>
+          <View style={{ marginBottom: 16 }}>
+            <TextInput
+              onChangeText={setEmail}
+              value={email}
+              label='Email Address'
+              style={(theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight)}
+              placeholderTextColor="#000000"
+            />
+            {(errorMsg !== '' && errorMsg.includes('already exists')) && (
+              <Text style={styles.instructions}>Email address already exists, use a different email or login.</Text>
+            )}
+          </View>
           <TextInput
             onChangeText={setPassword}
             secureTextEntry={!passwordVisible}
             value={password}
             label='Password'
             placeholderTextColor="#000000"
-            style={(theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight)}
+            style={[
+              (theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight),
+              { marginBottom: 16 }
+            ]}
             right={
               <TextInput.Icon 
                 icon={passwordVisible ? 'eye' : 'eye-off'}
@@ -125,24 +141,28 @@ export default function RegisterScreen({navigation}:Props) {
                 }}
               />}
           />
-          <TextInput
-            onChangeText={setConfirmPassword}
-            secureTextEntry={!confirmPasswordVisible}
-            value={confirmPassword}
-            label='Confirm Password'
-            placeholderTextColor="#000000"
-            style={(theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight)}
-            right={
-              <TextInput.Icon 
-                icon={confirmPasswordVisible ? 'eye' : 'eye-off'}
-                onPress={()=>{
-                  setConfirmPasswordVisible((!confirmPasswordVisible))
-                }}
-              />}
-          />
+          <View style={{ marginBottom: 16 }}>
+            <TextInput
+              onChangeText={setConfirmPassword}
+              secureTextEntry={!confirmPasswordVisible}
+              value={confirmPassword}
+              label='Confirm Password'
+              placeholderTextColor="#000000"
+              style={(theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight)}
+              right={
+                <TextInput.Icon 
+                  icon={confirmPasswordVisible ? 'eye' : 'eye-off'}
+                  onPress={()=>{
+                    setConfirmPasswordVisible((!confirmPasswordVisible))
+                  }}
+                />}
+            />
+            {(password != confirmPassword) && (
+              <Text style={styles.instructions}>Passwords must match.</Text>
+            )}
+          </View>
         </View>
-        <View
-          style={{
+        <View style={{
             margin: 16,
           }}>
           <Button 
@@ -166,7 +186,7 @@ export default function RegisterScreen({navigation}:Props) {
             Login
           </Button>
         </View>
-        <Text style={{ textAlign: 'center', marginBottom: 16 }}>2024 &copy; LUX App</Text>
+        <Text style={{ textAlign: 'center', marginVertical: 16 }}>2024 &copy; LUX App</Text>
       </ScrollView>
     </ImageBackground>
     </KeyboardAvoidingView>
@@ -199,5 +219,9 @@ const styles = StyleSheet.create({
     width: "100%",
     height: 128,
     alignSelf: 'center',
+  },
+  instructions: {
+    fontSize: 12,
+    color: '#ff0000'
   },
 });
