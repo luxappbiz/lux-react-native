@@ -83,15 +83,15 @@ export default function LoginScreen({navigation}:Props) {
             resizeMode='contain'
             style={styles.logo}
           />
-        <View
-          style={{
-            marginHorizontal: 16,
-          }}>
+        <View style={{ marginHorizontal: 16 }}>
           <TextInput
             onChangeText={onLoginChange}
             value={login}
             label='Username or Email Address'
-            style={(theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight)}
+            style={[
+              (theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight),
+              { marginBottom: 16 },
+            ]}
             placeholderTextColor="#000000"
           />
           <TextInput
@@ -99,7 +99,10 @@ export default function LoginScreen({navigation}:Props) {
             secureTextEntry={!passwordVisible}
             value={password}
             label='Password'
-            style={(theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight)}
+            style={[
+              (theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight),
+              { marginBottom: 16 },
+            ]}
             placeholderTextColor="#000000"
             right={
               <TextInput.Icon 
@@ -151,7 +154,7 @@ export default function LoginScreen({navigation}:Props) {
             Register
           </Button>
         </View>
-        <Text style={{ textAlign: 'center', marginBottom: 16 }}>2024 &copy; LUX App</Text>
+        <Text style={{ textAlign: 'center', marginVertical: 16 }}>2024 &copy; LUX App</Text>
       </View>
     </ImageBackground>
   );
