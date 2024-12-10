@@ -339,7 +339,7 @@ export default function HomeScreen({navigation}:Props) {
           options={{
             tabBarLabel: 'Messages',
             tabBarIcon: ({ color, size }) => (
-              <Ionicons name="chat" color={color} size={size} />
+              <Ionicons name="chatbubbles-sharp" color={color} size={size} />
             ),
           }}
         />

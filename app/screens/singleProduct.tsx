@@ -132,7 +132,7 @@ export const SingleProductScreen = ({route, navigation}:Props) => {
                     source={require('@/assets/images/lux-logo.png')}
                     resizeMode='contain' style={styles.sellerImage}
                   />
-                  <View style={styles.sellerNameConainer}>
+                  <View style={styles.sellerNameContainer}>
                     <Text style={{ fontSize: 10 }}>Listed by</Text>
                     <Text>You</Text>
                   </View>
@@ -217,6 +217,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     columnGap: 16,
+    padding: 4,
+    backgroundColor: '#ffffff',
+    borderColor: '#d8d8d8',
+    borderRadius: 25,
+    borderWidth: 1,
     marginBottom: 16,
   },
   sellerImage: {
