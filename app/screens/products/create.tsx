@@ -120,16 +120,14 @@ export default function CreateProductScreen({route, navigation}:Props) {
       {(thumbnail && thumbnail.uri) && (
         <Button 
           icon='close'
-          style={{
-            marginVertical:10
-          }}
           onPress={() => {
             setThumbnail(null)
           }}
           mode="outlined"
+          style={{ backgroundColor: '#ffffff', marginVertical: 16 }}
         >Remove Image</Button>
       )}
-      <View>
+      <View style={{ marginBottom: 16 }}>
         <TextInput
           label="Name"
           value={name}
@@ -137,6 +135,8 @@ export default function CreateProductScreen({route, navigation}:Props) {
           style={(theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight)}
           placeholderTextColor="#000000"
         />
+      </View>
+      <View>
         <TextInput
           label="Price"
           value={price}
@@ -162,14 +162,15 @@ export default function CreateProductScreen({route, navigation}:Props) {
             setSelectOptionsModalShow(false);
           }}
         />
-      <Button 
-        mode="outlined" 
-        onPress={()=>{
-          setSelectOptionsModalShow(true);
-        }}
-      >
-        {categoryName?'Selected Category: '+categoryName:'Select Category'}
-      </Button>
+        <Button 
+          mode="outlined" 
+          onPress={() => {
+            setSelectOptionsModalShow(true);
+          }}
+          style={{ backgroundColor: '#ffffff' }}
+        >
+          {categoryName ? 'Selected Category: ' + categoryName :'Select Category'}
+        </Button>
       </View>     
       <Button 
         loading={creatingProduct} 
