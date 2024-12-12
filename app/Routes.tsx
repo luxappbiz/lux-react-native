@@ -12,7 +12,7 @@ import { Drawer } from 'react-native-drawer-layout'
 
 import './gesture-handler'
 import SettingsDrawer from '@/components/SettingsDrawer'
-import CreateProductScreen from './screens/createProduct'
+import CreateProductScreen from './screens/products/create'
 import SellerProfileScreen from './screens/sellerProfile'
 import AccountSettingsScreen from './screens/accountSettings'
 import ChatsScreen from './screens/chats';
@@ -25,7 +25,6 @@ import FavoriteProvider from './providers/favourites-provider'
 export const Routes = ({ colorScheme, drawerOpen, setDrawerOpen }: any) => {
   const Stack = createNativeStackNavigator<RootStackParamList>()
   const { userToken, isUserLoading, setUser, setUserToken, setUserApplicationPassword } = useContext(UserContext)
-  console.log({ userToken })
   if (isUserLoading) {
     return
   }

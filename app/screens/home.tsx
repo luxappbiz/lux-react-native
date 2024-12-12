@@ -298,10 +298,12 @@ export default function HomeScreen({navigation}:Props) {
       <Tab.Navigator 
         screenOptions={{ headerShown: false, tabBarActiveTintColor: 'black' }}
       >
-        <Tab.Screen name="Home" component={() => {
-          navigation.setOptions({ title: 'Home' });
-          return HomeScreenBody(navigation);
-        }}
+        <Tab.Screen 
+          name="Home" 
+          component={() => {
+            navigation.setOptions({ title: 'Home' });
+            return HomeScreenBody(navigation);
+          }}
           options={{
             tabBarLabel: 'Home',
             tabBarIcon: ({ color, size }) => (
@@ -309,10 +311,12 @@ export default function HomeScreen({navigation}:Props) {
             ),
           }}
         />
-        <Tab.Screen name="Favorites" component={() => {
-          navigation.setOptions({ title: 'Favorites' });
-          return FavoritesTab(navigation);
-        }}
+        <Tab.Screen
+          name="Favorites" 
+          component={() => {
+            navigation.setOptions({ title: 'Favorites' });
+            return FavoritesTab(navigation);
+          }}
           options={{
             tabBarLabel: 'Favorites',
             tabBarIcon: ({ color, size }) => (

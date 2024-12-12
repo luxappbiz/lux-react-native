@@ -20,7 +20,7 @@ import { Drawer } from 'react-native-drawer-layout';
 import './gesture-handler';
 import SettingsDrawer from '@/components/SettingsDrawer';
 import { navigationRef } from './RootNavigation';
-import CreateProductScreen from './screens/createProduct';
+import CreateProductScreen from './screens/products/create';
 import SellerProfileScreen from './screens/sellerProfile';
 import AccountSettingsScreen from './screens/accountSettings';
 import EditProductScreen from './screens/products/edit';
