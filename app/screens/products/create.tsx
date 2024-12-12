@@ -23,14 +23,22 @@ export default function CreateProductScreen({route, navigation}:Props) {
   const [name, setName] = useState('');
   const [price, setPrice] = useState('');
   const [creatingProduct, setCreatingProduct] = useState(false);
+  const [category, setCategory] = useState(16); // Uncategorized
+  const [categoryName, setCategoryName] = useState(null);
   const categories = [
     { label: 'Real Estate', value: 33 },
     // { label: 'Uncategorized', value: 16 },
     { label: 'Vehicles', value: 32 },
     { label: 'Watches', value: 21 },
   ];
-  const [category, setCategory] = useState(16); // Uncategorized
 
+
+  useEffect(()=>{
+    let _selectedCategory = categories.find(c=>{return c.value == category})
+    if (_selectedCategory) {
+      setCategoryName(_selectedCategory.label)
+    }
+  }, [category])
   const createProductWithImage = async ()=>{
     if (!thumbnail || !name || !price) {
       alert('Please select Image Enter Name & Price')
@@ -160,7 +168,7 @@ export default function CreateProductScreen({route, navigation}:Props) {
           setSelectOptionsModalShow(true);
         }}
       >
-        {category?'Selected Category: '+categories.find(c=>{return c.value == category})?.label:'Select Category'}
+        {categoryName?'Selected Category: '+categoryName:'Select Category'}
       </Button>
       </View>     
       <Button 
