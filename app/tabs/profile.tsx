@@ -17,7 +17,7 @@ import { RefreshControl } from 'react-native-gesture-handler';
 
 import { ThemeStyles } from '@/constants/Theme';
 
-export default function ProfileTab(navigation: any) {
+export default function ProfileTab({navigation}:any) {
   const theme = useColorScheme();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(true);
@@ -84,24 +84,24 @@ export default function ProfileTab(navigation: any) {
   }
 
   useLayoutEffect(() => {
-    navigation.setOptions({
-      title: !editProfileShow ? 'Profile' : 'Edit Profile',
-      headerRight: () => {
-        return (
-          <IconButton
-            icon={!editProfileShow ? 'pencil' : 'close'}
-            onPress={() => {
-              if (!editProfileShow) {
-                setEditProfileShow(true);
-              } else {
-                setEditProfileShow(false);                
-              }
-            }}
-          />
-        );
-      },
-    });
-  }, [navigation, editProfileShow, setEditProfileShow]);
+    // navigation.setOptions({
+    //   title: !editProfileShow ? 'Profile' : 'Edit Profile',
+    //   headerRight: () => {
+    //     return (
+    //       <IconButton
+    //         icon={!editProfileShow ? 'pencil' : 'close'}
+    //         onPress={() => {
+    //           if (!editProfileShow) {
+    //             setEditProfileShow(true);
+    //           } else {
+    //             setEditProfileShow(false);                
+    //           }
+    //         }}
+    //       />
+    //     );
+    //   },
+    // });
+  }, [editProfileShow, setEditProfileShow]);
 
   const selectImage = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -123,7 +123,9 @@ export default function ProfileTab(navigation: any) {
     return (
       <View style={[
         (theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#f2f2f2' }),
-        { marginHorizontal: 16 }
+        { paddingHorizontal: 16,
+          minHeight: "100%"
+        }
       ]}>
         <Pressable onPress={selectImage}>
           {(avatarURL) ? (
@@ -174,7 +176,11 @@ export default function ProfileTab(navigation: any) {
   }
 
   return (
-    <View style={(theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#f2f2f2' })}>
+    <View 
+      style={[
+        (theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#f2f2f2' }),
+        {minHeight: "100%"}
+      ]}>
       <ScrollView 
         style={styles.productsList}
         refreshControl={
