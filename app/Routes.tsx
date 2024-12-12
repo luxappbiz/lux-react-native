@@ -25,7 +25,6 @@ import FavoriteProvider from './providers/favourites-provider'
 export const Routes = ({ colorScheme, drawerOpen, setDrawerOpen }: any) => {
   const Stack = createNativeStackNavigator<RootStackParamList>()
   const { userToken, isUserLoading, setUser, setUserToken, setUserApplicationPassword } = useContext(UserContext)
-  console.log({ userToken })
   if (isUserLoading) {
     return
   }
