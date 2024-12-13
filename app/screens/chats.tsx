@@ -62,7 +62,7 @@ export default function ChatsScreen({route, navigation}:Props) {
   const getChatMessages = async () => {
     try {
       const timeStamp = new Date().getTime();
-      const res = await axios.get(process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v1/chats?sender_user_id=${senderUserID}&receiver_user_id=${receiverUserID}`, {
+      const res = await axios.get(process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v1/chats?sender_user_id=${senderUserID}&receiver_user_id=${receiverUserID}&timestamp=` + timeStamp, {
         headers: {
           'Authorization': 'Basic ' + authToken
         }
@@ -84,14 +84,13 @@ export default function ChatsScreen({route, navigation}:Props) {
   const addChatMessage = async (message: string) => {
     setSending(true);
     if (message.trim() === '') return;
-    const timeStamp = new Date().getTime()
     try {
       console.log('chat data sending...', {
         'sender_user_id': senderUserID,
         'receiver_user_id': receiverUserID,
         'message': message,
       });
-      const res = await axios.post(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/lux/v1/chats?timestamp=' + timeStamp,
+      const res = await axios.post(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/lux/v1/chats',
         {
           'sender_user_id': senderUserID,
           'receiver_user_id': receiverUserID,
@@ -174,7 +173,7 @@ export default function ChatsScreen({route, navigation}:Props) {
         />
       )}
       <View>
-        <ChatForm receiver_user_id={2} onAdd={addChatMessage} sending={sending}/>
+        <ChatForm onAdd={addChatMessage} sending={sending}/>
       </View>
     </View>
   );

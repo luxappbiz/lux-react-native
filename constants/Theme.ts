@@ -7,7 +7,6 @@ export const ThemeStyles = {
     borderColor: '#ffffff',
     borderRadius: 8,
     backgroundColor: '#ffffff',
-    marginBottom: 16,
   },
   textInputDark: {
     width: '100%',
@@ -16,7 +15,6 @@ export const ThemeStyles = {
     borderColor: '#ffffff',
     borderRadius: 8,
     backgroundColor: '#000000',
-    marginBottom: 16,
   },
   buttonWhite: {
     backgroundColor: '#ffffff',

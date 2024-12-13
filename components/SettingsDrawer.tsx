@@ -1,14 +1,15 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createDrawerNavigator, DrawerContentScrollView, DrawerItem } from '@react-navigation/drawer';
-import { Image, Button, List, Text } from 'react-native-paper';
-import * as RootNavigation from './../app/RootNavigation';
+import { Button, List, Text } from 'react-native-paper';
 import { StyleSheet, View, useColorScheme } from 'react-native';
 import { useContext } from 'react';
 import { UserContext } from '@/app/context/user-context';
+import { useNavigation } from 'expo-router';
 
-export default function SettingsDrawer({setDrawerOpen}:any) {
+export default function SettingsDrawer({}:any) {
   const theme = useColorScheme();
   const version = "0.0.15";
+  const RootNavigation = useNavigation();
   const { userToken, isUserLoading, setUser, setUserToken, setUserApplicationPassword } = useContext(UserContext);
 
   return (
@@ -20,7 +21,6 @@ export default function SettingsDrawer({setDrawerOpen}:any) {
           title="Create Product"
           style={styles.listItem}
           onPress={ async () => {
-            setDrawerOpen(false)
             RootNavigation.navigate("CreateProductScreen")
           }}
           left={() => <List.Icon icon="plus" />}
@@ -41,7 +41,7 @@ export default function SettingsDrawer({setDrawerOpen}:any) {
           title="Settings"
           style={styles.listItem}
           onPress={ async () => {
-            setDrawerOpen(false)
+            // setDrawerOpen(false)
             RootNavigation.navigate("AccountSettingsScreen")
           }}
           left={() => <List.Icon icon="cog" />}
@@ -51,7 +51,7 @@ export default function SettingsDrawer({setDrawerOpen}:any) {
           style={styles.listItem}
           onPress={ async () => {
             await AsyncStorage.clear()
-            setDrawerOpen(false)
+            // setDrawerOpen(false)
             await setUser(null)
             await setUserToken(null)
             await setUserApplicationPassword(null)

@@ -5,7 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Button, Card, Divider, TextInput } from 'react-native-paper';
 import axios from 'axios';
 
-export default function ProfileTab(navigation: any) {
+export default function ProfileTab({navigation}:any) {
   const [user, setUser] = useState({});
   const [userLoaded, setUserLoaded] = useState(true);
   const [userUpdating, setUserUpdating] = useState(false);
@@ -126,7 +126,7 @@ export default function ProfileTab(navigation: any) {
 
   if (userLoaded) {
     return (
-      <View style={{padding:10}}>
+      <View style={{padding:10, minHeight: "100%"}}>
         <Text style={{textAlign:"center"}}>Loading...</Text>
       </View>
     )  
@@ -205,6 +205,7 @@ export default function ProfileTab(navigation: any) {
 const styles = StyleSheet.create({
   container: {
     padding: 16,
+    minHeight: "100%"
   },
   row: {
     flexDirection: 'row',
