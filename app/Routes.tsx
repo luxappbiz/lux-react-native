@@ -9,7 +9,7 @@ import { IconButton } from 'react-native-paper'
 import { SingleProductScreen } from './screens/singleProduct'
 
 import './gesture-handler'
-import CreateProductScreen from './screens/createProduct'
+import CreateProductScreen from './screens/products/create'
 import SellerProfileScreen from './screens/sellerProfile'
 import AccountSettingsScreen from './screens/accountSettings'
 import ChatsScreen from './screens/chats';

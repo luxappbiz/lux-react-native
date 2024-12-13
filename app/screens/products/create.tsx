@@ -12,23 +12,33 @@ import SelectDropdown from '@/components/SelectDropdown';
 import { formatCurrency } from '@/constants/Utilities';
 
 import { ThemeStyles } from '@/constants/Theme';
+import SelectOptionsModal from '@/components/SelectOptionsModal';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'CreateProductScreen'>;
 
 export default function CreateProductScreen({route, navigation}:Props) {
   const theme = useColorScheme();
+  const [selectOptionsModalShow, setSelectOptionsModalShow] = useState(false);
   const [thumbnail, setThumbnail] = useState({}) as any;
   const [name, setName] = useState('');
   const [price, setPrice] = useState('');
   const [creatingProduct, setCreatingProduct] = useState(false);
+  const [category, setCategory] = useState(16); // Uncategorized
+  const [categoryName, setCategoryName] = useState(null);
   const categories = [
     { label: 'Real Estate', value: 33 },
     // { label: 'Uncategorized', value: 16 },
     { label: 'Vehicles', value: 32 },
     { label: 'Watches', value: 21 },
   ];
-  const [category, setCategory] = useState(16); // Uncategorized
 
+
+  useEffect(()=>{
+    let _selectedCategory = categories.find(c=>{return c.value == category})
+    if (_selectedCategory) {
+      setCategoryName(_selectedCategory.label)
+    }
+  }, [category])
   const createProductWithImage = async ()=>{
     if (!thumbnail || !name || !price) {
       alert('Please select Image Enter Name & Price')
@@ -63,7 +73,9 @@ export default function CreateProductScreen({route, navigation}:Props) {
       setName('');
       setPrice('');
       setCategory(16);
-      alert('Product Created');
+      setThumbnail({})
+      alert('Product Created 🎉');
+      navigation.replace('Home')
     }).catch((err) => {
       console.log(err);
       alert('Error, unable to create product. Please check your internet and try again.');
@@ -108,16 +120,14 @@ export default function CreateProductScreen({route, navigation}:Props) {
       {(thumbnail && thumbnail.uri) && (
         <Button 
           icon='close'
-          style={{
-            marginVertical:10
-          }}
           onPress={() => {
             setThumbnail(null)
           }}
           mode="outlined"
+          style={{ backgroundColor: '#ffffff', marginVertical: 16 }}
         >Remove Image</Button>
       )}
-      <View>
+      <View style={{ marginBottom: 16 }}>
         <TextInput
           label="Name"
           value={name}
@@ -125,6 +135,8 @@ export default function CreateProductScreen({route, navigation}:Props) {
           style={(theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight)}
           placeholderTextColor="#000000"
         />
+      </View>
+      <View>
         <TextInput
           label="Price"
           value={price}
@@ -136,14 +148,29 @@ export default function CreateProductScreen({route, navigation}:Props) {
           placeholderTextColor="#000000"
         />
       </View>
-      <View style={{ marginBottom: 16 }}>
-        <SelectDropdown 
-          selectText="Select Category"
+      <View style={{ marginVertical: 16 }}>
+        <SelectOptionsModal
+          text="Select Category" 
+          visible={selectOptionsModalShow} 
           options={categories}
-          onSelect={(item) => {
-            handleSelectCategory(item.value);
+          defaultSelected={0}
+          onConfirm={async (value) => {
+            setSelectOptionsModalShow(false);
+            handleSelectCategory(value);
+          }}
+          onCancel={() => {
+            setSelectOptionsModalShow(false);
           }}
         />
+        <Button 
+          mode="outlined" 
+          onPress={() => {
+            setSelectOptionsModalShow(true);
+          }}
+          style={{ backgroundColor: '#ffffff' }}
+        >
+          {categoryName ? 'Selected Category: ' + categoryName :'Select Category'}
+        </Button>
       </View>     
       <Button 
         loading={creatingProduct} 
