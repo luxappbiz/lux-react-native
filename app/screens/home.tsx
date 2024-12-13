@@ -10,6 +10,7 @@ import { createDrawerNavigator } from '@react-navigation/drawer'
 
 import ProfileTab from '../tabs/profile'
 import FavoritesTab from '../tabs/favorites'
+import ConversationsTab from '../tabs/conversations'
 
 // import ProductListSortFilters from '@/components/ProductListSortFilters';
 import SettingsDrawer from '@/components/SettingsDrawer'
@@ -97,6 +98,16 @@ function TabNavigator({ navigation } : any) {
           tabBarLabel: 'Profile',
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="person" color={color} size={size} />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="Messages"
+        component={ConversationsTab}
+        options={{
+          tabBarLabel: 'Messages',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="chatbubbles-sharp" color={color} size={size} />
           ),
         }}
       />
