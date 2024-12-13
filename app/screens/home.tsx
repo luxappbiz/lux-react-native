@@ -13,6 +13,7 @@ import FavoritesTab from '../tabs/favorites'
 // import ProductListSortFilters from '@/components/ProductListSortFilters';
 import SettingsDrawer from '@/components/SettingsDrawer'
 import HomeTab from '../tabs/home'
+import { useNavigation } from 'expo-router'
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Home'>
 
@@ -20,90 +21,84 @@ const Tab = createBottomTabNavigator()
 const Drawer = createDrawerNavigator()
 
 export default function HomeScreen({ navigation }: Props) {
-  const [drawerOpen, setDrawerOpen] = useState(false)
-  const colorScheme = useColorScheme()
-  const Stack = createNativeStackNavigator<RootStackParamList>()
+  
+  return (
+    <Drawer.Navigator
+      drawerContent={(props) => <SettingsDrawer {...props} />}
+      screenOptions={{
+        headerShown: false,
+      }}>
+      <Drawer.Screen name="MainTabs">
+        {(props) => <TabNavigator {...props} />}
+      </Drawer.Screen>
+    </Drawer.Navigator>
+  )
+}
+
+function TabNavigator({ navigation } : any) {
+  const colorScheme = useColorScheme();
+  const mainNavigation = useNavigation();
 
   return (
-    <Drawer
-      open={drawerOpen}
-      onOpen={() => setDrawerOpen(true)}
-      onClose={() => setDrawerOpen(false)}
-      renderDrawerContent={() => {
-        return <SettingsDrawer setDrawerOpen={setDrawerOpen} />
-      }}>
-        <NavigationContainer independent={true}>
-          <Tab.Navigator
-            screenOptions={({ route }) => ({
-              // headerTitle: route.name === 'A' ? 'Header for A' : 'Header for B',
-              headerShown: true,
-              tabBarActiveTintColor: 'black',
-              headerLeft: () => (
-                <IconButton
-                  icon='menu'
-                  onPress={() => {
-                    setDrawerOpen(true)
-                  }}
-                  iconColor={colorScheme === 'dark' ? '#ffffff' : '#000000'}
-                />
-              ),
-            })}>
-            <Tab.Screen
-              name='Home'
-              component={HomeTab}
-              options={{
-                headerTitle: 'Home',
-                headerRight: () => {
-                  return (
-                    <IconButton
-                      icon='plus'
-                      onPress={() => {
-                        navigation.navigate('CreateProductScreen')
-                      }}
-                    />
-                  )
-                },
-                tabBarLabel: 'Home',
-                tabBarIcon: ({ color, size }) => (
-                  <Ionicons
-                    name='home'
-                    color={color}
-                    size={size}
-                  />
-                ),
+    <Tab.Navigator
+      screenOptions={({ route }) => ({
+        headerShown: true,
+        tabBarActiveTintColor: (colorScheme === 'dark' ? '#ffffff' : '#000000'),
+        headerStyle: {
+          backgroundColor: (colorScheme === 'dark' ? '#000000' : '#ffffff'),
+        },
+        headerTintColor:  (colorScheme === 'dark' ? '#ffffff' : '#000000'),
+      })}
+    >
+      <Tab.Screen
+        name="Home"
+        component={HomeTab}
+        options={() => ({
+          headerTitle: 'Home',
+          headerLeft: () => (
+            <IconButton
+              icon="menu"
+              onPress={() => {
+                navigation.openDrawer()
+              }}
+              iconColor={colorScheme === 'dark' ? '#ffffff' : '#000000'}
+            />
+          ),
+          headerRight: () => (
+            <IconButton
+              icon="plus"
+              onPress={() => {
+                mainNavigation.navigate("CreateProductScreen");
               }}
             />
-            <Tab.Screen
-              name='Favorites'
-              component={FavoritesTab}
-              options={{
-                headerTitle: 'Favorites',
-                tabBarLabel: 'Favorites',
-                tabBarIcon: ({ color, size }) => (
-                  <Ionicons
-                    name='heart'
-                    color={color}
-                    size={size}
-                  />
-                ),
-              }}
-            />
-            <Tab.Screen
-              name='Profile'
-              component={ProfileTab}
-              options={{
-                tabBarLabel: 'Profile',
-                tabBarIcon: ({ color, size }) => (
-                  <Ionicons
-                    name='person'
-                    color={color}
-                    size={size}
-                  />
-                ),
-              }}
-            />
-          </Tab.Navigator>
-        </NavigationContainer>
-    </Drawer>
-  )
+          ),
+          tabBarLabel: 'Home',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="home" color={color} size={size} />
+          ),
+        })}
+      />
+      <Tab.Screen
+        name="Favorites"
+        component={FavoritesTab}
+        options={{
+          headerTitle: 'Favorites',
+          tabBarLabel: 'Favorites',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="heart" color={color} size={size} />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="Profile"
+        component={ProfileTab}
+        options={{
+          tabBarLabel: 'Profile',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="person" color={color} size={size} />
+          ),
+        }}
+      />
+    </Tab.Navigator>
+  );
 }

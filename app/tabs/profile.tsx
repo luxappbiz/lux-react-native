@@ -83,25 +83,45 @@ export default function ProfileTab({navigation}:any) {
     });
   }
 
-  useLayoutEffect(() => {
-    // navigation.setOptions({
-    //   title: !editProfileShow ? 'Profile' : 'Edit Profile',
-    //   headerRight: () => {
-    //     return (
-    //       <IconButton
-    //         icon={!editProfileShow ? 'pencil' : 'close'}
-    //         onPress={() => {
-    //           if (!editProfileShow) {
-    //             setEditProfileShow(true);
-    //           } else {
-    //             setEditProfileShow(false);                
-    //           }
-    //         }}
-    //       />
-    //     );
-    //   },
-    // });
-  }, [editProfileShow, setEditProfileShow]);
+  useEffect(() => {
+    navigation.setOptions({
+      title: !editProfileShow ? 'Profile' : 'Edit Profile',
+      headerRight: () => {
+        return (
+          <IconButton
+            icon={!editProfileShow ? 'pencil' : 'close'}
+            onPress={() => {
+              if (!editProfileShow) {
+                setEditProfileShow(true);
+              } else {
+                setEditProfileShow(false);                
+              }
+            }}
+          />
+        );
+      },
+    });
+  }, []);
+
+  useEffect(() => {
+    navigation.setOptions({
+      title: !editProfileShow ? 'Profile' : 'Edit Profile',
+      headerRight: () => {
+        return (
+          <IconButton
+            icon={!editProfileShow ? 'pencil' : 'close'}
+            onPress={() => {
+              if (!editProfileShow) {
+                setEditProfileShow(true);
+              } else {
+                setEditProfileShow(false);                
+              }
+            }}
+          />
+        );
+      },
+    });
+  }, [editProfileShow]);
 
   const selectImage = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
