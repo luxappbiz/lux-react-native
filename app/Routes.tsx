@@ -5,24 +5,21 @@ import LoginScreen from './screens/login'
 import LostPasswordScreen from './screens/lostPassword'
 import RegisterScreen from './screens/register'
 import { RootStackParamList } from '@/constants/RootStackParamList'
-import { Button, IconButton, PaperProvider, Text } from 'react-native-paper'
-import HomeScreen from './screens/home'
+import { IconButton } from 'react-native-paper'
 import { SingleProductScreen } from './screens/singleProduct'
-import { Drawer } from 'react-native-drawer-layout'
 
 import './gesture-handler'
-import SettingsDrawer from '@/components/SettingsDrawer'
 import CreateProductScreen from './screens/products/create'
 import SellerProfileScreen from './screens/sellerProfile'
 import AccountSettingsScreen from './screens/accountSettings'
 import ChatsScreen from './screens/chats';
 import EditProductScreen from './screens/products/edit'
-import { useContext, useEffect, useState } from 'react'
+import { useContext } from 'react'
 import { UserContext } from './context/user-context'
-import AsyncStorage from '@react-native-async-storage/async-storage'
 import FavoriteProvider from './providers/favourites-provider'
+import HomeScreen from './screens/home'
 
-export const Routes = ({ colorScheme, drawerOpen, setDrawerOpen }: any) => {
+export const Routes = ({ colorScheme }: any) => {
   const Stack = createNativeStackNavigator<RootStackParamList>()
   const { userToken, isUserLoading, setUser, setUserToken, setUserApplicationPassword } = useContext(UserContext)
   if (isUserLoading) {
@@ -31,8 +28,6 @@ export const Routes = ({ colorScheme, drawerOpen, setDrawerOpen }: any) => {
   if (userToken == null) {
     return (
       <RoutesContainer
-        drawerOpen={drawerOpen}
-        setDrawerOpen={setDrawerOpen}
         colorScheme={colorScheme}
         loggedIn={false}>
         <Stack.Screen
@@ -56,32 +51,21 @@ export const Routes = ({ colorScheme, drawerOpen, setDrawerOpen }: any) => {
 
   return (
     <RoutesContainer
-      drawerOpen={drawerOpen}
-      setDrawerOpen={setDrawerOpen}
       colorScheme={colorScheme}
       loggedIn={true}>
       <Stack.Screen
         name='Home'
         component={HomeScreen}
         options={({ route }) => ({
-          title: route.params?.name,
           headerTitleAlign: 'center',
-          headerLeft: () => (
-            <IconButton
-              icon='menu'
-              onPress={() => {
-                setDrawerOpen(true)
-              }}
-              iconColor={colorScheme === 'dark' ? '#ffffff' : '#000000'}
-            />
-          ),
+          headerShown:false
         })}
       />
       <Stack.Screen
         name='SingleProductScreen'
         component={SingleProductScreen}
         options={({ route }) => ({
-          title: route.params.name,
+          title: route.params?.name,
           headerTitleAlign: 'center',
           headerRight: () => (
             <IconButton
@@ -106,7 +90,7 @@ export const Routes = ({ colorScheme, drawerOpen, setDrawerOpen }: any) => {
         name='EditProductScreen'
         component={EditProductScreen}
         options={({ route }) => ({
-          title: route.params.name,
+          title: route.params?.name,
           headerTitleAlign: 'center',
           headerRight: () => (
             <IconButton
@@ -151,19 +135,11 @@ export const Routes = ({ colorScheme, drawerOpen, setDrawerOpen }: any) => {
   )
 }
 
-const RoutesContainer = ({ drawerOpen, setDrawerOpen, colorScheme, loggedIn, children }) => {
+const RoutesContainer = ({ colorScheme, loggedIn, children }) => {
   const Stack = createNativeStackNavigator<RootStackParamList>()
   if (loggedIn) {
     return (
       <FavoriteProvider>
-        <Drawer
-          open={drawerOpen}
-          onOpen={() => setDrawerOpen(true)}
-          onClose={() => setDrawerOpen(false)}
-          hideStatusBarOnOpen={!loggedIn}
-          renderDrawerContent={() => {
-            return <SettingsDrawer setDrawerOpen={setDrawerOpen} />
-          }}>
           <Stack.Navigator
             // initialRouteName={loggedIn ? 'Home' : 'Login'}
             screenOptions={{
@@ -171,7 +147,6 @@ const RoutesContainer = ({ drawerOpen, setDrawerOpen, colorScheme, loggedIn, chi
             }}>
             {children}
           </Stack.Navigator>
-        </Drawer>
       </FavoriteProvider>
     )
   }

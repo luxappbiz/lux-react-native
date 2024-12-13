@@ -8,11 +8,15 @@ import SkeletonLoader from '@/components/SkeletonLoader';
 import { ProductCardStyles, ProductsListingStyles } from '@/constants/RootStyles';
 import { FavoriteContext } from '../context/favorite-context';
 
-export default function FavoritesTab(navigation: any) {
+export default function FavoritesTab({navigation}:any) {
   const theme = useColorScheme();
   const {loadingFavorite, favorites, refreshingFavorite, error, getFavorites, removeFavorite, onFavoriteRefresh} = useContext(FavoriteContext);
   return (
-    <View style={(theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#f2f2f2' })}>
+    <View 
+      style={[
+        (theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#f2f2f2' }),
+        {minHeight: '100%'}
+      ]}>
       <ScrollView
         style={[
           // (theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#f2f2f2' }),

@@ -5,7 +5,7 @@ import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import ProductList from '@/components/ProductList';
 
-export default function HomeScreen() {
+export default function HomeScreenq() {
   const products = [
     { id: 1, name: 'Product 1', price: 29.99, image: 'https://via.placeholder.com/100' },
     { id: 2, name: 'Product 2', price: 19.99, image: 'https://via.placeholder.com/100' },

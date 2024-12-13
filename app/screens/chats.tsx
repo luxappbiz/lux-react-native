@@ -173,7 +173,7 @@ export default function ChatsScreen({route, navigation}:Props) {
         />
       )}
       <View>
-        <ChatForm receiver_user_id={2} onAdd={addChatMessage} sending={sending}/>
+        <ChatForm onAdd={addChatMessage} sending={sending}/>
       </View>
     </View>
   );
