@@ -8,12 +8,13 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import Ionicons from 'react-native-vector-icons/Ionicons'
 import { createDrawerNavigator } from '@react-navigation/drawer'
 
-import ProfileTab from '../tabs/profile'
-import FavoritesTab from '../tabs/favorites'
+import ProfileTab from '../tabs/profile';
+import FavoritesTab from '../tabs/favorites';
 // import ProductListSortFilters from '@/components/ProductListSortFilters';
-import SettingsDrawer from '@/components/SettingsDrawer'
-import HomeTab from '../tabs/home'
-import { useNavigation } from 'expo-router'
+import SettingsDrawer from '@/components/SettingsDrawer';
+import HomeTab from '../tabs/home';
+import MessagesTab from '../tabs/messages';
+import { useNavigation } from 'expo-router';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Home'>
 
@@ -96,6 +97,16 @@ function TabNavigator({ navigation } : any) {
           tabBarLabel: 'Profile',
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="person" color={color} size={size} />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="Messages"
+        component={MessagesTab}
+        options={{
+          tabBarLabel: 'Messages',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="chatbubbles" color={color} size={size} />
           ),
         }}
       />

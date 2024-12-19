@@ -121,6 +121,7 @@ export const Routes = ({ colorScheme }: any) => {
           headerTitleAlign: 'center',
         }}
       />
+      {/*
       <Stack.Screen
         name='ChatsScreen'
         component={ChatsScreen}
@@ -131,6 +132,7 @@ export const Routes = ({ colorScheme }: any) => {
           headerTitleAlign: 'center',
         })}
       />
+      */}
     </RoutesContainer>
   )
 }
@@ -140,13 +142,13 @@ const RoutesContainer = ({ colorScheme, loggedIn, children }) => {
   if (loggedIn) {
     return (
       <FavoriteProvider>
-          <Stack.Navigator
-            // initialRouteName={loggedIn ? 'Home' : 'Login'}
-            screenOptions={{
-              headerTintColor: colorScheme === 'dark' ? '#ffffff' : '#000000',
-            }}>
-            {children}
-          </Stack.Navigator>
+        <Stack.Navigator
+          // initialRouteName={loggedIn ? 'Home' : 'Login'}
+          screenOptions={{
+            headerTintColor: colorScheme === 'dark' ? '#ffffff' : '#000000',
+          }}>
+          {children}
+        </Stack.Navigator>
       </FavoriteProvider>
     )
   }
