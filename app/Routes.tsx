@@ -12,7 +12,8 @@ import './gesture-handler'
 import CreateProductScreen from './screens/products/create'
 import SellerProfileScreen from './screens/sellerProfile'
 import AccountSettingsScreen from './screens/accountSettings'
-import ChatsScreen from './screens/chats';
+// import ChatsScreen from './screens/chats';
+import ConversationScreen from './screens/conversation';
 import EditProductScreen from './screens/products/edit'
 import { useContext } from 'react'
 import { UserContext } from './context/user-context'
@@ -133,6 +134,16 @@ export const Routes = ({ colorScheme }: any) => {
         })}
       />
       */}
+      <Stack.Screen
+        name='ConversationScreen'
+        component={ConversationScreen}
+        options={({ route }) => ({
+          headerBackTitle: 'Back',
+          headerTruncatedBackTitle: (route.params?.title || 'Back').slice(0, 15) + '...',
+          title: 'Conversation',
+          headerTitleAlign: 'center',
+        })}
+      />
     </RoutesContainer>
   )
 }
