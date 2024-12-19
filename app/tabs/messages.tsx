@@ -63,9 +63,9 @@ export default function MessagesTab({ navigation }:any) {
       api_url += '&search=' + searchStr;
     }
     axios.get(api_url, {
-        // headers: {
-        //   'Authorization': 'Basic ' + btoa(user?.user_login + ":" + userToken)
-        // }
+      // headers: {
+      //   'Authorization': 'Basic ' + btoa(user?.user_login + ":" + userToken)
+      // }
     }).then((res) => {
       setSellers(res.data.sellers);
     }).catch((err) => {
@@ -75,10 +75,10 @@ export default function MessagesTab({ navigation }:any) {
     });
   }
 
-  const openConversation = (seller_id) => {
+  const openConversation = (seller_user_id) => {
     navigation.navigate('ConversationScreen', {
       'coversation_id': null,
-      'seller_id': seller_id,
+      'seller_user_id': seller_user_id,
     });
   }
 

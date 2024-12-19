@@ -1,5 +1,5 @@
 
-import { useState, useEffect, useContext } from 'react';
+import { useState, useEffect, useContext, useCallback } from 'react';
 import { useColorScheme, StyleSheet, ScrollView, View, Text, FlatList } from 'react-native';
 import axios from 'axios';
 import { UserContext } from '../context/user-context';
@@ -42,6 +42,7 @@ export default function ConversationScreen({route, navigation }) {
           "conversation_users": `${user?.ID},${route.params.seller_user_id}`
         },
       );
+      console.log('Create Conversation res', res.data)
       if (res.data.conversation_id) {
         setConversationID(res.data.conversation_id);
       } else {
@@ -81,13 +82,11 @@ export default function ConversationScreen({route, navigation }) {
 
   const onSendMessage = async (new_message: string) => {
     if (conversationID !== null) {
-      console.log('test 1', conversationID);
       sendMessage(new_message);
     } else {
       // conversationID is null
       await createConversation();
       sendMessage(new_message);
-      console.log('test 2', conversationID);
     }
   }
 
@@ -102,18 +101,16 @@ export default function ConversationScreen({route, navigation }) {
     return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
   }
 
-  const sendMessage = async (new_message: string) => {
+  const sendMessage = useCallback( async (new_message_str: string) => {
     setSending(true);
-    console.log('line 96', new_message);
-    if (new_message.trim() === '') return;
-    console.log('line 98');
+    if (new_message_str.trim() === '') return;
     try {
       const res = await axios.post(process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v1/conversations/${conversationID}/messages`,
       // const res = await axios.post(`http://localhost:8888/luxapp.biz/wp-json/lux/v1/conversations/${conversationID}/messages`,
         {
           "conversation_id": conversationID,
           "user_id": user?.ID,
-          "message": new_message
+          "message": new_message_str
         },
         // {
         //   headers: {
@@ -128,7 +125,7 @@ export default function ConversationScreen({route, navigation }) {
             "id": res.data.message_id,
             "conversation_id": conversationID,
             "user_id": user?.ID,
-            "message": new_message,
+            "message": new_message_str,
             "attachment_id": null,
             "reactions": null,
             "updated_at": currentDateTime,
@@ -148,10 +145,11 @@ export default function ConversationScreen({route, navigation }) {
       setErrorMsg('Failed to create message.');
       setSending(false);
     }
-  }
+  }, [conversationID]);
 
   return (
     <View style={(theme == 'dark' ? { backgroundColor: '#080808' } : { backgroundColor: '#f2f2f2' })}>
+      <Text>Conversation ID: {conversationID}</Text>
       {(messages.length > 0) && (
         <FlatList
           data={messages}
