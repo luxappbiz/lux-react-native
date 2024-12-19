@@ -9,6 +9,7 @@ import { UserContext } from '../context/user-context';
 
 import SkeletonLoader from '@/components/SkeletonLoader';
 import ConversationItem from '@/components/messages/ConversationItem';
+import Search from '@/components/Search';
 import SellerItem from '@/components/messages/SellerItem';
 
 export default function MessagesTab({ navigation }:any) {
@@ -17,6 +18,7 @@ export default function MessagesTab({ navigation }:any) {
   const [loading, setLoading] = useState(true);
   const [conversations, setConversations] = useState([]);
   const [errorMsg, setErrorMsg] = useState('');
+  const [searchStr, setSearchStr] = useState(null);
   const [showSellers, setShowSellers] = useState(false);
   const [sellers, setSellers] = useState([]);
 
@@ -49,13 +51,17 @@ export default function MessagesTab({ navigation }:any) {
     });
   }
 
+  const handleSearch = () => {
+    getSellers();
+  }
+
   const getSellers = () => {
     setLoading(true);
     const time = new Date().getTime();
-    let api_url = process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/lux/v1/sellers?timestamp=' + time;
-    // if (searchStr) {
-    //   api_url += '&search=' + searchStr;
-    // }
+    let api_url = process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/lux/v1/sellers?timestamp=' + time + '&exclude=' + user?.ID;
+    if (searchStr) {
+      api_url += '&search=' + searchStr;
+    }
     axios.get(api_url, {
         // headers: {
         //   'Authorization': 'Basic ' + btoa(user?.user_login + ":" + userToken)
@@ -69,8 +75,11 @@ export default function MessagesTab({ navigation }:any) {
     });
   }
 
-  const openConversation = () => {
-    navigation.navigate('ConversationScreen');
+  const openConversation = (seller_id) => {
+    navigation.navigate('ConversationScreen', {
+      'coversation_id': null,
+      'seller_id': seller_id,
+    });
   }
 
   return (
@@ -79,33 +88,43 @@ export default function MessagesTab({ navigation }:any) {
         (theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#f2f2f2' }),
         {minHeight: '100%'}
       ]}>
-      <View style={{ padding: 16, textAlign: 'center' }}>
-        <Button onPress={() => {
-            setShowMembers(true);
-          }}
-          icon="plus" mode="outlined"
-        >
-          Create Conversation
-        </Button>
+      <View style={{ marginBottom: 16 }}>
+        {!showSellers ? (
+          <Button onPress={() => {
+              setShowSellers(true);
+            }}
+            icon="plus" mode="outlined"
+          >
+            New Conversation
+          </Button>
+        ) : (
+          <Button onPress={() => {
+              setShowSellers(false);
+            }}
+            icon="cancel" mode="outlined"
+          >
+            Cancel Conversation
+          </Button>
+        )}
       </View>
       <ScrollView>
-        {loading && (
-          <View style={{ padding: 16 }}>
-            {Array.from({ length: 5 }).map((_, index) => (
-              <SkeletonLoader key={index} width="100%" height={64} style={styles.skeletonLoaderItem} />
-            ))}
-          </View>
-        )}
-        {(!loading && sellers.length > 0) && (
-          <View style={styles.sellersList}>
-            {sellers.map((seller, index) => {
-              return (
-                <View key={index} style={{ paddingHorizontal: 16, marginBottom: 16 }}>
-                  <SellerItem seller={seller} openConversation={openConversation}/>
-                </View>
-              );
-            })}
-          </View>
+        {showSellers && (
+          <>
+            <View style={styles.searchContainer}>
+              <Search onSearch={handleSearch} searchText={searchStr} setSearchText={setSearchStr} />
+            </View>
+            {(!loading && sellers.length > 0) && (
+              <View style={styles.sellersList}>
+                {sellers.map((seller, index) => {
+                  return (
+                    <View key={index} style={{ marginBottom: 16 }}>
+                      <SellerItem seller={seller} openConversation={openConversation}/>
+                    </View>
+                  );
+                })}
+              </View>
+            )}
+          </>
         )}
         {(!loading && conversations.length > 0) && (
           <View style={styles.conversationList}>
@@ -118,6 +137,13 @@ export default function MessagesTab({ navigation }:any) {
             })}
           </View>
         )}
+        {loading && (
+          <View>
+            {Array.from({ length: 5 }).map((_, index) => (
+              <SkeletonLoader key={index} width="100%" height={64} style={styles.skeletonLoaderItem} />
+            ))}
+          </View>
+        )}
       </ScrollView>
     </View>
   );
@@ -126,5 +152,10 @@ export default function MessagesTab({ navigation }:any) {
 const styles = StyleSheet.create({
   skeletonLoaderItem: {
     marginBottom: 16,
+  },
+  searchContainer: {
+    marginBottom: 16,
+  },
+  sellersList: {
   },
 });

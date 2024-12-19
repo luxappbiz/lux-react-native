@@ -1,5 +1,8 @@
 
-import { StyleSheet, View, Text } from 'react-native';
+import { useState, useEffect, useContext } from 'react';
+import { useColorScheme, StyleSheet, ScrollView, View, Text, FlatList } from 'react-native';
+import axios from 'axios';
+import { UserContext } from '../context/user-context';
 
 import Message from '@/components/messages/Message';
 import CreateMessage from '@/components/messages/CreateMessage';
@@ -9,14 +12,23 @@ export default function ConversationScreen({route, navigation }) {
   const { user, userToken, isUserLoading } = useContext(UserContext);
   const [loading, setLoading] = useState(true);
   const [conversationID, setConversationID] = useState(null);
+  const [sending, setSending] = useState(false);
+  const [messages, setMessages] = useState([]);
 
   useEffect(() => {
-    if (route.params.conversation_id) {
+    console.log('ConversationScreen route params', route.params)
+    if (route.params.conversation_id == null) {
+      // To Do: Check if previous conversations exist
+        // setConversationID();
+    } else {
       setConversationID(route.params.conversation_id);
     }
   }, []);
 
   useEffect(() => {
+    if (conversationID == null) {
+      return
+    }
     getMessages();
   }, [conversationID]);
 
@@ -27,7 +39,7 @@ export default function ConversationScreen({route, navigation }) {
       const res = await axios.post(api_url,
         {
           'owner_user_id': user?.ID,
-          "conversation_users": `${user?.ID},${route.params.receiver_user_id}`
+          "conversation_users": `${user?.ID},${route.params.seller_user_id}`
         },
       );
       if (res.data.conversation_id) {
@@ -67,16 +79,41 @@ export default function ConversationScreen({route, navigation }) {
     });
   }
 
-  const createMessage = async (message: string) => {
+  const onSendMessage = async (new_message: string) => {
+    if (conversationID !== null) {
+      console.log('test 1', conversationID);
+      sendMessage(new_message);
+    } else {
+      // conversationID is null
+      await createConversation();
+      sendMessage(new_message);
+      console.log('test 2', conversationID);
+    }
+  }
+
+  function getCurrentDateTime() {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0'); // January is 0!
+    const day = String(now.getDate()).padStart(2, '0');
+    const hours = String(now.getHours()).padStart(2, '0');
+    const minutes = String(now.getMinutes()).padStart(2, '0');
+    const seconds = String(now.getSeconds()).padStart(2, '0');
+    return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+  }
+
+  const sendMessage = async (new_message: string) => {
     setSending(true);
-    if (message.trim() === '') return;
+    console.log('line 96', new_message);
+    if (new_message.trim() === '') return;
+    console.log('line 98');
     try {
       const res = await axios.post(process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v1/conversations/${conversationID}/messages`,
-      // const res = await axios.post(`http://localhost:8888/gatsbyoc/wp-json/lux/v1/conversations/${conversationID}/messages`,
+      // const res = await axios.post(`http://localhost:8888/luxapp.biz/wp-json/lux/v1/conversations/${conversationID}/messages`,
         {
           "conversation_id": conversationID,
           "user_id": user?.ID,
-          "message": message
+          "message": new_message
         },
         // {
         //   headers: {
@@ -84,13 +121,14 @@ export default function ConversationScreen({route, navigation }) {
         //   }
         // }
       );
+      console.log('test 3 send message res', res);
       if (res.data.message_id) {
         const currentDateTime = getCurrentDateTime();
         const new_message = {
             "id": res.data.message_id,
             "conversation_id": conversationID,
             "user_id": user?.ID,
-            "message": message,
+            "message": new_message,
             "attachment_id": null,
             "reactions": null,
             "updated_at": currentDateTime,
@@ -113,17 +151,37 @@ export default function ConversationScreen({route, navigation }) {
   }
 
   return (
-    <View style={styles.container}>
-      <Text>Conversation Screen</Text>
-      <View>
-        <CreateMessage handleSend={createMessage} sending={sending}/>
-      </View>
+    <View style={(theme == 'dark' ? { backgroundColor: '#080808' } : { backgroundColor: '#f2f2f2' })}>
+      {(messages.length > 0) && (
+        <FlatList
+          data={messages}
+          renderItem={({ item }) => {
+            return (
+              <Message 
+                data={item}
+                sender={item.user_id} 
+                message={item.message} 
+                isCurrentUser={user?.ID == item.user_id}
+              />
+            );
+          }}
+          keyExtractor={item => item.id.toString()}
+          contentContainerStyle={styles.messagesList}
+          // inverted // Show newest messages at the bottom
+        />
+      )}
+      {sending && (
+        <Text>Sending....</Text>
+      )}
+      <ScrollView>
+        <CreateMessage handleCreate={onSendMessage} sending={sending}/>
+      </ScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  messagesList: {
     padding: 16,
   },
 });

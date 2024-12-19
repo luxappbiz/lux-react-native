@@ -68,15 +68,6 @@ export const Routes = ({ colorScheme }: any) => {
         options={({ route }) => ({
           title: route.params?.name,
           headerTitleAlign: 'center',
-          headerRight: () => (
-            <IconButton
-              icon='heart-outline' // todo: if favorited heart else heart-outlined
-              onPress={() => {
-                console.log('To do: Favorite.')
-              }}
-              iconColor='#000000'
-            />
-          ),
         })}
       />
       <Stack.Screen
@@ -122,18 +113,6 @@ export const Routes = ({ colorScheme }: any) => {
           headerTitleAlign: 'center',
         }}
       />
-      {/*
-      <Stack.Screen
-        name='ChatsScreen'
-        component={ChatsScreen}
-        options={({ route }) => ({
-          headerBackTitle: 'Back',
-          headerTruncatedBackTitle: (route.params?.title || 'Back').slice(0, 15) + '...',
-          title: 'Chat',
-          headerTitleAlign: 'center',
-        })}
-      />
-      */}
       <Stack.Screen
         name='ConversationScreen'
         component={ConversationScreen}

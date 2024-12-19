@@ -4,8 +4,8 @@ import { StyleSheet, View, Text, Image, Pressable } from 'react-native';
 export default function ConversationItem({ conversation, navigation }) {
   function viewMessages() {
     navigation.navigate('ConversationScreen', {
-      conversation_id: parseInt(conversation.id)
-    })
+      conversation_id: parseInt(conversation.id),
+    });
   }
 
   return (

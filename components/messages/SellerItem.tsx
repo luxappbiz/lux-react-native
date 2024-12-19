@@ -14,7 +14,7 @@ export default function SellerItem({ seller, openConversation }) {
           <Text style={styles.sellerName}>{seller.name}</Text>
         </View>
         <Pressable onPress={() => {
-          openConversation()
+          openConversation(seller.id)
         }}>
           <Ionicons name="chatbubbles-outline" size={24} color="#888" />
         </Pressable>

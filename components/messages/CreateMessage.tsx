@@ -1,19 +1,26 @@
 import { useState } from 'react';
-import { View, TextInput, Button, StyleSheet } from 'react-native';
+import { useColorScheme, View, TextInput, Button, StyleSheet } from 'react-native';
 
-const CreateMessage = ({ onAdd, sending }) => {
+const CreateMessage = ({ handleCreate, sending }) => {
+  const theme = useColorScheme();
   const [message, setMessage] = useState('');
 
   const handleSendMessage = () => {
     if (message.trim() === '') return;
-    onAdd(message);
+    handleCreate(message);
     setMessage('');
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[
+      styles.container,
+      theme === 'dark' ? {backgroundColor: '#000000'} : {backgroundColor: '#ffffff'},
+    ]}>
       <TextInput
-        style={styles.input}
+        style={[
+          styles.input,
+          theme === 'dark' ? {color: '#ffffff'} : {color: '#000000'},
+        ]}
         value={message}
         onChangeText={setMessage}
         placeholder="Start typing..."
@@ -23,6 +30,7 @@ const CreateMessage = ({ onAdd, sending }) => {
         title={sending ? 'Sending' : 'Send'} 
         onPress={handleSendMessage} 
         disabled={(!message.trim().length) || sending} 
+        style={(theme === 'dark' ? {color: '#ffffff'} : {color: '#000000'})}
       />
     </View>
   );
@@ -37,7 +45,6 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
     borderTopWidth: 1,
     borderTopColor: '#ccc',
-    backgroundColor: '#fff',
     columnGap: 8,
   },
   input: {
