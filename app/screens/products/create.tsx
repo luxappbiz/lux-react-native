@@ -3,7 +3,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Pressable, View, useColorScheme, ScrollView } from 'react-native';
-import { Avatar, Button, Icon, IconButton, Text, TextInput } from 'react-native-paper';
+import { Avatar, BottomNavigation, Button, Card, Icon, IconButton, Text, TextInput } from 'react-native-paper';
 import * as ImagePicker from 'expo-image-picker';
 import { Image } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -25,6 +25,8 @@ export default function CreateProductScreen({route, navigation}:Props) {
   const [creatingProduct, setCreatingProduct] = useState(false);
   const [category, setCategory] = useState(16); // Uncategorized
   const [categoryName, setCategoryName] = useState(null);
+  const [galleryImages, setGalleryImages] = useState([]) as any;
+
   const categories = [
     { label: 'Real Estate', value: 33 },
     // { label: 'Uncategorized', value: 16 },
@@ -52,14 +54,21 @@ export default function CreateProductScreen({route, navigation}:Props) {
     const newProductFormData = new FormData() as any;
     newProductFormData.append("title", name);
     newProductFormData.append("regular_price", price);
-    // newProductFormData.append("category_id", category); // to do : update API /lux/v1/create-product to accept category_id
-    // console.log(thumbnail)
+    newProductFormData.append("category_id", category); // to do : update API /lux/v1/create-product to accept category_id
     newProductFormData.append("thumbnail", {
       uri: thumbnail.uri,
       type: thumbnail.mimeType,
       name: thumbnail.fileName,
     });
-    // console.log(newProductFormData)
+    for (let i = 0; i < galleryImages.length; i++) {
+      const image = galleryImages[i];
+      newProductFormData.append(`gallery_images[${i}]`, {
+        uri: image.uri,
+        type: image.mimeType,
+        name: image.fileName,
+      });
+    }
+    console.log(newProductFormData)
     axios({
       url:process.env.EXPO_PUBLIC_API_BASE_URL+'/wp-json/lux/v1/create-product/',
       method:'POST',
@@ -70,14 +79,15 @@ export default function CreateProductScreen({route, navigation}:Props) {
       },
     }).then((res) => {
       console.log(res)
-      setName('');
-      setPrice('');
-      setCategory(16);
-      setThumbnail({})
-      alert('Product Created 🎉');
-      navigation.replace('Home')
+      // setName('');
+      // setPrice('');
+      // setCategory(16);
+      // setThumbnail({})
+      // alert('Product Created 🎉');
+      // navigation.replace('Home')
     }).catch((err) => {
-      console.log(err);
+      console.log("err.response");
+      console.log(err.response.data);
       alert('Error, unable to create product. Please check your internet and try again.');
     }).finally(()=>{
       setCreatingProduct(false);
@@ -99,6 +109,26 @@ export default function CreateProductScreen({route, navigation}:Props) {
       setThumbnail(result.assets[0]);
     }
   };
+
+  const selectGalleryImage = async () => {
+    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (status !== 'granted') {
+      alert('Permission to access media library is required!');
+      return;
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      quality: 1,
+    });
+    if (result.canceled) {
+      return
+    }
+    const _galleryImages = [...galleryImages]
+    _galleryImages.push(result.assets[0])
+    setGalleryImages(_galleryImages)
+  };
+
 
   function handleSelectCategory(category_id: number) {
     setCategory(category_id);
@@ -171,12 +201,36 @@ export default function CreateProductScreen({route, navigation}:Props) {
         >
           {categoryName ? 'Selected Category: ' + categoryName :'Select Category'}
         </Button>
-      </View>     
+      </View>
+      <Text variant="bodyMedium">Gallery Images</Text>
+      <View style={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        flexDirection: 'row',
+        alignItems:'flex-start',
+        justifyContent:'flex-start'
+      }}>
+        {galleryImages.map((galleryImage)=>{
+          return <Card style={{...styles.galleryItem, padding:0}}>
+            <Card.Cover 
+              source={{ uri: galleryImage.uri }} 
+              style={{width:150,height:150}}/>
+          </Card>
+        })}
+        <Card style={styles.galleryItem} onPress={selectGalleryImage}>
+          <Button icon="plus">Add</Button>
+          {/* <Card.Cover source={{ uri: 'https://picsum.photos/700' }} /> */}
+        </Card>
+
+      </View>
       <Button 
         loading={creatingProduct} 
         disabled={creatingProduct} 
         mode="contained" 
         onPress={createProductWithImage}
+        style={{
+          marginBottom:40
+        }}
       >
         Create Product
       </Button>
@@ -188,4 +242,18 @@ const styles = StyleSheet.create({
   container: {
     padding: 16,
   },
+  galleryItem: {
+    padding:10,
+    borderColor:'#000000',
+    borderStyle:'dotted',
+    borderWidth:1,
+    width:150,
+    height:150,
+    marginVertical: 10,
+    marginRight: 10,
+    backgroundColor:'#ffffff',
+    display:'flex',
+    alignItems:'center',
+    justifyContent:'center'
+  }
 });
