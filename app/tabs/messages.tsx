@@ -1,7 +1,7 @@
 
 
 import { useEffect, useState, useContext } from 'react';
-import { useColorScheme, StyleSheet, Text, View, FlatList } from 'react-native';
+import { useColorScheme, StyleSheet, Text, ScrollView, View, FlatList, Image, Pressable } from 'react-native';
 import { Button } from 'react-native-paper';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
@@ -9,6 +9,7 @@ import { UserContext } from '../context/user-context';
 
 import SkeletonLoader from '@/components/SkeletonLoader';
 import ConversationItem from '@/components/messages/ConversationItem';
+import SellerItem from '@/components/messages/SellerItem';
 
 export default function MessagesTab({ navigation }:any) {
   const theme = useColorScheme();
@@ -68,6 +69,10 @@ export default function MessagesTab({ navigation }:any) {
     });
   }
 
+  const openConversation = () => {
+    navigation.navigate('ConversationScreen');
+  }
+
   return (
     <View 
       style={[
@@ -83,50 +88,37 @@ export default function MessagesTab({ navigation }:any) {
           Create Conversation
         </Button>
       </View>
-      {loading && (
-        <View style={{ padding: 16 }}>
-          {Array.from({ length: 5 }).map((_, index) => (
-            <SkeletonLoader key={index} width="100%" height={64} style={styles.skeletonLoaderItem} />
-          ))}
-        </View>
-      )}
-      {(!loading && sellers.length > 0) && (
-        <View style={styles.sellersList}>
-          {sellers.map((seller, index) => {
-            return (
-              <View key={index} style={{ marginBottom: 16 }}>
-                <View style={styles.seller}>
-                  <Image
-                    style={styles.sellerImage}
-                    source={{ uri: seller.image.url }}
-                  />
-                  <View style={styles.sellerBody}>
-                    <View style={styles.sellerBodyInner}>
-                      <Text style={styles.sellerName}>{seller.name}</Text>
-                    </View>
-                    <Pressable onPress={() => {
-                      console.log('Navigate to ConversationScreen')
-                    }}>
-                      <Ionicons name="chatbubbles-outline" size={24} color="#888" />
-                    </Pressable>
-                  </View>
+      <ScrollView>
+        {loading && (
+          <View style={{ padding: 16 }}>
+            {Array.from({ length: 5 }).map((_, index) => (
+              <SkeletonLoader key={index} width="100%" height={64} style={styles.skeletonLoaderItem} />
+            ))}
+          </View>
+        )}
+        {(!loading && sellers.length > 0) && (
+          <View style={styles.sellersList}>
+            {sellers.map((seller, index) => {
+              return (
+                <View key={index} style={{ paddingHorizontal: 16, marginBottom: 16 }}>
+                  <SellerItem seller={seller} openConversation={openConversation}/>
                 </View>
-              </View>
-            );
-          })}
-        </View>
-      )}
-      {(!loading && conversations.length > 0) && (
-        <View style={styles.conversationList}>
-          {conversations.map((conversation, index) => {
-            return (
-              <View key={index} style={{ marginBottom: 16 }}>
-                <ConversationItem conversation={conversation} navigation={navigation}/>
-              </View>
-            );
-          })}
-        </View>
-      )}
+              );
+            })}
+          </View>
+        )}
+        {(!loading && conversations.length > 0) && (
+          <View style={styles.conversationList}>
+            {conversations.map((conversation, index) => {
+              return (
+                <View key={index} style={{ marginBottom: 16 }}>
+                  <ConversationItem conversation={conversation} navigation={navigation}/>
+                </View>
+              );
+            })}
+          </View>
+        )}
+      </ScrollView>
     </View>
   );
 }
@@ -134,30 +126,5 @@ export default function MessagesTab({ navigation }:any) {
 const styles = StyleSheet.create({
   skeletonLoaderItem: {
     marginBottom: 16,
-  },
-  seller: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#ffffff',
-    borderRadius: 8,
-    borderColor: '#d8d8d8',
-    borderWidth: 1,
-  },
-  sellerImage: {
-    width: 64,
-    height: 64,
-    padding: 8,
-    borderRadius: '50%',
-  },
-  sellerBody: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-  },
-  sellerName: {
-    fontSize: 16,
-    fontWeight: 'bold',
   },
 });

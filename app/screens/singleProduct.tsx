@@ -149,6 +149,7 @@ export const SingleProductScreen = ({route, navigation}:Props) => {
                 />
               )}
             </View>
+            {/*
             {(product.author.id != userID) && (
               <View 
                 style={[
@@ -165,25 +166,9 @@ export const SingleProductScreen = ({route, navigation}:Props) => {
                     Contact Seller
                   </Button>
                 </View>
-                {/*
-                <View style={styles.buttonRightContainer}>
-                  {favorited ? (
-                    <Button onPress={removeFavorite}
-                      icon="heart" mode="outlined"
-                    >
-                      Unfavorite
-                    </Button>
-                  ) : (
-                    <Button onPress={addFavorite}
-                      icon="heart" mode="outlined"
-                    >
-                      Favorite
-                    </Button>
-                  )}
-                </View>
-                */}
               </View>
             )}
+            */}
           </ScrollView>
         </>
       ) : (
