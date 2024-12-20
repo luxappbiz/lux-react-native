@@ -12,7 +12,8 @@ import './gesture-handler'
 import CreateProductScreen from './screens/products/create'
 import SellerProfileScreen from './screens/sellerProfile'
 import AccountSettingsScreen from './screens/accountSettings'
-import ChatsScreen from './screens/chats';
+// import ChatsScreen from './screens/chats';
+import ConversationScreen from './screens/conversation';
 import EditProductScreen from './screens/products/edit'
 import { useContext } from 'react'
 import { UserContext } from './context/user-context'
@@ -67,15 +68,6 @@ export const Routes = ({ colorScheme }: any) => {
         options={({ route }) => ({
           title: route.params?.name,
           headerTitleAlign: 'center',
-          headerRight: () => (
-            <IconButton
-              icon='heart-outline' // todo: if favorited heart else heart-outlined
-              onPress={() => {
-                console.log('To do: Favorite.')
-              }}
-              iconColor='#000000'
-            />
-          ),
         })}
       />
       <Stack.Screen
@@ -122,12 +114,12 @@ export const Routes = ({ colorScheme }: any) => {
         }}
       />
       <Stack.Screen
-        name='ChatsScreen'
-        component={ChatsScreen}
+        name='ConversationScreen'
+        component={ConversationScreen}
         options={({ route }) => ({
           headerBackTitle: 'Back',
           headerTruncatedBackTitle: (route.params?.title || 'Back').slice(0, 15) + '...',
-          title: 'Chat',
+          title: 'Conversation',
           headerTitleAlign: 'center',
         })}
       />
@@ -140,13 +132,13 @@ const RoutesContainer = ({ colorScheme, loggedIn, children }) => {
   if (loggedIn) {
     return (
       <FavoriteProvider>
-          <Stack.Navigator
-            // initialRouteName={loggedIn ? 'Home' : 'Login'}
-            screenOptions={{
-              headerTintColor: colorScheme === 'dark' ? '#ffffff' : '#000000',
-            }}>
-            {children}
-          </Stack.Navigator>
+        <Stack.Navigator
+          // initialRouteName={loggedIn ? 'Home' : 'Login'}
+          screenOptions={{
+            headerTintColor: colorScheme === 'dark' ? '#ffffff' : '#000000',
+          }}>
+          {children}
+        </Stack.Navigator>
       </FavoriteProvider>
     )
   }
