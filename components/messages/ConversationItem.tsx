@@ -12,7 +12,7 @@ export default function ConversationItem({ conversation, navigation }) {
     <Pressable style={styles.item} onPress={viewMessages}>
       <Image
         style={styles.image}
-        source={{ uri: conversation.image.url }}
+        source={{ uri: conversation.image_url }}
       />
       <View>
         <Text style={styles.name}>{conversation.name}{/*conversation.created_at*/}</Text>
