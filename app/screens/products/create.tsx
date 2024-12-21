@@ -32,7 +32,6 @@ export default function CreateProductScreen({route, navigation}:Props) {
     { label: 'Watches', value: 21 },
   ];
 
-
   useEffect(()=>{
     let _selectedCategory = categories.find(c=>{return c.value == category})
     if (_selectedCategory) {
@@ -124,7 +123,10 @@ export default function CreateProductScreen({route, navigation}:Props) {
             setThumbnail(null)
           }}
           mode="outlined"
-          style={{ backgroundColor: '#ffffff', marginVertical: 16 }}
+          style={[
+            (theme == 'dark' ? {backgroundColor : '#000'} : {backgroundColor : '#ffffff'}),
+            { marginVertical: 16 }
+          ]}
         >Remove Image</Button>
       )}
       <View style={{ marginBottom: 16 }}>
@@ -167,9 +169,9 @@ export default function CreateProductScreen({route, navigation}:Props) {
           onPress={() => {
             setSelectOptionsModalShow(true);
           }}
-          style={{ backgroundColor: '#ffffff' }}
+          style={(theme == 'dark' ? {backgroundColor : '#000'} : {backgroundColor : '#ffffff'})}
         >
-          {categoryName ? 'Selected Category: ' + categoryName :'Select Category'}
+          {categoryName ? 'Selected Category: ' + categoryName : 'Select Category'}
         </Button>
       </View>     
       <Button 

@@ -115,7 +115,8 @@ export const SingleProductScreen = ({route, navigation}:Props) => {
               <Text style={styles.title}>{product.name}</Text>
               {(product.author.id != userID) ? (
                 <Pressable style={styles.sellerInfo} onPress={() => {
-                  navigation.navigate('SellerProfileScreen', {id: parseInt(product.author.id)});
+                  console.log('To do: navigate to seller screen.');
+                  // navigation.navigate('SellerProfileScreen', {id: parseInt(product.author.id)});
                 }}>
                   <Image 
                     source={require('@/assets/images/lux-logo.png')}

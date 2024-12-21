@@ -172,7 +172,7 @@ export default function ProfileTab({navigation}:any) {
             mode="outlined"
           >Remove Image</Button>
         )}
-        <View>
+        <View style={{ marginBottom: 16 }}>
           <TextInput
             label="Seller Name"
             value={user.name}
@@ -183,7 +183,8 @@ export default function ProfileTab({navigation}:any) {
         </View>
         <Button 
           loading={updatingProfile} 
-          disabled={updatingProfile} 
+          // disabled={updatingProfile} 
+          disabled // to do
           mode="contained" 
           onPress={() => {
             alert('Do something');
