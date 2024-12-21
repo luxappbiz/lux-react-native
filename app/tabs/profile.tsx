@@ -1,10 +1,11 @@
+import { useCallback, useEffect, useState, useLayoutEffect, useContext } from 'react';
+import { StyleSheet, ScrollView, Pressable, View, useColorScheme } from 'react-native';
+import { UserContext } from '../context/user-context';
 import { RootStackParamList } from '@/constants/RootStackParamList';
 import { ProductCardStyles } from '@/constants/RootStyles';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useCallback, useEffect, useState, useLayoutEffect } from 'react';
-import { StyleSheet, ScrollView, Pressable, View, useColorScheme } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { Image } from 'react-native';
 
@@ -19,26 +20,27 @@ import { ThemeStyles } from '@/constants/Theme';
 
 export default function ProfileTab({navigation}:any) {
   const theme = useColorScheme();
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(true);
-  const [user, setUser] = useState({});
+  const [loading, setLoading] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const {user, userApplicationPassword} = useContext(UserContext);
   const [editProfileShow, setEditProfileShow] = useState(false);
-  // const [avatarURL, setAvatarURL] = useState({}) as any;
   const [avatarURL, setAvatarURL] = useState('http://luxapp.biz/wp-content/uploads/2024/11/LUX-Bugatti.png');
   const [sellerName, setSellerName] = useState('');
   const [updatingProfile, setUpdatingProfile] = useState(false);
   const [confirmModalShow, setConfirmModalShow] = useState(false);
   const [productIDToDelete, setProductIDToDelete] = useState(null);
 
-  const onRefresh = useCallback(() => {
-    setRefreshing(true)
-    getUser();
-  }, []);
+  // const onRefresh = useCallback(() => {
+  //   setRefreshing(true);
+    // getUser(); // to do use the UserContext / UserProvider to replace this
+  // }, []);
 
   useEffect(() => {
-    getUser();
+    // getUser();
   }, []);
 
+  /*
+   * This is replaced with userContext userProvider
   async function getUser() {
     let _user = await AsyncStorage.getItem('_user');
     const application_password = await AsyncStorage.getItem('_user_application_password');
@@ -62,18 +64,19 @@ export default function ProfileTab({navigation}:any) {
       setRefreshing(false);
     })
   }
+  */
 
   const handleDeleteProduct = async (product_id: any) => {
-    let _user = await AsyncStorage.getItem('_user');
-    const application_password = await AsyncStorage.getItem('_user_application_password');
-    if (!_user) {
-      return;
-    }
-    _user = JSON.parse(_user)
-    const userId = _user.ID;
+    // let _user = await AsyncStorage.getItem('_user');
+    // const application_password = await AsyncStorage.getItem('_user_application_password');
+    // if (!_user) {
+    //   return;
+    // }
+    // _user = JSON.parse(_user)
+    // const userId = _user.ID;
     axios.delete(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wc/v3/products/' + product_id, {
       headers: {
-        'Authorization': 'Basic ' + btoa(_user.user_login+":"+application_password)
+        'Authorization': 'Basic ' + btoa(user.user_login + ":" + userApplicationPassword)
       }
     }).then(() => {
       getUser();
@@ -204,9 +207,10 @@ export default function ProfileTab({navigation}:any) {
       ]}>
       <ScrollView 
         style={styles.productsList}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-        }>
+        // refreshControl={
+        //   <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        // }
+      >
         {loading && (
           <>
             {Array.from({ length: 5 }).map((_, index) => (

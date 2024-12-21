@@ -111,11 +111,11 @@ export default function AccountSettingsScreen({route, navigation}:Props) {
         'password':oldPassword
       })
       if (!validate_password_response.data || !validate_password_response.data.success) {
-        setUserUpdating(false)
-        alert('Incorrect Current Password.')
+        setUserUpdating(false);
+        alert('Incorrect Current Password.');
         return;
       }
-      setUserApplicationPassword(validate_password_response.data.application_password)
+      setUserApplicationPassword(validate_password_response.data.application_password);
       const password_update_response = await axios.post(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wp/v2/users/'+_user.ID,{
         "password": newPassword,
       }, {
