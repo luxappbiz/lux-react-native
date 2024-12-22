@@ -115,7 +115,8 @@ export const SingleProductScreen = ({route, navigation}:Props) => {
               <Text style={styles.title}>{product.name}</Text>
               {(product.author.id != userID) ? (
                 <Pressable style={styles.sellerInfo} onPress={() => {
-                  navigation.navigate('SellerProfileScreen', {id: parseInt(product.author.id)});
+                  console.log('To do: navigate to seller screen.');
+                  // navigation.navigate('SellerProfileScreen', {id: parseInt(product.author.id)});
                 }}>
                   <Image 
                     source={require('@/assets/images/lux-logo.png')}
@@ -123,7 +124,7 @@ export const SingleProductScreen = ({route, navigation}:Props) => {
                   />
                   <View style={styles.sellerNameConainer}>
                     <Text style={{ fontSize: 10 }}>Listed by</Text>
-                    <Text>Placeholder Seller Name</Text>
+                    <Text style={{ textTransform: 'capitalize' }}>{product.author.name}</Text>
                   </View>
                 </Pressable>
               ) : (
@@ -149,6 +150,7 @@ export const SingleProductScreen = ({route, navigation}:Props) => {
                 />
               )}
             </View>
+            {/*
             {(product.author.id != userID) && (
               <View 
                 style={[
@@ -165,25 +167,9 @@ export const SingleProductScreen = ({route, navigation}:Props) => {
                     Contact Seller
                   </Button>
                 </View>
-                {/*
-                <View style={styles.buttonRightContainer}>
-                  {favorited ? (
-                    <Button onPress={removeFavorite}
-                      icon="heart" mode="outlined"
-                    >
-                      Unfavorite
-                    </Button>
-                  ) : (
-                    <Button onPress={addFavorite}
-                      icon="heart" mode="outlined"
-                    >
-                      Favorite
-                    </Button>
-                  )}
-                </View>
-                */}
               </View>
             )}
+            */}
           </ScrollView>
         </>
       ) : (

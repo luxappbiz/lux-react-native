@@ -1,10 +1,11 @@
+import { useCallback, useEffect, useState, useLayoutEffect, useContext } from 'react';
+import { StyleSheet, ScrollView, Pressable, View, useColorScheme } from 'react-native';
+import { UserContext } from '../context/user-context';
 import { RootStackParamList } from '@/constants/RootStackParamList';
 import { ProductCardStyles } from '@/constants/RootStyles';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useCallback, useEffect, useState, useLayoutEffect } from 'react';
-import { StyleSheet, ScrollView, Pressable, View, useColorScheme } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { Image } from 'react-native';
 
@@ -20,60 +21,58 @@ import { ThemeStyles } from '@/constants/Theme';
 export default function ProfileTab({navigation}:any) {
   const theme = useColorScheme();
   const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(true);
-  const [user, setUser] = useState({});
+  const [refreshing, setRefreshing] = useState(false);
+  const {user, setUser, userToken, userApplicationPassword} = useContext(UserContext);
+  const [userLoaded, setUserLoaded] = useState(true);
   const [editProfileShow, setEditProfileShow] = useState(false);
-  // const [avatarURL, setAvatarURL] = useState({}) as any;
   const [avatarURL, setAvatarURL] = useState('http://luxapp.biz/wp-content/uploads/2024/11/LUX-Bugatti.png');
   const [sellerName, setSellerName] = useState('');
   const [updatingProfile, setUpdatingProfile] = useState(false);
   const [confirmModalShow, setConfirmModalShow] = useState(false);
   const [productIDToDelete, setProductIDToDelete] = useState(null);
 
-  const onRefresh = useCallback(() => {
-    setRefreshing(true)
-    getUser();
-  }, []);
+  // const onRefresh = useCallback(() => {
+  //   setRefreshing(true);
+    // getUser(); // to do use the UserContext / UserProvider to replace this
+  // }, []);
 
   useEffect(() => {
-    getUser();
+    loadUserData();
   }, []);
 
-  async function getUser() {
-    let _user = await AsyncStorage.getItem('_user');
-    const application_password = await AsyncStorage.getItem('_user_application_password');
-    if (!_user) {
+  async function loadUserData() {
+    // console.log('loadUserData _user', _user);
+    if (!user) {
       return;
     }
-    _user = JSON.parse(_user)
-    const userId = _user.ID;
-    setLoading(true);
-    axios.get(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wp/v2/users/' + userId, {
-      headers: {
-        'Authorization': 'Basic ' + btoa(_user.user_login+":"+application_password)
+    const userId = user.ID;
+    axios.get(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wp/v2/users/' + userId).then((res) => {
+      console.log('loadUserData', res.data)
+      if (res.data) {
+        setUser(res.data);
+        // setFirstName(res.data.name);
+        // setEmail(res.data.info.email);
       }
-    }).then((res) => {
-      // console.log(res)
-      setUser(res.data);
-    }).catch((err) => {
-      console.error(err);
-    }).finally(()=>{
+      // setLastName(res.data.last_name) // to do
+    }).catch(err => {
+      console.log(err);
+      alert('Error, unable to load user information.');
+    }).finally(() => {
       setLoading(false);
-      setRefreshing(false);
-    })
+    });
   }
 
   const handleDeleteProduct = async (product_id: any) => {
-    let _user = await AsyncStorage.getItem('_user');
-    const application_password = await AsyncStorage.getItem('_user_application_password');
-    if (!_user) {
-      return;
-    }
-    _user = JSON.parse(_user)
-    const userId = _user.ID;
+    // let _user = await AsyncStorage.getItem('_user');
+    // const application_password = await AsyncStorage.getItem('_user_application_password');
+    // if (!_user) {
+    //   return;
+    // }
+    // _user = JSON.parse(_user)
+    // const userId = _user.ID;
     axios.delete(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wc/v3/products/' + product_id, {
       headers: {
-        'Authorization': 'Basic ' + btoa(_user.user_login+":"+application_password)
+        'Authorization': 'Basic ' + btoa(user.user_login + ":" + userApplicationPassword)
       }
     }).then(() => {
       getUser();
@@ -172,7 +171,7 @@ export default function ProfileTab({navigation}:any) {
             mode="outlined"
           >Remove Image</Button>
         )}
-        <View>
+        <View style={{ marginBottom: 16 }}>
           <TextInput
             label="Seller Name"
             value={user.name}
@@ -183,7 +182,8 @@ export default function ProfileTab({navigation}:any) {
         </View>
         <Button 
           loading={updatingProfile} 
-          disabled={updatingProfile} 
+          // disabled={updatingProfile} 
+          disabled // to do
           mode="contained" 
           onPress={() => {
             alert('Do something');
@@ -203,9 +203,10 @@ export default function ProfileTab({navigation}:any) {
       ]}>
       <ScrollView 
         style={styles.productsList}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-        }>
+        // refreshControl={
+        //   <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        // }
+      >
         {loading && (
           <>
             {Array.from({ length: 5 }).map((_, index) => (

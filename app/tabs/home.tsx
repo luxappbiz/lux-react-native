@@ -19,7 +19,7 @@ export default function HomeTab({navigation}:any) {
   const [category, setCategory] = useState(0); // category id
   const [refreshing, setRefreshing] = useState(true);
   const [selectOptionsModalShow, setSelectOptionsModalShow] = useState(false);
-  const {user, setUser, userToken, setUserToken, userApplicationPassword, setUserApplicationPassword} = useContext(UserContext);
+  const {user, userToken} = useContext(UserContext);
   const hasNextPage = useRef(true);
   const currentPage = useRef(1);
   const [isFirstPageReceived, setIsFirstPageReceived] = useState(false);
@@ -172,13 +172,10 @@ export default function HomeTab({navigation}:any) {
   };
   
   return (
-    <View
-      style={
-        [
-          (theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#f2f2f2' }),
-          {minHeight:"100%"}
-        ]
-        }>
+    <View style={[
+      (theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#f2f2f2' }),
+      {minHeight:"100%"}
+    ]}>
       <View
         style={[
           (theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#f2f2f2' }),
@@ -228,7 +225,10 @@ export default function HomeTab({navigation}:any) {
         }}
       />
       {(!loading && products.length === 0) && (
-        <Text style={(theme == 'dark' ? { color: '#ffffff' } : { color: '#000000' })}>No products found.</Text>
+        <Text style={[
+          (theme == 'dark' ? { color: '#ffffff' } : { color: '#000000' }),
+          { marginHorizontal: 8 },
+        ]}>No products found.</Text>
       )}
       {(!loading && products.length !== 0) && (
         <View style={{ marginHorizontal: 8 }}>
@@ -240,7 +240,7 @@ export default function HomeTab({navigation}:any) {
           >{results_text}</Text>
         </View>
       )}
-      {!loading && products.length ? (
+      {!(loading && products.length) && (
         <FlatList
           data={products}
           renderItem={renderItem}
@@ -255,7 +255,8 @@ export default function HomeTab({navigation}:any) {
             <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
           }
         />
-      ) : (
+      )}
+      {loading && (
         <View style={styles.productsList}>
           {Array.from({ length: 5 }).map((_, index) => (
             <SkeletonLoader key={index} width="100%" height={64} style={styles.skeletonLoaderItem} />

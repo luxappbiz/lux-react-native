@@ -14,9 +14,8 @@ type Props = NativeStackScreenProps<RootStackParamList, 'AccountSettingsScreen'>
 export default function AccountSettingsScreen({route, navigation}:Props) {
   const {user, setUser, userToken, setUserToken, userApplicationPassword, setUserApplicationPassword} = useContext(UserContext);
   const theme = useColorScheme();
-  const [userLoaded, setUserLoaded] = useState(true);
+  const [loading, setLoading] = useState(true);
   const [userUpdating, setUserUpdating] = useState(false);
-
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
@@ -50,12 +49,12 @@ export default function AccountSettingsScreen({route, navigation}:Props) {
         setEmail(res.data.info.email);
       }
       // setLastName(res.data.last_name) // to do
-    }).catch(err=>{
-      console.log(err)
-      alert('Error!!. Unable to load user information. Please check your internet and try again')
+    }).catch(err => {
+      console.log(err);
+      alert('Error, unable to load user information.');
     }).finally(() => {
-      setUserLoaded(false);
-    })
+      setLoading(false);
+    });
   }
 
   const updateProfile = async () => {
@@ -111,11 +110,11 @@ export default function AccountSettingsScreen({route, navigation}:Props) {
         'password':oldPassword
       })
       if (!validate_password_response.data || !validate_password_response.data.success) {
-        setUserUpdating(false)
-        alert('Incorrect Current Password.')
+        setUserUpdating(false);
+        alert('Incorrect Current Password.');
         return;
       }
-      setUserApplicationPassword(validate_password_response.data.application_password)
+      setUserApplicationPassword(validate_password_response.data.application_password);
       const password_update_response = await axios.post(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wp/v2/users/'+_user.ID,{
         "password": newPassword,
       }, {
@@ -131,7 +130,7 @@ export default function AccountSettingsScreen({route, navigation}:Props) {
     setUserUpdating(false)
   }
 
-  if (userLoaded) {
+  if (loading) {
     return (
       <View style={{padding:10}}>
         <Text style={{textAlign:"center"}}>Loading...</Text>
