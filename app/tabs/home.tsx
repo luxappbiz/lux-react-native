@@ -19,7 +19,7 @@ export default function HomeTab({navigation}:any) {
   const [category, setCategory] = useState(0); // category id
   const [refreshing, setRefreshing] = useState(true);
   const [selectOptionsModalShow, setSelectOptionsModalShow] = useState(false);
-  const {user, setUser, userToken, setUserToken, userApplicationPassword, setUserApplicationPassword} = useContext(UserContext);
+  const {user, userToken} = useContext(UserContext);
   const hasNextPage = useRef(true);
   const currentPage = useRef(1);
   const [isFirstPageReceived, setIsFirstPageReceived] = useState(false);
