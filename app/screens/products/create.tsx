@@ -68,7 +68,6 @@ export default function CreateProductScreen({route, navigation}:Props) {
         name: image.fileName,
       });
     }
-    console.log(newProductFormData)
     axios({
       url:process.env.EXPO_PUBLIC_API_BASE_URL+'/wp-json/lux/v1/create-product/',
       method:'POST',
@@ -79,12 +78,12 @@ export default function CreateProductScreen({route, navigation}:Props) {
       },
     }).then((res) => {
       console.log(res)
-      // setName('');
-      // setPrice('');
-      // setCategory(16);
-      // setThumbnail({})
-      // alert('Product Created 🎉');
-      // navigation.replace('Home')
+      setName('');
+      setPrice('');
+      setCategory(16);
+      setThumbnail({})
+      alert('Product Created 🎉');
+      navigation.replace('Home')
     }).catch((err) => {
       console.log("err.response");
       console.log(err.response.data);
@@ -221,7 +220,6 @@ export default function CreateProductScreen({route, navigation}:Props) {
           <Button icon="plus">Add</Button>
           {/* <Card.Cover source={{ uri: 'https://picsum.photos/700' }} /> */}
         </Card>
-
       </View>
       <Button 
         loading={creatingProduct} 

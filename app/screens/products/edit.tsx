@@ -1,9 +1,9 @@
 import { RootStackParamList } from '@/constants/RootStackParamList';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import axios from 'axios';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, Pressable, View, useColorScheme, ScrollView } from 'react-native';
-import { Avatar, Button, Icon, IconButton, Text, TextInput } from 'react-native-paper';
+import { Avatar, Button, Icon, IconButton, Text, TextInput, Card } from 'react-native-paper';
 import * as ImagePicker from 'expo-image-picker';
 import { Image } from 'react-native';
 
@@ -12,6 +12,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import SkeletonLoader from '@/components/SkeletonLoader';
 
 import { ThemeStyles } from '@/constants/Theme';
+import SelectOptionsModal from '@/components/SelectOptionsModal';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'EditProductScreen'>;
 
@@ -19,9 +20,22 @@ export default function EditProductScreen({route, navigation}:Props) {
   const theme = useColorScheme();
   const [loading, setLoading] = useState(false);
   const [thumbnail, setThumbnail] = useState({}) as any;
+  const [isNewThumbnail , setIsNewThumbnail] = useState(false);
+
   const [name, setName] = useState('');
   const [price, setPrice] = useState('');
   const [creatingProduct, setCreatingProduct] = useState(false);
+  const [galleryImages, setGalleryImages] = useState([]) as any;
+  const [category, setCategory] = useState() as any; // Uncategorized
+  const [categoryName, setCategoryName] = useState(null);
+  const [selectOptionsModalShow, setSelectOptionsModalShow] = useState(false);
+
+  const categories = [
+    { label: 'Real Estate', value: 33 },
+    // { label: 'Uncategorized', value: 16 },
+    { label: 'Vehicles', value: 32 },
+    { label: 'Watches', value: 21 },
+  ];
 
   useEffect(() => {
     getProduct();
@@ -34,10 +48,27 @@ export default function EditProductScreen({route, navigation}:Props) {
         'Authorization': 'Basic ' + process.env.EXPO_PUBLIC_WOOCOMMERCE_AUTH_CODE
       }
     }).then((res) => {
+      console.log(res.data)
       setName(res.data.name)
       setPrice(res.data.regular_price)
       setThumbnail({uri:res.data.images[0]})
+      if (res.data.categories && res.data.categories[0]) {
+        setCategory({ 
+          label: res.data.categories[0]['name'], 
+          value: res.data.categories[0]['id'] 
+        })
+        setCategoryName(res.data.categories[0]['name'])
+      }
       navigation.setOptions({ title: res.data.name });
+      const _galleryImages = [...galleryImages]
+      for (let i = 1; i < res.data.images.length; i++) {
+        const element = res.data.images[i];
+        _galleryImages.push({
+          uri:element,
+          isExisting:true
+        })
+      }
+      setGalleryImages(_galleryImages)
     }).catch(err => {
       alert(err.message);
     }).finally(() => {
@@ -58,11 +89,24 @@ export default function EditProductScreen({route, navigation}:Props) {
     newProductFormData.append("id", route.params?.id);
     newProductFormData.append("title", name);
     newProductFormData.append("regular_price", price);
-    // newProductFormData.append("thumbnail", {
-    //   uri: thumbnail.uri,
-    //   type: thumbnail.mimeType,
-    //   name: thumbnail.fileName,
-    // });
+    if (thumbnail.fileName) {
+      newProductFormData.append("thumbnail", {
+        uri: thumbnail.uri,
+        type: thumbnail.mimeType,
+        name: thumbnail.fileName,
+      });
+    }
+
+    for (let i = 0; i < galleryImages.length; i++) {
+      const image = galleryImages[i];
+      if (image.fileName) {
+        newProductFormData.append(`gallery_images[${i}]`, {
+          uri: image.uri,
+          type: image.mimeType,
+          name: image.fileName,
+        });
+      }
+    }
     axios({
       url:process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/lux/v1/update-product/',
       method:'POST',
@@ -83,6 +127,11 @@ export default function EditProductScreen({route, navigation}:Props) {
     });
   }
 
+  function handleSelectCategory(category_id: number) {
+    setCategory(category_id);
+  }
+
+
   const selectImage = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== 'granted') {
@@ -98,6 +147,31 @@ export default function EditProductScreen({route, navigation}:Props) {
       setThumbnail(result.assets[0]);
     }
   };
+
+  const selectGalleryImage = async () => {
+    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (status !== 'granted') {
+      alert('Permission to access media library is required!');
+      return;
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      quality: 1,
+    });
+    if (result.canceled) {
+      return
+    }
+    const _galleryImages = [...galleryImages]
+    _galleryImages.push(result.assets[0])
+    setGalleryImages(_galleryImages)
+  };
+  
+  const confirmDeleteGalleryImage = (delete_id)=>{
+    const _galleryImages = [...galleryImages]
+    delete _galleryImages[delete_id]
+    setGalleryImages(_galleryImages)
+  }
 
   if (loading) {
    return (
@@ -140,7 +214,7 @@ export default function EditProductScreen({route, navigation}:Props) {
           mode="outlined"
         >Remove Image</Button>
       )}
-      <View>
+      <View style={{ marginBottom: 16 }}>
         <TextInput
           label="Name"
           value={name}
@@ -148,6 +222,8 @@ export default function EditProductScreen({route, navigation}:Props) {
           style={(theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight)}
           placeholderTextColor="#000000"
         />
+        </View>
+        <View>
         <TextInput
           label="Price"
           value={price}
@@ -158,6 +234,52 @@ export default function EditProductScreen({route, navigation}:Props) {
           style={(theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight)}
           placeholderTextColor="#000000"
         />
+      </View>
+      <View style={{ marginVertical: 16 }}>
+        <SelectOptionsModal
+          text="Select Category" 
+          visible={selectOptionsModalShow} 
+          options={categories}
+          defaultSelected={0}
+          onConfirm={async (value) => {
+            setSelectOptionsModalShow(false);
+            handleSelectCategory(value);
+          }}
+          onCancel={() => {
+            setSelectOptionsModalShow(false);
+          }}
+        />
+        <Button 
+          mode="outlined" 
+          onPress={() => {
+            setSelectOptionsModalShow(true);
+          }}
+          style={{ backgroundColor: '#ffffff' }}
+        >
+          {categoryName ? 'Selected Category: ' + categoryName :'Select Category'}
+        </Button>
+      </View>
+      <Text variant="bodyMedium">Gallery Images</Text>
+      <View style={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        flexDirection: 'row',
+        alignItems:'flex-start',
+        justifyContent:'flex-start'
+      }}>
+        {galleryImages.map((galleryImage)=>{
+          return <Card 
+            style={{...styles.galleryItem, padding:0}}
+            >
+            <Card.Cover 
+              source={{ uri: galleryImage.uri }} 
+              style={{width:150,height:150}}/>
+          </Card>
+        })}
+        <Card style={styles.galleryItem} onPress={selectGalleryImage}>
+          <Button icon="plus">Add</Button>
+          {/* <Card.Cover source={{ uri: 'https://picsum.photos/700' }} /> */}
+        </Card>
       </View>
       <Button 
         loading={creatingProduct} 
@@ -176,4 +298,18 @@ const styles = StyleSheet.create({
   container: {
     padding: 16,
   },
+  galleryItem: {
+    padding:10,
+    borderColor:'#000000',
+    borderStyle:'dotted',
+    borderWidth:1,
+    width:150,
+    height:150,
+    marginVertical: 10,
+    marginRight: 10,
+    backgroundColor:'#ffffff',
+    display:'flex',
+    alignItems:'center',
+    justifyContent:'center'
+  }
 });
