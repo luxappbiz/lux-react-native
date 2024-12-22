@@ -124,7 +124,7 @@ export const SingleProductScreen = ({route, navigation}:Props) => {
                   />
                   <View style={styles.sellerNameConainer}>
                     <Text style={{ fontSize: 10 }}>Listed by</Text>
-                    <Text>Placeholder Seller Name</Text>
+                    <Text style={{ textTransform: 'capitalize' }}>{product.author.name}</Text>
                   </View>
                 </Pressable>
               ) : (
