@@ -203,20 +203,18 @@ export default function CreateProductScreen({route, navigation}:Props) {
           {categoryName ? 'Selected Category: ' + categoryName : 'Select Category'}
         </Button>
       </View>
-      <Text variant="bodyMedium">Gallery Images</Text>
-      <View style={{
-        display: 'flex',
-        flexWrap: 'wrap',
-        flexDirection: 'row',
-        alignItems:'flex-start',
-        justifyContent:'flex-start'
-      }}>
-        {galleryImages.map((galleryImage)=>{
-          return <Card style={{...styles.galleryItem, padding:0}}>
-            <Card.Cover 
-              source={{ uri: galleryImage.uri }} 
-              style={{width:150,height:150}}/>
-          </Card>
+      <Text>Gallery Images</Text>
+      <View style={styles.gallery}>
+        {galleryImages.map((galleryImage) => {
+          return (
+            <Card style={[
+              {...styles.galleryItem, padding:0 },
+              (theme === 'dark' ? {backgroundColor : '#000'} : {backgroundColor : '#ffffff'})
+            ]}>
+              <Card.Cover 
+                source={{ uri: galleryImage.uri }} 
+                style={{ width: 156, height: 156 }}/>
+            </Card>);
         })}
         <Card style={styles.galleryItem} onPress={selectGalleryImage}>
           <Button icon="plus">Add</Button>
@@ -242,18 +240,22 @@ const styles = StyleSheet.create({
   container: {
     padding: 16,
   },
+  gallery: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    flexDirection: 'row',
+    alignItems:'flex-start',
+    justifyContent:'flex-start',
+    rowGap: 16,
+    columnGap: 16,
+    marginBottom: 16,
+  },
   galleryItem: {
-    padding:10,
-    borderColor:'#000000',
-    borderStyle:'dotted',
-    borderWidth:1,
-    width:150,
-    height:150,
-    marginVertical: 10,
-    marginRight: 10,
-    backgroundColor:'#ffffff',
-    display:'flex',
-    alignItems:'center',
-    justifyContent:'center'
-  }
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 8,
+    width: 156,
+    height: 156,
+  },
 });
