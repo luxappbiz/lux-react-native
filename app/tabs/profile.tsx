@@ -20,9 +20,10 @@ import { ThemeStyles } from '@/constants/Theme';
 
 export default function ProfileTab({navigation}:any) {
   const theme = useColorScheme();
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const {user, userApplicationPassword} = useContext(UserContext);
+  const {user, setUser, userToken, userApplicationPassword} = useContext(UserContext);
+  const [userLoaded, setUserLoaded] = useState(true);
   const [editProfileShow, setEditProfileShow] = useState(false);
   const [avatarURL, setAvatarURL] = useState('http://luxapp.biz/wp-content/uploads/2024/11/LUX-Bugatti.png');
   const [sellerName, setSellerName] = useState('');
@@ -36,35 +37,30 @@ export default function ProfileTab({navigation}:any) {
   // }, []);
 
   useEffect(() => {
-    // getUser();
+    loadUserData();
   }, []);
 
-  /*
-   * This is replaced with userContext userProvider
-  async function getUser() {
-    let _user = await AsyncStorage.getItem('_user');
-    const application_password = await AsyncStorage.getItem('_user_application_password');
-    if (!_user) {
+  async function loadUserData() {
+    // console.log('loadUserData _user', _user);
+    if (!user) {
       return;
     }
-    _user = JSON.parse(_user)
-    const userId = _user.ID;
-    setLoading(true);
-    axios.get(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wp/v2/users/' + userId, {
-      headers: {
-        'Authorization': 'Basic ' + btoa(_user.user_login+":"+application_password)
+    const userId = user.ID;
+    axios.get(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wp/v2/users/' + userId).then((res) => {
+      console.log('loadUserData', res.data)
+      if (res.data) {
+        setUser(res.data);
+        // setFirstName(res.data.name);
+        // setEmail(res.data.info.email);
       }
-    }).then((res) => {
-      // console.log(res)
-      setUser(res.data);
-    }).catch((err) => {
-      console.error(err);
-    }).finally(()=>{
+      // setLastName(res.data.last_name) // to do
+    }).catch(err => {
+      console.log(err);
+      alert('Error, unable to load user information.');
+    }).finally(() => {
       setLoading(false);
-      setRefreshing(false);
-    })
+    });
   }
-  */
 
   const handleDeleteProduct = async (product_id: any) => {
     // let _user = await AsyncStorage.getItem('_user');
