@@ -184,7 +184,7 @@ export default function CreateProductScreen({route, navigation}:Props) {
           text="Select Category" 
           visible={selectOptionsModalShow} 
           options={categories}
-          defaultSelected={0}
+          defaultSelected={category ? category : { 'value': 0 }}
           onConfirm={async (value) => {
             setSelectOptionsModalShow(false);
             handleSelectCategory(value);
@@ -203,7 +203,7 @@ export default function CreateProductScreen({route, navigation}:Props) {
           {categoryName ? 'Selected Category: ' + categoryName : 'Select Category'}
         </Button>
       </View>
-      <Text>Gallery Images</Text>
+      <Text style={{ marginBottom: 8 }}>Gallery Images</Text>
       <View style={styles.gallery}>
         {galleryImages.map((galleryImage) => {
           return (
@@ -214,12 +214,14 @@ export default function CreateProductScreen({route, navigation}:Props) {
               <Card.Cover 
                 source={{ uri: galleryImage.uri }} 
                 style={{ width: 156, height: 156 }}/>
-            </Card>);
+            </Card>
+          );
         })}
-        <Card style={styles.galleryItem} onPress={selectGalleryImage}>
-          <Button icon="plus">Add</Button>
-          {/* <Card.Cover source={{ uri: 'https://picsum.photos/700' }} /> */}
-        </Card>
+        <Button icon="plus" style={[
+          styles.galleryItem,
+          styles.addGalleryItem,
+          (theme == 'dark' ? { borderColor: '#fff' } : { borderColor: '#000' })
+        ]} onPress={selectGalleryImage}>Add</Button>
       </View>
       <Button 
         loading={creatingProduct} 
@@ -257,5 +259,8 @@ const styles = StyleSheet.create({
     padding: 8,
     width: 156,
     height: 156,
+  },
+  addGalleryItem: {
+    borderWidth: 1,
   },
 });

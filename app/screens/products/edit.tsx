@@ -68,7 +68,7 @@ export default function EditProductScreen({route, navigation}:Props) {
           isExisting:true
         })
       }
-      setGalleryImages(_galleryImages)
+      setGalleryImages(_galleryImages);
     }).catch(err => {
       alert(err.message);
     }).finally(() => {
@@ -240,7 +240,7 @@ export default function EditProductScreen({route, navigation}:Props) {
           text="Select Category" 
           visible={selectOptionsModalShow} 
           options={categories}
-          defaultSelected={0}
+          defaultSelected={category ? category : { 'value': 0 }}
           onConfirm={async (value) => {
             setSelectOptionsModalShow(false);
             handleSelectCategory(value);
@@ -254,37 +254,34 @@ export default function EditProductScreen({route, navigation}:Props) {
           onPress={() => {
             setSelectOptionsModalShow(true);
           }}
-          style={{ backgroundColor: '#ffffff' }}
+          style={(theme == 'dark' ? { backgroundColor: '#000' } : { backgroundColor: '#fff' }) }
         >
-          {categoryName ? 'Selected Category: ' + categoryName :'Select Category'}
+          {categoryName ? 'Selected Category: ' + categoryName : 'Select Category'}
         </Button>
       </View>
-      <Text variant="bodyMedium">Gallery Images</Text>
-      <View style={{
-        display: 'flex',
-        flexWrap: 'wrap',
-        flexDirection: 'row',
-        alignItems:'flex-start',
-        justifyContent:'flex-start'
-      }}>
-        {galleryImages.map((galleryImage)=>{
-          return <Card 
-            style={{...styles.galleryItem, padding:0}}
+      <Text style={{ marginBottom: 8 }}>Gallery Images</Text>
+      <View style={styles.gallery}>
+        {galleryImages.map((galleryImage) => {
+          return (
+            <Card 
+              style={{...styles.galleryItem, padding: 0 }}
             >
-            <Card.Cover 
-              source={{ uri: galleryImage.uri }} 
-              style={{width:150,height:150}}/>
-          </Card>
+              <Card.Cover 
+                source={{ uri: galleryImage.uri }} 
+                style={{ width: 156, height: 156 }}/>
+            </Card>
+          );
         })}
-        <Card style={styles.galleryItem} onPress={selectGalleryImage}>
-          <Button icon="plus">Add</Button>
-          {/* <Card.Cover source={{ uri: 'https://picsum.photos/700' }} /> */}
-        </Card>
+        <Button icon="plus" style={[
+          styles.galleryItem,
+          styles.addGalleryItem,
+          (theme == 'dark' ? { borderColor: '#fff' } : { borderColor: '#000' })
+        ]} onPress={selectGalleryImage}>Add</Button>
       </View>
       <Button 
         loading={creatingProduct} 
         disabled={creatingProduct} 
-        style={{margin:10}} 
+        style={{ marginBottom: 32 }} 
         mode="contained" 
         onPress={updateProductWithImage}
       >
@@ -298,18 +295,25 @@ const styles = StyleSheet.create({
   container: {
     padding: 16,
   },
+  gallery: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    flexDirection: 'row',
+    alignItems:'flex-start',
+    justifyContent:'flex-start',
+    rowGap: 16,
+    columnGap: 16,
+    marginBottom: 16,
+  },
   galleryItem: {
-    padding:10,
-    borderColor:'#000000',
-    borderStyle:'dotted',
-    borderWidth:1,
-    width:150,
-    height:150,
-    marginVertical: 10,
-    marginRight: 10,
-    backgroundColor:'#ffffff',
-    display:'flex',
-    alignItems:'center',
-    justifyContent:'center'
-  }
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 8,
+    width: 156,
+    height: 156,
+  },
+  addGalleryItem: {
+    borderWidth: 1,
+  },
 });
