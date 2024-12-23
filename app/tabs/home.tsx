@@ -42,8 +42,10 @@ export default function HomeTab({navigation}:any) {
   }, []);
 
   useEffect(() => {
-    getProducts();
-  }, [orderBy, order, category, searchStr]);
+    if (refreshing) {
+      getProducts(true);
+    }
+  }, [refreshing]);
 
   useEffect(() => {
     if (!refreshing) {
@@ -51,19 +53,15 @@ export default function HomeTab({navigation}:any) {
     }
     currentPage.current = 1
     hasNextPage.current = true;
-    setProducts([]);
-    getProducts(true);
+    if (!refreshing) {
+      getProducts(true);
+    }
   }, [orderBy, order, category]);
 
   const onRefresh = useCallback(() => {
-    currentPage.current = 1
-    hasNextPage.current = true;
-    setSearchStr(null);
-    setOrderBy('');
-    setOrder('desc');
     setRefreshing(true);
-    getProducts(true);
   }, []);
+
 
   const getProducts = (resetProducts = false) => {
     let api_url = process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wc/v3/products?status=publish';
@@ -81,13 +79,13 @@ export default function HomeTab({navigation}:any) {
     }
     api_url += '&page='+currentPage.current;
     api_url += '&per_page=4';
-    console.log({api_url})
     axios.get(api_url, {
       headers: {
         'Authorization': 'Basic ' + process.env.EXPO_PUBLIC_WOOCOMMERCE_AUTH_CODE
       }
     }).then((res) => {
       const temp_products = res.data;
+      console.log(temp_products.length)
       if (temp_products && temp_products.length < 4) {
         hasNextPage.current = null;
       }
@@ -155,9 +153,13 @@ export default function HomeTab({navigation}:any) {
   const renderItem = ({item}) => {
     const product = item;
     return (
-      <Pressable style={ListingProductCardStyles} onPress={() => {
-        onProductClick(product.id);
-      }}>
+      <Pressable 
+        style={ListingProductCardStyles} 
+        onPress={() => {
+          onProductClick(product.id);
+        }}
+        key={product.id}
+      >
         <ProductCard product={product} />
       </Pressable>
     );
@@ -259,7 +261,7 @@ export default function HomeTab({navigation}:any) {
       {loading && (
         <View style={styles.productsList}>
           {Array.from({ length: 5 }).map((_, index) => (
-            <SkeletonLoader key={index} width="100%" height={64} style={styles.skeletonLoaderItem} />
+            <SkeletonLoader key={Math.random()} width="100%" height={64} style={styles.skeletonLoaderItem} />
           ))}
         </View>
       )}
