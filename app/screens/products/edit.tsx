@@ -269,6 +269,7 @@ export default function EditProductScreen({route, navigation}:Props) {
               <Card.Cover 
                 source={{ uri: galleryImage.uri }} 
                 style={{ width: 156, height: 156 }}/>
+              <Button icon="cancel" mode="outlined">Delete</Button>
             </Card>
           );
         })}
@@ -311,7 +312,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 8,
     width: 156,
-    height: 156,
+    height: 204,
   },
   addGalleryItem: {
     borderWidth: 1,
