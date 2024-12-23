@@ -3,7 +3,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Pressable, View, useColorScheme, ScrollView } from 'react-native';
-import { Avatar, BottomNavigation, Button, Card, Icon, IconButton, Text, TextInput } from 'react-native-paper';
+import { Avatar, BottomNavigation, Button, Card, Dialog, Icon, IconButton, Text, TextInput } from 'react-native-paper';
 import * as ImagePicker from 'expo-image-picker';
 import { Image } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -26,6 +26,7 @@ export default function CreateProductScreen({route, navigation}:Props) {
   const [category, setCategory] = useState(16); // Uncategorized
   const [categoryName, setCategoryName] = useState(null);
   const [galleryImages, setGalleryImages] = useState([]) as any;
+  const [galleryImageDialogueImageId, setGalleryImageDialogueImageId] = useState(null)
 
   const categories = [
     { label: 'Real Estate', value: 33 },
@@ -33,6 +34,10 @@ export default function CreateProductScreen({route, navigation}:Props) {
     { label: 'Vehicles', value: 32 },
     { label: 'Watches', value: 21 },
   ];
+
+  const hideGalleryImageDialogue = () => {
+    setGalleryImageDialogueImageId(null)
+  }
 
   useEffect(()=>{
     let _selectedCategory = categories.find(c=>{return c.value == category})
@@ -133,7 +138,10 @@ export default function CreateProductScreen({route, navigation}:Props) {
   }
 
   function removeGalleryImage() {
-    console.log('removeGalleryImage');
+    const _galleryImages = [...galleryImages]
+    _galleryImages.splice(galleryImageDialogueImageId, 1); 
+    setGalleryImageDialogueImageId(null)
+    setGalleryImages(_galleryImages)
   }
 
   return (
@@ -209,16 +217,19 @@ export default function CreateProductScreen({route, navigation}:Props) {
       </View>
       <Text style={{ marginBottom: 8 }}>Gallery Images</Text>
       <View style={styles.gallery}>
-        {galleryImages.map((galleryImage) => {
+        {galleryImages.map((galleryImage,galleryImageId) => {
           return (
             <Card style={[
               {...styles.galleryItem, padding:0 },
               (theme === 'dark' ? {backgroundColor : '#000'} : {backgroundColor : '#ffffff'})
-            ]}>
+            ]}
+            onPress={()=>{
+              console.log('Delete Press')
+              setGalleryImageDialogueImageId(galleryImageId)
+            }}>
               <Card.Cover 
                 source={{ uri: galleryImage.uri }} 
                 style={{ width: 156, height: 156 }}/>
-              <Button icon="cancel" mode="outlined" onPress={removeGalleryImage}>Remove</Button>
             </Card>
           );
         })}
@@ -239,6 +250,23 @@ export default function CreateProductScreen({route, navigation}:Props) {
       >
         Create Product
       </Button>
+      <Dialog visible={galleryImageDialogueImageId != null} onDismiss={hideGalleryImageDialogue}>
+        <Dialog.Content>
+          {
+          galleryImageDialogueImageId != null?
+          <Card>
+            <Card.Cover 
+              source={{ uri: galleryImages[galleryImageDialogueImageId].uri }} 
+              style={{ width: '100%' }}/>
+          </Card>:''
+        }
+        </Dialog.Content>
+        <Dialog.Actions>
+          <Button onPress={removeGalleryImage}>Delete</Button>
+          <Button onPress={hideGalleryImageDialogue}>Close</Button>
+        </Dialog.Actions>
+      </Dialog>
+
     </ScrollView>
   )
 }
@@ -263,7 +291,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 8,
     width: 156,
-    height: 204,
+    height: 156,
   },
   addGalleryItem: {
     borderWidth: 1,
