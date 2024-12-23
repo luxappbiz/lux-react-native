@@ -3,7 +3,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import axios from 'axios';
 import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, Pressable, View, useColorScheme, ScrollView } from 'react-native';
-import { Avatar, Button, Icon, IconButton, Text, TextInput, Card } from 'react-native-paper';
+import { Avatar, Button, Icon, IconButton, Text, TextInput, Card, Dialog } from 'react-native-paper';
 import * as ImagePicker from 'expo-image-picker';
 import { Image } from 'react-native';
 
@@ -29,6 +29,7 @@ export default function EditProductScreen({route, navigation}:Props) {
   const [category, setCategory] = useState() as any; // Uncategorized
   const [categoryName, setCategoryName] = useState(null);
   const [selectOptionsModalShow, setSelectOptionsModalShow] = useState(false);
+  const [galleryImageDialogueImageId, setGalleryImageDialogueImageId] = useState(null)
 
   const categories = [
     { label: 'Real Estate', value: 33 },
@@ -36,6 +37,10 @@ export default function EditProductScreen({route, navigation}:Props) {
     { label: 'Vehicles', value: 32 },
     { label: 'Watches', value: 21 },
   ];
+
+  const hideGalleryImageDialogue = () => {
+    setGalleryImageDialogueImageId(null)
+  }
 
   useEffect(() => {
     getProduct();
@@ -106,6 +111,12 @@ export default function EditProductScreen({route, navigation}:Props) {
           name: image.fileName,
         });
       }
+
+      if (image.markAsDeleted) {
+        newProductFormData.append(`deleted_gallery_images[${i}]`, {
+          uri: image.uri
+        });
+      }
     }
     axios({
       url:process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/lux/v1/update-product/',
@@ -166,10 +177,15 @@ export default function EditProductScreen({route, navigation}:Props) {
     _galleryImages.push(result.assets[0])
     setGalleryImages(_galleryImages)
   };
-  
-  const confirmDeleteGalleryImage = (delete_id)=>{
+
+  function removeGalleryImage() {
     const _galleryImages = [...galleryImages]
-    delete _galleryImages[delete_id]
+    if (_galleryImages[galleryImageDialogueImageId].fileName) {
+      _galleryImages.splice(galleryImageDialogueImageId, 1); 
+    } else {
+      _galleryImages[galleryImageDialogueImageId].markAsDeleted = true
+    }
+    setGalleryImageDialogueImageId(null)
     setGalleryImages(_galleryImages)
   }
 
@@ -261,15 +277,20 @@ export default function EditProductScreen({route, navigation}:Props) {
       </View>
       <Text style={{ marginBottom: 8 }}>Gallery Images</Text>
       <View style={styles.gallery}>
-        {galleryImages.map((galleryImage) => {
+        {galleryImages.map((galleryImage, galleryImageId) => {
+          if (galleryImage.markAsDeleted) {
+            return<></>
+          }
           return (
             <Card 
               style={{...styles.galleryItem, padding: 0 }}
+              onPress={()=>{
+                setGalleryImageDialogueImageId(galleryImageId)
+              }}
             >
               <Card.Cover 
                 source={{ uri: galleryImage.uri }} 
                 style={{ width: 156, height: 156 }}/>
-              <Button icon="cancel" mode="outlined">Delete</Button>
             </Card>
           );
         })}
@@ -288,6 +309,22 @@ export default function EditProductScreen({route, navigation}:Props) {
       >
         Update Product
       </Button>
+      <Dialog visible={galleryImageDialogueImageId != null} onDismiss={hideGalleryImageDialogue}>
+        <Dialog.Content>
+          {
+          galleryImageDialogueImageId != null?
+          <Card>
+            <Card.Cover 
+              source={{ uri: galleryImages[galleryImageDialogueImageId].uri }} 
+              style={{ width: '100%' }}/>
+          </Card>:''
+        }
+        </Dialog.Content>
+        <Dialog.Actions>
+          <Button onPress={removeGalleryImage}>Delete</Button>
+          <Button onPress={hideGalleryImageDialogue}>Close</Button>
+        </Dialog.Actions>
+      </Dialog>
     </ScrollView>
   );
 }
@@ -312,7 +349,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 8,
     width: 156,
-    height: 204,
+    height: 156,
   },
   addGalleryItem: {
     borderWidth: 1,

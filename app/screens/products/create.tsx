@@ -224,7 +224,6 @@ export default function CreateProductScreen({route, navigation}:Props) {
               (theme === 'dark' ? {backgroundColor : '#000'} : {backgroundColor : '#ffffff'})
             ]}
             onPress={()=>{
-              console.log('Delete Press')
               setGalleryImageDialogueImageId(galleryImageId)
             }}>
               <Card.Cover 
@@ -266,7 +265,6 @@ export default function CreateProductScreen({route, navigation}:Props) {
           <Button onPress={hideGalleryImageDialogue}>Close</Button>
         </Dialog.Actions>
       </Dialog>
-
     </ScrollView>
   )
 }
