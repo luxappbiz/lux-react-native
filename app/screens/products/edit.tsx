@@ -1,7 +1,7 @@
 import { RootStackParamList } from '@/constants/RootStackParamList';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import axios from 'axios';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useContext, useEffect, useState } from 'react';
 import { StyleSheet, Pressable, View, useColorScheme, ScrollView } from 'react-native';
 import { Avatar, Button, Icon, IconButton, Text, TextInput, Card, Dialog } from 'react-native-paper';
 import * as ImagePicker from 'expo-image-picker';
@@ -13,14 +13,17 @@ import SkeletonLoader from '@/components/SkeletonLoader';
 
 import { ThemeStyles } from '@/constants/Theme';
 import SelectOptionsModal from '@/components/SelectOptionsModal';
+import { UserContext } from '@/app/context/user-context';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'EditProductScreen'>;
 
 export default function EditProductScreen({route, navigation}:Props) {
+  const _userContext = useContext(UserContext);
+  
   const theme = useColorScheme();
   const [loading, setLoading] = useState(false);
   const [thumbnail, setThumbnail] = useState({}) as any;
-  const [isNewThumbnail , setIsNewThumbnail] = useState(false);
+  const [deletedThumbnail, setDeletedThumbnail] = useState('')
 
   const [name, setName] = useState('');
   const [price, setPrice] = useState('');
@@ -30,6 +33,7 @@ export default function EditProductScreen({route, navigation}:Props) {
   const [categoryName, setCategoryName] = useState(null);
   const [selectOptionsModalShow, setSelectOptionsModalShow] = useState(false);
   const [galleryImageDialogueImageId, setGalleryImageDialogueImageId] = useState(null)
+  const [ImageIds, setImageIds] = useState([])
 
   const categories = [
     { label: 'Real Estate', value: 33 },
@@ -50,13 +54,14 @@ export default function EditProductScreen({route, navigation}:Props) {
     setLoading(true);
     axios.get(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wc/v3/products/' + route.params?.id,{
       headers: {
-        'Authorization': 'Basic ' + process.env.EXPO_PUBLIC_WOOCOMMERCE_AUTH_CODE
+        'Authorization': 'Basic ' + btoa(_userContext.user.user_login+":"+_userContext.userApplicationPassword)
       }
     }).then((res) => {
-      console.log(res.data)
+      console.log(res.data.gallery_images_ids)
       setName(res.data.name)
       setPrice(res.data.regular_price)
       setThumbnail({uri:res.data.images[0]})
+      setImageIds(res.data.gallery_images_ids)
       if (res.data.categories && res.data.categories[0]) {
         setCategory({ 
           label: res.data.categories[0]['name'], 
@@ -86,9 +91,6 @@ export default function EditProductScreen({route, navigation}:Props) {
       alert('Please select Image Enter Name & Price.');
       return;
     }
-    let _user = await AsyncStorage.getItem('_user') as any;
-    _user = JSON.parse(_user);
-    const _user_application_password = await AsyncStorage.getItem('_user_application_password');
     setCreatingProduct(true);
     const newProductFormData = new FormData() as any;
     newProductFormData.append("id", route.params?.id);
@@ -113,18 +115,21 @@ export default function EditProductScreen({route, navigation}:Props) {
       }
 
       if (image.markAsDeleted) {
-        newProductFormData.append(`deleted_gallery_images[${i}]`, {
-          uri: image.uri
-        });
+        newProductFormData.append(`deleted_gallery_image_ids[${i}]`, ImageIds[image.uri]);
       }
     }
+
+    if (deletedThumbnail) {
+      newProductFormData.append(`deleted_gallery_image_ids[${(galleryImages.length + 1)}]`, deletedThumbnail);
+    }
+
     axios({
       url:process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/lux/v1/update-product/',
       method:'POST',
       data:newProductFormData,
       headers : {
         "Content-Type": "multipart/form-data",
-        'Authorization': 'Basic ' + btoa(_user.user_login+":"+_user_application_password)
+        'Authorization': 'Basic ' + btoa(_userContext.user.user_login+":"+_userContext.userApplicationPassword)
       },
     }).then((res) => {
       setName('');
@@ -142,18 +147,19 @@ export default function EditProductScreen({route, navigation}:Props) {
     setCategory(category_id);
   }
 
-
   const selectImage = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== 'granted') {
       alert('Permission to access media library is required!');
       return;
     }
+
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
       allowsEditing: true,
       quality: 1,
     });
+
     if (!result.canceled) {
       setThumbnail(result.assets[0]);
     }
@@ -165,14 +171,17 @@ export default function EditProductScreen({route, navigation}:Props) {
       alert('Permission to access media library is required!');
       return;
     }
+
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
       allowsEditing: true,
       quality: 1,
     });
+
     if (result.canceled) {
       return
     }
+
     const _galleryImages = [...galleryImages]
     _galleryImages.push(result.assets[0])
     setGalleryImages(_galleryImages)
@@ -226,6 +235,9 @@ export default function EditProductScreen({route, navigation}:Props) {
           style={{ marginVertical: 8 }}
           onPress={() => {
             setThumbnail(null);
+            if (!deletedThumbnail) {
+              setDeletedThumbnail(ImageIds[thumbnail.uri])
+            }
           }}
           mode="outlined"
         >Remove Image</Button>

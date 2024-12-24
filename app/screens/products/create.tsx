@@ -1,7 +1,7 @@
 import { RootStackParamList } from '@/constants/RootStackParamList';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import axios from 'axios';
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { StyleSheet, Pressable, View, useColorScheme, ScrollView } from 'react-native';
 import { Avatar, BottomNavigation, Button, Card, Dialog, Icon, IconButton, Text, TextInput } from 'react-native-paper';
 import * as ImagePicker from 'expo-image-picker';
@@ -13,11 +13,14 @@ import { formatCurrency } from '@/constants/Utilities';
 
 import { ThemeStyles } from '@/constants/Theme';
 import SelectOptionsModal from '@/components/SelectOptionsModal';
+import { UserContext } from '@/app/context/user-context';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'CreateProductScreen'>;
 
 export default function CreateProductScreen({route, navigation}:Props) {
   const theme = useColorScheme();
+  const _user = useContext(UserContext);
+
   const [selectOptionsModalShow, setSelectOptionsModalShow] = useState(false);
   const [thumbnail, setThumbnail] = useState({}) as any;
   const [name, setName] = useState('');
@@ -50,9 +53,6 @@ export default function CreateProductScreen({route, navigation}:Props) {
       alert('Please select Image Enter Name & Price')
       return
     }
-    let _user = await AsyncStorage.getItem('_user') as any;
-    _user = JSON.parse(_user)
-    const _user_application_password = await AsyncStorage.getItem('_user_application_password')
 
     setCreatingProduct(true);
     const newProductFormData = new FormData() as any;
@@ -78,7 +78,7 @@ export default function CreateProductScreen({route, navigation}:Props) {
       data:newProductFormData,
       headers:{
         "Content-Type": "multipart/form-data",
-        'Authorization': 'Basic ' + btoa(_user.user_login+":"+_user_application_password)
+        'Authorization': 'Basic ' + btoa(_user.user.user_login+":"+_user.userApplicationPassword)
       },
     }).then((res) => {
       console.log(res)

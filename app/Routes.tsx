@@ -22,7 +22,7 @@ import HomeScreen from './screens/home'
 
 export const Routes = ({ colorScheme }: any) => {
   const Stack = createNativeStackNavigator<RootStackParamList>()
-  const { userToken, isUserLoading, setUser, setUserToken, setUserApplicationPassword } = useContext(UserContext)
+  const { userToken, isUserLoading } = useContext(UserContext)
   if (isUserLoading) {
     return
   }
