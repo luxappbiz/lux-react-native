@@ -71,14 +71,27 @@ export const SingleProductScreen = ({route, navigation}:Props) => {
   }
 
   useLayoutEffect(() => {
+    let icon = 'star'
+    const is_seller = !loading && (product?.author.id == userID)
+    if (!is_seller) {
+      icon = favorited ? 'star' : 'star-outline'
+    } else {
+      icon = 'pencil'
+    }
     navigation.setOptions({
       // title: res.data.name,
       headerRight: () => {
         return (
           <IconButton
-            icon={favorited ? 'star' : 'star-outline'}
+            icon={icon}
             color="white"
-            onPress={changeFavoriteStatusHandler}
+            onPress={() => {
+              if (!is_seller) {
+                changeFavoriteStatusHandler()   
+              } else {
+                navigation.navigate('EditProductScreen', {id: parseInt(route.params?.id)});
+              }
+            }}
           />
         );
       },

@@ -1,7 +1,7 @@
 import { RootStackParamList } from '@/constants/RootStackParamList';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import axios from 'axios';
-import { useCallback, useContext, useEffect, useState } from 'react';
+import { useCallback, useContext, useEffect, useState, useLayoutEffect } from 'react';
 import { StyleSheet, Pressable, View, useColorScheme, ScrollView } from 'react-native';
 import { Avatar, Button, Icon, IconButton, Text, TextInput, Card, Dialog } from 'react-native-paper';
 import * as ImagePicker from 'expo-image-picker';
@@ -49,6 +49,22 @@ export default function EditProductScreen({route, navigation}:Props) {
   useEffect(() => {
     getProduct();
   }, []);
+
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerRight: () => {
+        return (
+          <IconButton
+            icon='eye-outline'
+            color="white"
+            onPress={() => {
+              navigation.navigate('SingleProductScreen', {id: parseInt(route.params?.id)})
+            }}
+          />
+        );
+      },
+    });
+  }, [navigation]);
 
   const getProduct = () => {
     setLoading(true);
