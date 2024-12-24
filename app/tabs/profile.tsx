@@ -48,7 +48,7 @@ export default function ProfileTab({navigation}:any) {
     }
     const userId = user.ID;
     axios.get(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wp/v2/users/' + userId).then((res) => {
-      console.log('loadUserData', res.data)
+      // console.log('loadUserData', res.data)
       if (res.data) {
         setUserProfile(res.data)
         // setFirstName(res.data.name);
@@ -74,7 +74,7 @@ export default function ProfileTab({navigation}:any) {
     axios.delete(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wc/v3/products/' + product_id, {
       headers: {
         'Authorization': 'Basic ' + btoa(user.user_login + ":" + userApplicationPassword)
-      }
+      },
     }).then(() => {
       setLoading(false);      
     }).catch((err) => {
@@ -83,26 +83,14 @@ export default function ProfileTab({navigation}:any) {
   }
 
   useEffect(() => {
-    navigation.setOptions({
-      title: !editProfileShow ? 'Profile' : 'Edit Profile',
-      headerRight: () => {
-        return (
-          <IconButton
-            icon={!editProfileShow ? 'pencil' : 'close'}
-            onPress={() => {
-              if (!editProfileShow) {
-                setEditProfileShow(true);
-              } else {
-                setEditProfileShow(false);                
-              }
-            }}
-          />
-        );
-      },
-    });
+    navigationOptions();
   }, []);
 
   useEffect(() => {
+    navigationOptions();
+  }, [editProfileShow]);
+
+  function navigationOptions() {
     navigation.setOptions({
       title: !editProfileShow ? 'Profile' : 'Edit Profile',
       headerRight: () => {
@@ -119,8 +107,8 @@ export default function ProfileTab({navigation}:any) {
           />
         );
       },
-    });
-  }, [editProfileShow]);
+    });    
+  }
 
   const selectImage = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -235,7 +223,11 @@ export default function ProfileTab({navigation}:any) {
             </View>
             {userProfile ? userProfile.products.map((product:any, i:any) => {
               return (
-                <View style={styles.productItem} key={i}>
+                <View style={[
+                  styles.productItem,
+                  (theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#ffffff' }),
+                  (theme == 'dark' ? { borderColor: '#ffffff' } : { borderColor: '#000000' }),
+                ]} key={i}>
                   <ProfileProductCard product={product} />
                   <View style={styles.productButtons}>
                     <Button onPress={() => {
