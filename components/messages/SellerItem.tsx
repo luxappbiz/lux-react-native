@@ -1,17 +1,25 @@
 
-import { StyleSheet, Text, View, Image, Pressable } from 'react-native';
+import { useColorScheme, StyleSheet, Text, View, Image, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 export default function SellerItem({ seller, openConversation }) {
+  const theme = useColorScheme();
+
   return (
-    <View style={styles.seller}>
+    <View style={[
+      styles.seller,
+      (theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#ffffff' }),
+    ]}>
       <Image
         style={styles.sellerImage}
         source={{ uri: seller.image_url }}
       />
       <View style={styles.sellerBody}>
         <View style={styles.sellerBodyInner}>
-          <Text style={styles.sellerName}>{seller.name}</Text>
+          <Text style={[
+            styles.sellerName,
+            (theme == 'dark' ? { color: '#ffffff' } : { color: '#000000' }),
+          ]}>{seller.name}</Text>
         </View>
         <Pressable onPress={() => {
           openConversation(seller.id)
@@ -27,7 +35,6 @@ const styles = StyleSheet.create({
   seller: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#ffffff',
     padding: 4,
     borderRadius: 8,
     borderColor: '#d8d8d8',

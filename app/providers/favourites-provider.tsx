@@ -16,7 +16,7 @@ const FavoriteProvider = ({ children }:any) => {
       return null;
     }
     _user = JSON.parse(_user)
-    return btoa(_user.user_login+":"+application_password)
+    return btoa(_user.user_login + ":" + application_password)
   }
 
   const getFavorites = async () => {

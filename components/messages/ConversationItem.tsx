@@ -1,7 +1,8 @@
 
-import { StyleSheet, View, Text, Image, Pressable } from 'react-native';
+import { useColorScheme, StyleSheet, View, Text, Image, Pressable } from 'react-native';
 
 export default function ConversationItem({ conversation, navigation }) {
+  const theme = useColorScheme();
   function viewMessages() {
     navigation.navigate('ConversationScreen', {
       conversation_id: parseInt(conversation.id),
@@ -9,14 +10,20 @@ export default function ConversationItem({ conversation, navigation }) {
   }
 
   return (
-    <Pressable style={styles.item} onPress={viewMessages}>
+    <Pressable style={[
+      styles.item,
+      (theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#ffffff' }),
+    ]} onPress={viewMessages}>
       <Image
         style={styles.image}
         source={{ uri: conversation.image_url }}
       />
       <View>
-        <Text style={styles.name}>{conversation.name}</Text>
-        <Text style={styles.preview}>Created {conversation.created_at}</Text>
+        <Text style={[
+          styles.name,
+          { color: (theme == 'dark' ? '#ffffff' : '#000000') }
+        ]}>{conversation.name}</Text>
+        <Text style={{ color: (theme == 'dark' ? '#ffffff' : '#000000') }}>Updated {conversation.updated_at}</Text>
       </View>
     </Pressable>
   );
@@ -27,7 +34,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     columnGap: 8,
-    backgroundColor: '#ffffff',
     padding: 8,
     borderRadius: 8,
     borderColor: '#d8d8d8',
@@ -40,8 +46,5 @@ const styles = StyleSheet.create({
   },
   name: {
     marginBottom: 4,
-  },
-  preview: {
-    fontSize: 12,
   },
 });
