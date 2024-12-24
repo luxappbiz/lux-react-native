@@ -33,7 +33,7 @@ export default function EditProductScreen({route, navigation}:Props) {
   const [categoryName, setCategoryName] = useState(null);
   const [selectOptionsModalShow, setSelectOptionsModalShow] = useState(false);
   const [galleryImageDialogueImageId, setGalleryImageDialogueImageId] = useState(null)
-  const [ImageIds, setImageIds] = useState([])
+  const [imageIds, setImageIds] = useState([])
 
   const categories = [
     { label: 'Real Estate', value: 33 },
@@ -49,6 +49,14 @@ export default function EditProductScreen({route, navigation}:Props) {
   useEffect(() => {
     getProduct();
   }, []);
+
+  useEffect(()=>{
+    let _selectedCategory = categories.find(c=>{return c.value == category})
+    if (_selectedCategory) {
+      setCategoryName(_selectedCategory.label)
+    }
+  }, [category])
+
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -73,20 +81,21 @@ export default function EditProductScreen({route, navigation}:Props) {
         'Authorization': 'Basic ' + btoa(_userContext.user.user_login+":"+_userContext.userApplicationPassword)
       }
     }).then((res) => {
-      console.log(res.data.gallery_images_ids)
       setName(res.data.name)
       setPrice(res.data.regular_price)
-      setThumbnail({uri:res.data.images[0]})
-      setImageIds(res.data.gallery_images_ids)
+      setThumbnail({
+        uri:res.data.images[0]
+      })
+      setImageIds(res.data.images_ids)
       if (res.data.categories && res.data.categories[0]) {
-        setCategory({ 
+        setCategory({
           label: res.data.categories[0]['name'], 
           value: res.data.categories[0]['id'] 
         })
         setCategoryName(res.data.categories[0]['name'])
       }
       navigation.setOptions({ title: res.data.name });
-      const _galleryImages = [...galleryImages]
+      const _galleryImages = []
       for (let i = 1; i < res.data.images.length; i++) {
         const element = res.data.images[i];
         _galleryImages.push({
@@ -108,10 +117,11 @@ export default function EditProductScreen({route, navigation}:Props) {
       return;
     }
     setCreatingProduct(true);
-    const newProductFormData = new FormData() as any;
+    const newProductFormData = new FormData();
     newProductFormData.append("id", route.params?.id);
     newProductFormData.append("title", name);
     newProductFormData.append("regular_price", price);
+    newProductFormData.append("category_id", category);
     if (thumbnail.fileName) {
       newProductFormData.append("thumbnail", {
         uri: thumbnail.uri,
@@ -122,7 +132,7 @@ export default function EditProductScreen({route, navigation}:Props) {
 
     for (let i = 0; i < galleryImages.length; i++) {
       const image = galleryImages[i];
-      if (image.fileName) {
+      if (!image.isExisting) {
         newProductFormData.append(`gallery_images[${i}]`, {
           uri: image.uri,
           type: image.mimeType,
@@ -131,7 +141,7 @@ export default function EditProductScreen({route, navigation}:Props) {
       }
 
       if (image.markAsDeleted) {
-        newProductFormData.append(`deleted_gallery_image_ids[${i}]`, ImageIds[image.uri]);
+        newProductFormData.append(`deleted_gallery_image_ids[${i}]`, imageIds[image.uri]);
       }
     }
 
@@ -148,11 +158,9 @@ export default function EditProductScreen({route, navigation}:Props) {
         'Authorization': 'Basic ' + btoa(_userContext.user.user_login+":"+_userContext.userApplicationPassword)
       },
     }).then((res) => {
-      setName('');
-      setPrice('');
       alert('Product Update');
     }).catch((err) => {
-      console.log(err)
+      console.log(err.response.data)
       alert('Error, unable to create product. Please check your internet and try again.');
     }).finally(() => {
       setCreatingProduct(false);
@@ -252,7 +260,7 @@ export default function EditProductScreen({route, navigation}:Props) {
           onPress={() => {
             setThumbnail(null);
             if (!deletedThumbnail) {
-              setDeletedThumbnail(ImageIds[thumbnail.uri])
+              setDeletedThumbnail(imageIds[thumbnail.uri])
             }
           }}
           mode="outlined"
@@ -285,9 +293,9 @@ export default function EditProductScreen({route, navigation}:Props) {
           visible={selectOptionsModalShow} 
           options={categories}
           defaultSelected={category ? category : { 'value': 0 }}
-          onConfirm={async (value) => {
-            setSelectOptionsModalShow(false);
+          onConfirm={(value) => {
             handleSelectCategory(value);
+            setSelectOptionsModalShow(false);
           }}
           onCancel={() => {
             setSelectOptionsModalShow(false);

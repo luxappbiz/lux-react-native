@@ -37,9 +37,14 @@ export default function SelectOptionsModal(props) {
                 <Pressable style={styles.radioButton} key={i}
                   onPress={() => handleSelect(option.value)}
                 >
-                  <View style={[
-                    styles.radioButtonCircle, 
-                    { borderColor: option.value === selected ? 'blue' : 'gray' }]}
+                  <View style={
+                    [
+                      styles.radioButtonCircle, 
+                      { borderColor: (option.value === selected ? 'transparent' : 'gray'),
+                        backgroundColor: (option.value === selected ? 'gray' : 'transparent'),
+                      }
+                    ]
+                  }
                   >
                     {option.value === selected.value && <View style={styles.selectedRb} />}
                   </View>
@@ -98,7 +103,7 @@ const styles = StyleSheet.create({
   radioButtonCircle: {
     width: 24,
     height: 24,
-    borderRadius: 10,
+    borderRadius: 12,
     borderWidth: 1,
     justifyContent: 'center',
     alignItems: 'center',
