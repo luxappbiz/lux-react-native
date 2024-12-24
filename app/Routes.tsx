@@ -84,15 +84,6 @@ export const Routes = ({ colorScheme }: any) => {
         options={({ route }) => ({
           title: route.params?.name,
           headerTitleAlign: 'center',
-          headerRight: () => (
-            <IconButton
-              icon='eye-outline'
-              onPress={() => {
-                console.log('To do: Favorite.')
-              }}
-              iconColor='#000000'
-            />
-          ),
         })}
       />
       <Stack.Screen
