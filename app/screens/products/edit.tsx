@@ -50,6 +50,14 @@ export default function EditProductScreen({route, navigation}:Props) {
     getProduct();
   }, []);
 
+  useEffect(()=>{
+    let _selectedCategory = categories.find(c=>{return c.value == category})
+    if (_selectedCategory) {
+      setCategoryName(_selectedCategory.label)
+    }
+  }, [category])
+
+
   useLayoutEffect(() => {
     navigation.setOptions({
       headerRight: () => {
@@ -113,6 +121,7 @@ export default function EditProductScreen({route, navigation}:Props) {
     newProductFormData.append("id", route.params?.id);
     newProductFormData.append("title", name);
     newProductFormData.append("regular_price", price);
+    newProductFormData.append("category_id", category);
     if (thumbnail.fileName) {
       newProductFormData.append("thumbnail", {
         uri: thumbnail.uri,
@@ -284,9 +293,9 @@ export default function EditProductScreen({route, navigation}:Props) {
           visible={selectOptionsModalShow} 
           options={categories}
           defaultSelected={category ? category : { 'value': 0 }}
-          onConfirm={async (value) => {
-            setSelectOptionsModalShow(false);
+          onConfirm={(value) => {
             handleSelectCategory(value);
+            setSelectOptionsModalShow(false);
           }}
           onCancel={() => {
             setSelectOptionsModalShow(false);
