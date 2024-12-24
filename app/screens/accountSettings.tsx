@@ -12,7 +12,7 @@ import { UserContext } from '../context/user-context';
 type Props = NativeStackScreenProps<RootStackParamList, 'AccountSettingsScreen'>;
 
 export default function AccountSettingsScreen({route, navigation}:Props) {
-  const {user, setUser, userToken, setUserToken, userApplicationPassword, setUserApplicationPassword} = useContext(UserContext);
+  const {user, setUserApplicationPassword} = useContext(UserContext);
   const theme = useColorScheme();
   const [loading, setLoading] = useState(true);
   const [userUpdating, setUserUpdating] = useState(false);
@@ -44,13 +44,12 @@ export default function AccountSettingsScreen({route, navigation}:Props) {
     axios.get(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wp/v2/users/' + userId).then((res) => {
       console.log('loadUserData', res.data)
       if (res.data) {
-        setUser(res.data);
         setFirstName(res.data.name);
         setEmail(res.data.info.email);
       }
       // setLastName(res.data.last_name) // to do
     }).catch(err => {
-      console.log(err);
+      console.log(err.response);
       alert('Error, unable to load user information.');
     }).finally(() => {
       setLoading(false);
@@ -72,7 +71,6 @@ export default function AccountSettingsScreen({route, navigation}:Props) {
           'Authorization': 'Basic ' + process.env.EXPO_PUBLIC_WOOCOMMERCE_AUTH_CODE
       }
     }).then((res) => {
-      setUser(res.data);
       setFirstName(res.data.first_name);
       setLastName(res.data.last_name);
     }).catch(err=>{

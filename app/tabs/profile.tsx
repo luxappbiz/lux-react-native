@@ -22,7 +22,8 @@ export default function ProfileTab({navigation}:any) {
   const theme = useColorScheme();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const {user, setUser, userToken, userApplicationPassword} = useContext(UserContext);
+  const {user, userApplicationPassword} = useContext(UserContext);
+  const [userProfile, setUserProfile] = useState({});
   const [userLoaded, setUserLoaded] = useState(true);
   const [editProfileShow, setEditProfileShow] = useState(false);
   const [avatarURL, setAvatarURL] = useState('http://luxapp.biz/wp-content/uploads/2024/11/LUX-Bugatti.png');
@@ -49,7 +50,7 @@ export default function ProfileTab({navigation}:any) {
     axios.get(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wp/v2/users/' + userId).then((res) => {
       console.log('loadUserData', res.data)
       if (res.data) {
-        setUser(res.data);
+        setUserProfile(res.data)
         // setFirstName(res.data.name);
         // setEmail(res.data.info.email);
       }
@@ -75,7 +76,6 @@ export default function ProfileTab({navigation}:any) {
         'Authorization': 'Basic ' + btoa(user.user_login + ":" + userApplicationPassword)
       }
     }).then(() => {
-      getUser();
       setLoading(false);      
     }).catch((err) => {
       console.error(err);
@@ -214,7 +214,7 @@ export default function ProfileTab({navigation}:any) {
             ))}
           </>
         )}
-        {(!loading) && (
+        {(!loading && user) && (
           <View>
             <View style={styles.sellerInfo}>
               <Text 
@@ -229,11 +229,11 @@ export default function ProfileTab({navigation}:any) {
             </View>
             <View style={styles.sellerTabs}>
               <View style={styles.sellerTab}>
-                <Text style={styles.sellerTabValue}>{user.products.length}</Text>
+                <Text style={styles.sellerTabValue}>{userProfile ? userProfile.products.length: 0}</Text>
                 <Text style={styles.sellerTabLabel}>listed</Text>
               </View>
             </View>
-            {user.products.map((product:any, i:any) => {
+            {userProfile ? userProfile.products.map((product:any, i:any) => {
               return (
                 <View style={styles.productItem} key={i}>
                   <ProfileProductCard product={product} />
@@ -265,8 +265,8 @@ export default function ProfileTab({navigation}:any) {
                     </Button>
                   </View>
                 </View>
-              );
-            })}
+              )
+            }) : <></>}
           </View>
         )}
       </ScrollView>

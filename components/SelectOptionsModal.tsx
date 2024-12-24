@@ -41,7 +41,7 @@ export default function SelectOptionsModal(props) {
                     styles.radioButtonCircle, 
                     { borderColor: option.value === selected ? 'blue' : 'gray' }]}
                   >
-                    {option.value === selected && <View style={styles.selectedRb} />}
+                    {option.value === selected.value && <View style={styles.selectedRb} />}
                   </View>
                   {/*
                   <RadioButton
@@ -93,27 +93,27 @@ const styles = StyleSheet.create({
   radioButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginVertical: 5,
+    marginVertical: 4,
   },
   radioButtonCircle: {
-    width: 20,
-    height: 20,
+    width: 24,
+    height: 24,
     borderRadius: 10,
-    borderWidth: 2,
+    borderWidth: 1,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 10
   },
   selectedRb: {
-    width: 10,
-    height: 10,
+    width: 16,
+    height: 16,
     borderRadius: 5,
     backgroundColor: 'blue',
   },
   buttonContainer: {
-    width: '100%',
     flexDirection: 'row',
     justifyContent: 'center',
+    width: '100%',
     marginTop: 16,
   },
   button: {

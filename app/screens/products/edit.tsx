@@ -1,9 +1,9 @@
 import { RootStackParamList } from '@/constants/RootStackParamList';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import axios from 'axios';
-import { useEffect, useState } from 'react';
+import { useCallback, useContext, useEffect, useState } from 'react';
 import { StyleSheet, Pressable, View, useColorScheme, ScrollView } from 'react-native';
-import { Avatar, Button, Icon, IconButton, Text, TextInput } from 'react-native-paper';
+import { Avatar, Button, Icon, IconButton, Text, TextInput, Card, Dialog } from 'react-native-paper';
 import * as ImagePicker from 'expo-image-picker';
 import { Image } from 'react-native';
 
@@ -12,16 +12,39 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import SkeletonLoader from '@/components/SkeletonLoader';
 
 import { ThemeStyles } from '@/constants/Theme';
+import SelectOptionsModal from '@/components/SelectOptionsModal';
+import { UserContext } from '@/app/context/user-context';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'EditProductScreen'>;
 
 export default function EditProductScreen({route, navigation}:Props) {
+  const _userContext = useContext(UserContext);
+  
   const theme = useColorScheme();
   const [loading, setLoading] = useState(false);
   const [thumbnail, setThumbnail] = useState({}) as any;
+  const [deletedThumbnail, setDeletedThumbnail] = useState('')
+
   const [name, setName] = useState('');
   const [price, setPrice] = useState('');
   const [creatingProduct, setCreatingProduct] = useState(false);
+  const [galleryImages, setGalleryImages] = useState([]) as any;
+  const [category, setCategory] = useState() as any; // Uncategorized
+  const [categoryName, setCategoryName] = useState(null);
+  const [selectOptionsModalShow, setSelectOptionsModalShow] = useState(false);
+  const [galleryImageDialogueImageId, setGalleryImageDialogueImageId] = useState(null)
+  const [ImageIds, setImageIds] = useState([])
+
+  const categories = [
+    { label: 'Real Estate', value: 33 },
+    // { label: 'Uncategorized', value: 16 },
+    { label: 'Vehicles', value: 32 },
+    { label: 'Watches', value: 21 },
+  ];
+
+  const hideGalleryImageDialogue = () => {
+    setGalleryImageDialogueImageId(null)
+  }
 
   useEffect(() => {
     getProduct();
@@ -31,13 +54,31 @@ export default function EditProductScreen({route, navigation}:Props) {
     setLoading(true);
     axios.get(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wc/v3/products/' + route.params?.id,{
       headers: {
-        'Authorization': 'Basic ' + process.env.EXPO_PUBLIC_WOOCOMMERCE_AUTH_CODE
+        'Authorization': 'Basic ' + btoa(_userContext.user.user_login+":"+_userContext.userApplicationPassword)
       }
     }).then((res) => {
+      console.log(res.data.gallery_images_ids)
       setName(res.data.name)
       setPrice(res.data.regular_price)
       setThumbnail({uri:res.data.images[0]})
+      setImageIds(res.data.gallery_images_ids)
+      if (res.data.categories && res.data.categories[0]) {
+        setCategory({ 
+          label: res.data.categories[0]['name'], 
+          value: res.data.categories[0]['id'] 
+        })
+        setCategoryName(res.data.categories[0]['name'])
+      }
       navigation.setOptions({ title: res.data.name });
+      const _galleryImages = [...galleryImages]
+      for (let i = 1; i < res.data.images.length; i++) {
+        const element = res.data.images[i];
+        _galleryImages.push({
+          uri:element,
+          isExisting:true
+        })
+      }
+      setGalleryImages(_galleryImages);
     }).catch(err => {
       alert(err.message);
     }).finally(() => {
@@ -50,26 +91,45 @@ export default function EditProductScreen({route, navigation}:Props) {
       alert('Please select Image Enter Name & Price.');
       return;
     }
-    let _user = await AsyncStorage.getItem('_user') as any;
-    _user = JSON.parse(_user);
-    const _user_application_password = await AsyncStorage.getItem('_user_application_password');
     setCreatingProduct(true);
     const newProductFormData = new FormData() as any;
     newProductFormData.append("id", route.params?.id);
     newProductFormData.append("title", name);
     newProductFormData.append("regular_price", price);
-    // newProductFormData.append("thumbnail", {
-    //   uri: thumbnail.uri,
-    //   type: thumbnail.mimeType,
-    //   name: thumbnail.fileName,
-    // });
+    if (thumbnail.fileName) {
+      newProductFormData.append("thumbnail", {
+        uri: thumbnail.uri,
+        type: thumbnail.mimeType,
+        name: thumbnail.fileName,
+      });
+    }
+
+    for (let i = 0; i < galleryImages.length; i++) {
+      const image = galleryImages[i];
+      if (image.fileName) {
+        newProductFormData.append(`gallery_images[${i}]`, {
+          uri: image.uri,
+          type: image.mimeType,
+          name: image.fileName,
+        });
+      }
+
+      if (image.markAsDeleted) {
+        newProductFormData.append(`deleted_gallery_image_ids[${i}]`, ImageIds[image.uri]);
+      }
+    }
+
+    if (deletedThumbnail) {
+      newProductFormData.append(`deleted_gallery_image_ids[${(galleryImages.length + 1)}]`, deletedThumbnail);
+    }
+
     axios({
       url:process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/lux/v1/update-product/',
       method:'POST',
       data:newProductFormData,
       headers : {
         "Content-Type": "multipart/form-data",
-        'Authorization': 'Basic ' + btoa(_user.user_login+":"+_user_application_password)
+        'Authorization': 'Basic ' + btoa(_userContext.user.user_login+":"+_userContext.userApplicationPassword)
       },
     }).then((res) => {
       setName('');
@@ -83,21 +143,60 @@ export default function EditProductScreen({route, navigation}:Props) {
     });
   }
 
+  function handleSelectCategory(category_id: number) {
+    setCategory(category_id);
+  }
+
   const selectImage = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== 'granted') {
       alert('Permission to access media library is required!');
       return;
     }
+
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
       allowsEditing: true,
       quality: 1,
     });
+
     if (!result.canceled) {
       setThumbnail(result.assets[0]);
     }
   };
+
+  const selectGalleryImage = async () => {
+    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (status !== 'granted') {
+      alert('Permission to access media library is required!');
+      return;
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      quality: 1,
+    });
+
+    if (result.canceled) {
+      return
+    }
+
+    const _galleryImages = [...galleryImages]
+    _galleryImages.push(result.assets[0])
+    setGalleryImages(_galleryImages)
+  };
+
+  function removeGalleryImage() {
+    const _galleryImages = [...galleryImages]
+    if (_galleryImages[galleryImageDialogueImageId].fileName) {
+      _galleryImages.splice(galleryImageDialogueImageId, 1); 
+    } else {
+      _galleryImages[galleryImageDialogueImageId].markAsDeleted = true
+    }
+    setGalleryImageDialogueImageId(null)
+    setGalleryImages(_galleryImages)
+  }
 
   if (loading) {
    return (
@@ -136,11 +235,14 @@ export default function EditProductScreen({route, navigation}:Props) {
           style={{ marginVertical: 8 }}
           onPress={() => {
             setThumbnail(null);
+            if (!deletedThumbnail) {
+              setDeletedThumbnail(ImageIds[thumbnail.uri])
+            }
           }}
           mode="outlined"
         >Remove Image</Button>
       )}
-      <View>
+      <View style={{ marginBottom: 16 }}>
         <TextInput
           label="Name"
           value={name}
@@ -148,6 +250,8 @@ export default function EditProductScreen({route, navigation}:Props) {
           style={(theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight)}
           placeholderTextColor="#000000"
         />
+        </View>
+        <View>
         <TextInput
           label="Price"
           value={price}
@@ -159,15 +263,80 @@ export default function EditProductScreen({route, navigation}:Props) {
           placeholderTextColor="#000000"
         />
       </View>
+      <View style={{ marginVertical: 16 }}>
+        <SelectOptionsModal
+          text="Select Category" 
+          visible={selectOptionsModalShow} 
+          options={categories}
+          defaultSelected={category ? category : { 'value': 0 }}
+          onConfirm={async (value) => {
+            setSelectOptionsModalShow(false);
+            handleSelectCategory(value);
+          }}
+          onCancel={() => {
+            setSelectOptionsModalShow(false);
+          }}
+        />
+        <Button 
+          mode="outlined" 
+          onPress={() => {
+            setSelectOptionsModalShow(true);
+          }}
+          style={(theme == 'dark' ? { backgroundColor: '#000' } : { backgroundColor: '#fff' }) }
+        >
+          {categoryName ? 'Selected Category: ' + categoryName : 'Select Category'}
+        </Button>
+      </View>
+      <Text style={{ marginBottom: 8 }}>Gallery Images</Text>
+      <View style={styles.gallery}>
+        {galleryImages.map((galleryImage, galleryImageId) => {
+          if (galleryImage.markAsDeleted) {
+            return<></>
+          }
+          return (
+            <Card 
+              style={{...styles.galleryItem, padding: 0 }}
+              onPress={()=>{
+                setGalleryImageDialogueImageId(galleryImageId)
+              }}
+            >
+              <Card.Cover 
+                source={{ uri: galleryImage.uri }} 
+                style={{ width: 156, height: 156 }}/>
+            </Card>
+          );
+        })}
+        <Button icon="plus" style={[
+          styles.galleryItem,
+          styles.addGalleryItem,
+          (theme == 'dark' ? { borderColor: '#fff' } : { borderColor: '#000' })
+        ]} onPress={selectGalleryImage}>Add</Button>
+      </View>
       <Button 
         loading={creatingProduct} 
         disabled={creatingProduct} 
-        style={{margin:10}} 
+        style={{ marginBottom: 32 }} 
         mode="contained" 
         onPress={updateProductWithImage}
       >
         Update Product
       </Button>
+      <Dialog visible={galleryImageDialogueImageId != null} onDismiss={hideGalleryImageDialogue}>
+        <Dialog.Content>
+          {
+          galleryImageDialogueImageId != null?
+          <Card>
+            <Card.Cover 
+              source={{ uri: galleryImages[galleryImageDialogueImageId].uri }} 
+              style={{ width: '100%' }}/>
+          </Card>:''
+        }
+        </Dialog.Content>
+        <Dialog.Actions>
+          <Button onPress={removeGalleryImage}>Delete</Button>
+          <Button onPress={hideGalleryImageDialogue}>Close</Button>
+        </Dialog.Actions>
+      </Dialog>
     </ScrollView>
   );
 }
@@ -175,5 +344,26 @@ export default function EditProductScreen({route, navigation}:Props) {
 const styles = StyleSheet.create({
   container: {
     padding: 16,
+  },
+  gallery: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    flexDirection: 'row',
+    alignItems:'flex-start',
+    justifyContent:'flex-start',
+    rowGap: 16,
+    columnGap: 16,
+    marginBottom: 16,
+  },
+  galleryItem: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 8,
+    width: 156,
+    height: 156,
+  },
+  addGalleryItem: {
+    borderWidth: 1,
   },
 });
