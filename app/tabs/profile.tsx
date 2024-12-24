@@ -174,7 +174,7 @@ export default function ProfileTab({navigation}:any) {
         <View style={{ marginBottom: 16 }}>
           <TextInput
             label="Seller Name"
-            value={user.name}
+            value={user.display_name}
             onChangeText={(value) => setSellerName(value)}
             style={(theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight)}
             placeholderTextColor="#000000"

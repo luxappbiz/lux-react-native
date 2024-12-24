@@ -217,19 +217,21 @@ export default function CreateProductScreen({route, navigation}:Props) {
       </View>
       <Text style={{ marginBottom: 8 }}>Gallery Images</Text>
       <View style={styles.gallery}>
-        {galleryImages.map((galleryImage,galleryImageId) => {
+        {galleryImages.map((galleryImage, galleryImageId) => {
           return (
-            <Card style={[
-              {...styles.galleryItem, padding:0 },
-              (theme === 'dark' ? {backgroundColor : '#000'} : {backgroundColor : '#ffffff'})
-            ]}
-            onPress={()=>{
-              setGalleryImageDialogueImageId(galleryImageId)
-            }}>
-              <Card.Cover 
-                source={{ uri: galleryImage.uri }} 
-                style={{ width: 156, height: 156 }}/>
-            </Card>
+            <View key={galleryImageId}>
+              <Card style={[
+                {...styles.galleryItem, padding:0 },
+                (theme === 'dark' ? {backgroundColor : '#000'} : {backgroundColor : '#ffffff'})
+              ]}
+              onPress={()=>{
+                setGalleryImageDialogueImageId(galleryImageId)
+              }}>
+                <Card.Cover 
+                  source={{ uri: galleryImage.uri }} 
+                  style={{ width: 156, height: 156 }}/>
+              </Card>              
+            </View>
           );
         })}
         <Button icon="plus" style={[

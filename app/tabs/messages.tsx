@@ -22,9 +22,9 @@ export default function MessagesTab({ navigation }:any) {
   const [showSellers, setShowSellers] = useState(false);
   const [sellers, setSellers] = useState([]);
 
-  // useEffect(() => {
-  //   getConversations();
-  // }, [user]);
+  useEffect(() => {
+    getConversations();
+  }, [user]);
 
   const onRefresh = useCallback(() => {
     if (userToken) {
@@ -39,7 +39,7 @@ export default function MessagesTab({ navigation }:any) {
   const getConversations = () => {
     const time = new Date().getTime();
     let api_url = process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/lux/v1/conversations?timestamp=' + time + '&user_id=' + user?.ID;
-    // let api_url = 'http://localhost:8888/luxapp.biz/wp-json/lux/v1/conversations';
+    console.log('api_url', api_url);
     axios.get(api_url, {
       // headers: {
       //   'Authorization': 'Basic ' + btoa(user?.user_login + ":" + userToken)
@@ -67,7 +67,7 @@ export default function MessagesTab({ navigation }:any) {
     setRefreshing(true);
     const time = new Date().getTime();
     // WHY THE HECK IS user.id undefined ??
-    let api_url = process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/lux/v1/sellers?timestamp=' + time + '&exclude=' + user?.id;
+    let api_url = process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/lux/v1/sellers?timestamp=' + time + '&exclude=' + user?.ID;
     if (searchStr) {
       api_url += '&search=' + searchStr;
     }
@@ -99,11 +99,6 @@ export default function MessagesTab({ navigation }:any) {
         {minHeight: '100%'}
       ]}
     >
-      {userToken ? (
-        <Text style={{ color: '#fff' }}>User id: {user?.id}</Text>
-      ) : (
-        <Text style={{ color: '#fff' }}>userToken undefined</Text>
-      )}
       <View style={{ marginBottom: 16 }}>
         {!showSellers ? (
           <Button onPress={() => {
