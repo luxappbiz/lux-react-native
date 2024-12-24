@@ -39,7 +39,6 @@ export default function MessagesTab({ navigation }:any) {
   const getConversations = () => {
     const time = new Date().getTime();
     let api_url = process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/lux/v1/conversations?timestamp=' + time + '&user_id=' + user?.ID;
-    console.log('api_url', api_url);
     axios.get(api_url, {
       // headers: {
       //   'Authorization': 'Basic ' + btoa(user?.user_login + ":" + userToken)
@@ -48,7 +47,7 @@ export default function MessagesTab({ navigation }:any) {
       //   'user_id': user?.ID,
       // }
     }).then((res) => {
-      console.log(res.data)
+      console.log(res.data);
       setConversations(res.data.conversations);
     }).catch((err) => {
       setErrorMsg('Error failed to load conversations.');
@@ -141,7 +140,7 @@ export default function MessagesTab({ navigation }:any) {
             )}
           </>
         )}
-        {(!refreshing && conversations.length > 0) && (
+        {(!refreshing && !showSellers && conversations.length > 0) && (
           <View style={styles.conversationList}>
             {conversations.map((conversation, index) => {
               return (

@@ -16,10 +16,10 @@ export default function ConversationScreen({route, navigation }) {
   const [messages, setMessages] = useState([]);
 
   useEffect(() => {
-    console.log('ConversationScreen route params', route.params)
+    // console.log('ConversationScreen route params', route.params)
     if (route.params.conversation_id == null) {
-      // To Do: Check if previous conversations exist
-        // setConversationID();
+      // Attempt to Create Conversation - if Conversation already exists it returns Conversation ID
+      createConversation(); // if 
     } else {
       setConversationID(route.params.conversation_id);
     }
@@ -35,14 +35,13 @@ export default function ConversationScreen({route, navigation }) {
   const createConversation = async () => {
     try {
       let api_url = process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v1/conversations`;
-      // let api_url = `http://localhost:8888/luxapp.biz/wp-json/lux/v1/conversations`;
       const res = await axios.post(api_url,
         {
           'owner_user_id': user?.ID,
           "conversation_users": `${user?.ID},${route.params.seller_user_id}`
         },
       );
-      console.log('Create Conversation res', res.data)
+      // console.log('Create Conversation res', res.data);
       if (res.data.conversation_id) {
         setConversationID(res.data.conversation_id);
       } else {
@@ -59,7 +58,6 @@ export default function ConversationScreen({route, navigation }) {
   const getMessages = () => {
     const time = new Date().getTime();
     let api_url = process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v1/conversations/${conversationID}/messages?timestamp=` + time;
-    // let api_url = `http://localhost:8888/luxapp.biz/wp-json/lux/v1/conversations/${conversationID}/messages?timestamp=` + time;
     axios.get(api_url, {
       headers: {
         // 'Authorization': 'Basic ' + process.env.EXPO_PUBLIC_WOOCOMMERCE_AUTH_CODE
@@ -70,7 +68,6 @@ export default function ConversationScreen({route, navigation }) {
       //   'owner_user_id': 1,
       // }
     }).then((res) => {
-      // console.log(res.data);
       setMessages(res.data.messages);
       setErrorMsg('');
     }).catch((err) => {
@@ -112,13 +109,10 @@ export default function ConversationScreen({route, navigation }) {
           "user_id": user?.ID,
           "message": new_message_str
         },
-        // {
-        //   headers: {
-        //     'Authorization': 'Basic ' + authToken
-        //   }
+        // headers: {
+        //   'Authorization': 'Basic ' + btoa(user.user_login + ":" + userApplicationPassword)
         // }
       );
-      console.log('test 3 send message res', res);
       if (res.data.message_id) {
         const currentDateTime = getCurrentDateTime();
         const new_message = {

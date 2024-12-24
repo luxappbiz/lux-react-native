@@ -15,8 +15,8 @@ export default function ConversationItem({ conversation, navigation }) {
         source={{ uri: conversation.image_url }}
       />
       <View>
-        <Text style={styles.name}>{conversation.name}{/*conversation.created_at*/}</Text>
-        <Text style={styles.preview}>Messages Preview</Text>
+        <Text style={styles.name}>{conversation.name}</Text>
+        <Text style={styles.preview}>Created {conversation.created_at}</Text>
       </View>
     </Pressable>
   );

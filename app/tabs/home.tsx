@@ -251,7 +251,7 @@ export default function HomeTab({navigation}:any) {
           ListFooterComponent={ListEndLoader} 
           style={[
             (theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#f2f2f2' }),
-            styles.productsList
+            styles.productsList,
           ]}
           refreshControl={
             <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
