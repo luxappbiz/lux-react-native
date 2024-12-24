@@ -67,8 +67,9 @@ export default function FavoritesTab({navigation}:any) {
 
 const styles = StyleSheet.create({
   productsList: {
-    marginVertical: 8,
+    marginTop: 8,
     marginHorizontal: 8,
+    marginBottom: 16,
   },
   productItem: {
     ...ProductCardStyles.card,

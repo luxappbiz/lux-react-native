@@ -1,7 +1,8 @@
-import { StyleSheet, Image, ImageBackground, ImageStyle, Pressable, StyleProp, Text, TextStyle, useColorScheme, View } from 'react-native';
+
+import { useContext, useEffect, useState } from 'react';
+import { useColorScheme, StyleSheet, Image, ImageBackground, ImageStyle, Pressable, Text, TextStyle, View, Linking } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '@/constants/RootStackParamList';
-import { useContext, useEffect, useState } from 'react';
 import * as Font from 'expo-font';
 import { Button, TextInput } from 'react-native-paper';
 import axios from 'axios';
@@ -12,6 +13,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { PageDarkStyle, PageLightStyle, ROOT_FONT_FAMILY } from '@/constants/RootStyles';
 import { ThemeStyles } from '@/constants/Theme';
 import { UserContext } from '../context/user-context';
+
+import ExternalWebLink from '@/components/ExternalWebLink';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Login'>;
 
@@ -131,12 +134,17 @@ export default function LoginScreen({navigation}:Props) {
         >
           Login
         </Button>
+        {/*
         <Button 
           mode="text" 
           onPress={() => navigation.navigate('LostPassword')}
         >
           Forgot Password?
-        </Button>        
+        </Button>
+        */}
+        <View style={{ marginBottom: 16 }}>
+          <ExternalWebLink url="https://luxapp.biz/wp-login.php?action=lostpassword" text="Forgot Password"/>
+        </View>
         <Text style={[
             (theme == 'dark' ? ThemeStyles.textWhite : ThemeStyles.textBlack),
             { textAlign: 'center', marginBottom: 16 }

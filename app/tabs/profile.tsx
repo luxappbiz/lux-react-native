@@ -324,6 +324,7 @@ const styles = StyleSheet.create({
   productsList: {
     marginVertical: 8,
     marginHorizontal: 8,
+    marginBottom: 96,
   },
   productItem: {
     ...ProductCardStyles.card,

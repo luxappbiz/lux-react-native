@@ -121,6 +121,7 @@ export default function MessagesTab({ navigation }:any) {
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
+        style={{ marginBottom: 96 }}
       >
         {showSellers && (
           <>

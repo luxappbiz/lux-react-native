@@ -264,8 +264,8 @@ export default function CreateProductScreen({route, navigation}:Props) {
         }
         </Dialog.Content>
         <Dialog.Actions>
-          <Button onPress={removeGalleryImage}>Delete</Button>
-          <Button onPress={hideGalleryImageDialogue}>Close</Button>
+          <Button onPress={removeGalleryImage} mode="outlined">Remove</Button>
+          <Button onPress={hideGalleryImageDialogue} mode="outlined">Close</Button>
         </Dialog.Actions>
       </Dialog>
     </ScrollView>

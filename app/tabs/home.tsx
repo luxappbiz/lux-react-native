@@ -294,6 +294,7 @@ const styles = StyleSheet.create({
   },
   productsList: {
     marginHorizontal: 8,
+    marginBottom: 96,
   },
   resultsText: {
     fontSize: 12,
