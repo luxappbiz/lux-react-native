@@ -123,12 +123,9 @@ export const ProductCardStyles = {
     display: 'flex',
     flexDirection: 'column',
     width: '100%',
-    backgroundColor: '#fff',
     borderWidth: 1,
     borderStyle: 'solid',
-    borderColor: 'rgba(0, 0, 0, .125)',
     borderRadius: 4,
-    boxShadowColor: '#000',
     boxShadowOffset: { width: 0, height: 2 },
     boxShadowOpacity: 0.1,
     boxShadowRadius: 2,
@@ -142,6 +139,9 @@ export const ProductCardStyles = {
   cardBody: {
     // flex: '1 1 auto',
     padding: 16,
+    borderRadius: 4,
+    borderWidth: 1,
+    borderStyle: 'solid',
   },
   cardTitle: {
     color: '#000000',

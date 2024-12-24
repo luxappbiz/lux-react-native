@@ -33,7 +33,11 @@ export default function FavoritesTab({navigation}:any) {
         {(!loadingFavorite && favorites) && Array.from(Object.entries(favorites)).map((entry) => {
           const [key, product]:any = entry;
           return (
-            <View key={key} style={styles.productItem}>
+            <View key={key} style={[
+              styles.productItem,
+              (theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#ffffff' }),
+              (theme == 'dark' ? { borderColor: '#ffffff' } : { borderColor: '#000000' }),
+            ]}>
               <ProductCardFavorite product={product}/>
               <View style={styles.productButtons}>
                 <Button onPress={() => {
