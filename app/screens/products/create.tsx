@@ -48,6 +48,7 @@ export default function CreateProductScreen({route, navigation}:Props) {
       setCategoryName(_selectedCategory.label)
     }
   }, [category])
+  
   const createProductWithImage = async ()=>{
     if (!thumbnail || !name || !price) {
       alert('Please select Image Enter Name & Price')
@@ -240,7 +241,7 @@ export default function CreateProductScreen({route, navigation}:Props) {
           (theme == 'dark' ? { borderColor: '#fff' } : { borderColor: '#000' })
         ]} onPress={selectGalleryImage}>Add</Button>
       </View>
-      <Button 
+      <Button
         loading={creatingProduct} 
         disabled={creatingProduct} 
         mode="contained" 

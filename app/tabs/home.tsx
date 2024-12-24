@@ -11,6 +11,7 @@ import SelectOptionsModal from '@/components/SelectOptionsModal';
 
 export default function HomeTab({navigation}:any) {
   const theme = useColorScheme();
+  const _userContext = useContext(UserContext);
   const [loading, setLoading] = useState(true)
   const [products, setProducts] = useState([]);
   const [searchStr, setSearchStr] = useState(null);
@@ -81,11 +82,10 @@ export default function HomeTab({navigation}:any) {
     api_url += '&per_page=4';
     axios.get(api_url, {
       headers: {
-        'Authorization': 'Basic ' + process.env.EXPO_PUBLIC_WOOCOMMERCE_AUTH_CODE
+        'Authorization': 'Basic ' + btoa(_userContext.user.user_login+":"+_userContext.userApplicationPassword)
       }
     }).then((res) => {
       const temp_products = res.data;
-      console.log(temp_products.length)
       if (temp_products && temp_products.length < 4) {
         hasNextPage.current = null;
       }
