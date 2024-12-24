@@ -222,7 +222,7 @@ export default function ProfileTab({navigation}:any) {
                   styles.sellerName,
                   (theme == 'dark' ? ThemeStyles.textWhite : ThemeStyles.textBlack),
                 ]}
-              >{user.name}</Text>
+              >{user.display_name}</Text>
               {/*(user && user.info) && (
                 <Text style={styles.sellerEmail}>{user.info?.email}</Text>
               )*/}
