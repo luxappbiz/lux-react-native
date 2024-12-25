@@ -17,16 +17,18 @@ import ConfirmModal from '@/components/ConfirmModal';
 import { RefreshControl } from 'react-native-gesture-handler';
 
 import { ThemeStyles } from '@/constants/Theme';
+import React from 'react';
 
 export default function ProfileTab({navigation}:any) {
   const theme = useColorScheme();
   const [loading, setLoading] = useState(true);
+  const [loadingProfileImage, setLoadingProfileImage] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const {user, userApplicationPassword} = useContext(UserContext);
   const [userProfile, setUserProfile] = useState({});
   const [userLoaded, setUserLoaded] = useState(true);
   const [editProfileShow, setEditProfileShow] = useState(false);
-  const [avatarURL, setAvatarURL] = useState('http://luxapp.biz/wp-content/uploads/2024/11/LUX-Bugatti.png');
+  const [avatarURL, setAvatarURL] = useState({});
   const [sellerName, setSellerName] = useState('');
   const [updatingProfile, setUpdatingProfile] = useState(false);
   const [confirmModalShow, setConfirmModalShow] = useState(false);
@@ -39,22 +41,29 @@ export default function ProfileTab({navigation}:any) {
 
   useEffect(() => {
     loadUserData();
+    navigationOptions();
   }, []);
 
+  useEffect(() => {
+    navigationOptions();
+  }, [editProfileShow]);
+
   async function loadUserData() {
-    // console.log('loadUserData _user', _user);
     if (!user) {
       return;
     }
     const userId = user.ID;
     axios.get(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wp/v2/users/' + userId).then((res) => {
-      // console.log('loadUserData', res.data)
+      console.log('loadUserData')
+      console.log(res.data)
       if (res.data) {
         setUserProfile(res.data)
-        // setFirstName(res.data.name);
-        // setEmail(res.data.info.email);
+        if (res.data.mpp_avatar) {
+          setAvatarURL({
+            uri:res.data.mpp_avatar.full
+          })
+        }
       }
-      // setLastName(res.data.last_name) // to do
     }).catch(err => {
       console.log(err);
       alert('Error, unable to load user information.');
@@ -64,13 +73,6 @@ export default function ProfileTab({navigation}:any) {
   }
 
   const handleDeleteProduct = async (product_id: any) => {
-    // let _user = await AsyncStorage.getItem('_user');
-    // const application_password = await AsyncStorage.getItem('_user_application_password');
-    // if (!_user) {
-    //   return;
-    // }
-    // _user = JSON.parse(_user)
-    // const userId = _user.ID;
     axios.delete(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wc/v3/products/' + product_id, {
       headers: {
         'Authorization': 'Basic ' + btoa(user.user_login + ":" + userApplicationPassword)
@@ -81,14 +83,6 @@ export default function ProfileTab({navigation}:any) {
       console.error(err);
     });
   }
-
-  useEffect(() => {
-    navigationOptions();
-  }, []);
-
-  useEffect(() => {
-    navigationOptions();
-  }, [editProfileShow]);
 
   function navigationOptions() {
     navigation.setOptions({
@@ -126,6 +120,36 @@ export default function ProfileTab({navigation}:any) {
     }
   };
 
+  const updateProfile = () => {
+    setUpdatingProfile(true)
+    const formData = new FormData()
+    formData.append('display_name', sellerName);
+    if (avatarURL.fileName) {
+      formData.append("profile_image", {
+        uri: avatarURL.uri,
+        type: avatarURL.mimeType,
+        name: avatarURL.fileName,
+      });
+    }
+    axios({
+      url:process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/lux/v1/user/',
+      method:'POST',
+      data:formData,
+      headers:{
+        "Content-Type": "multipart/form-data",
+        'Authorization': 'Basic ' + btoa(user.user_login+":"+userApplicationPassword)
+      },
+    }).then((res) => {
+      alert('Profile Updated 🎉');
+    }).catch((err) => {
+      console.log("err.response");
+      console.log(err.response.data);
+      alert('Error, unable to update profile. Please check your internet and try again.');
+    }).finally(()=>{
+      setUpdatingProfile(false);
+    });
+  }
+
   if (editProfileShow) {
     return (
       <View style={[
@@ -136,9 +160,30 @@ export default function ProfileTab({navigation}:any) {
       ]}>
         <Pressable onPress={selectImage}>
           {(avatarURL) ? (
-            <Image 
-              style={{ width:'100%', height: 320 }} 
-              source={{ uri: avatarURL }} />
+            <>
+              {loadingProfileImage?
+              <SkeletonLoader
+                width="100%"
+                height={320}
+                style={{
+                marginBottom: 30
+              }} />:
+              <></>
+            }
+              <Image 
+                style={{ 
+                  width:'100%', 
+                  height: 320 
+                }} 
+                source={avatarURL}
+                onLoadStart={()=>{
+                  setLoadingProfileImage(true)
+                }}
+                onLoadEnd={()=>{
+                  setLoadingProfileImage(false)
+                }}
+              />
+          </>
           ) : (
             <View style={{
               padding: 96,
@@ -170,12 +215,9 @@ export default function ProfileTab({navigation}:any) {
         </View>
         <Button 
           loading={updatingProfile} 
-          // disabled={updatingProfile} 
-          disabled // to do
+          disabled={updatingProfile} 
           mode="contained" 
-          onPress={() => {
-            alert('Do something');
-          }}
+          onPress={updateProfile}
         >
           Update Profile
         </Button>

@@ -34,7 +34,6 @@ export default function ProfileTab({navigation}:any) {
     //     'Authorization': 'Basic ' + process.env.EXPO_PUBLIC_WOOCOMMERCE_AUTH_CODE
     //   }
     // }
-
     axios.get(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wp/v2/users/' + userId,).then((res) => {
       console.log('loadUserData', res.data)
       if (res.data) {
