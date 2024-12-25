@@ -16,16 +16,17 @@ export default function ConversationScreen({route, navigation }) {
   const [messages, setMessages] = useState([]);
 
   useEffect(() => {
-    // console.log('ConversationScreen route params', route.params)
+    console.log('useEffect 1')
     if (route.params.conversation_id == null) {
-      // Attempt to Create Conversation - if Conversation already exists it returns Conversation ID
-      createConversation(); // if 
+      // Create Conversation
+      createConversation(); // if Conversation already exists it returns Conversation ID
     } else {
       setConversationID(route.params.conversation_id);
     }
   }, []);
 
   useEffect(() => {
+    console.log('useEffect 2')
     if (conversationID == null) {
       return
     }
@@ -103,7 +104,6 @@ export default function ConversationScreen({route, navigation }) {
     if (new_message_str.trim() === '') return;
     try {
       const res = await axios.post(process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v1/conversations/${conversationID}/messages`,
-      // const res = await axios.post(`http://localhost:8888/luxapp.biz/wp-json/lux/v1/conversations/${conversationID}/messages`,
         {
           "conversation_id": conversationID,
           "user_id": user?.ID,
@@ -116,19 +116,16 @@ export default function ConversationScreen({route, navigation }) {
       if (res.data.message_id) {
         const currentDateTime = getCurrentDateTime();
         const new_message = {
-            "id": res.data.message_id,
-            "conversation_id": conversationID,
-            "user_id": user?.ID,
-            "message": new_message_str,
-            "attachment_id": null,
-            "reactions": null,
-            "updated_at": currentDateTime,
-            "created_at": currentDateTime,            
-          }
-        setMessages([
-          ...messages,
-          new_message
-        ]);
+          "id": res.data.message_id,
+          "conversation_id": conversationID,
+          "user_id": user?.ID,
+          "message": new_message_str,
+          "attachment_id": null,
+          "reactions": null,
+          "updated_at": currentDateTime,
+          "created_at": currentDateTime,
+        }
+        setMessages((prevItems) => [...prevItems, new_message]);
       } else {
         console.error(res.data.error);
         // setError(res.data.error);
@@ -142,8 +139,10 @@ export default function ConversationScreen({route, navigation }) {
   }, [conversationID]);
 
   return (
-    <View style={(theme == 'dark' ? { backgroundColor: '#080808' } : { backgroundColor: '#f2f2f2' })}>
-      <Text>Conversation ID: {conversationID}</Text>
+    <View style={[
+      styles.container,
+      (theme == 'dark' ? { backgroundColor: '#080808' } : { backgroundColor: '#f2f2f2' }),
+    ]}>
       {(messages.length > 0) && (
         <FlatList
           data={messages}
@@ -162,10 +161,10 @@ export default function ConversationScreen({route, navigation }) {
           // inverted // Show newest messages at the bottom
         />
       )}
-      {sending && (
-        <Text>Sending....</Text>
-      )}
-      <ScrollView>
+      {/*sending && (
+        <Text style={{ color: (theme == 'dark' ? '#ffffff' : '#000000') }}>Sending....</Text>
+      )*/}
+      <ScrollView style={{ paddingBottom: 8 }}>
         <CreateMessage handleCreate={onSendMessage} sending={sending}/>
       </ScrollView>
     </View>
@@ -173,6 +172,9 @@ export default function ConversationScreen({route, navigation }) {
 }
 
 const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
   messagesList: {
     padding: 16,
   },

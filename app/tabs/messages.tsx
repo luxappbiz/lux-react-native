@@ -65,7 +65,6 @@ export default function MessagesTab({ navigation }:any) {
     // setLoading(true);
     setRefreshing(true);
     const time = new Date().getTime();
-    // WHY THE HECK IS user.id undefined ??
     let api_url = process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/lux/v1/sellers?timestamp=' + time + '&exclude=' + user?.ID;
     if (searchStr) {
       api_url += '&search=' + searchStr;
