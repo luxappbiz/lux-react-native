@@ -4,7 +4,7 @@ import { useColorScheme, StyleSheet, ScrollView, View, Text, FlatList } from 're
 import axios from 'axios';
 import { UserContext } from '../context/user-context';
 
-import Message from '@/components/messages/Message';
+import Message from '@/components/messages/MessageV2';
 import CreateMessage from '@/components/messages/CreateMessage';
 
 export default function ConversationScreen({route, navigation }) {

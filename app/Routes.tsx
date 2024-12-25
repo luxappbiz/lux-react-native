@@ -20,6 +20,8 @@ import { UserContext } from './context/user-context'
 import FavoriteProvider from './providers/favourites-provider'
 import HomeScreen from './screens/home'
 
+import { MenuProvider } from 'react-native-popup-menu';
+
 export const Routes = ({ colorScheme }: any) => {
   const Stack = createNativeStackNavigator<RootStackParamList>()
   const { userToken, isUserLoading } = useContext(UserContext)
@@ -128,7 +130,9 @@ const RoutesContainer = ({ colorScheme, loggedIn, children }) => {
           screenOptions={{
             headerTintColor: colorScheme === 'dark' ? '#ffffff' : '#000000',
           }}>
-          {children}
+          <MenuProvider>
+            {children}
+          </MenuProvider>
         </Stack.Navigator>
       </FavoriteProvider>
     )
