@@ -27,7 +27,7 @@ export default function ProfileTab({navigation}:any) {
   const [userProfile, setUserProfile] = useState({});
   const [userLoaded, setUserLoaded] = useState(true);
   const [editProfileShow, setEditProfileShow] = useState(false);
-  const [avatarURL, setAvatarURL] = useState(null);
+  const [avatarURL, setAvatarURL] = useState({});
   const [sellerName, setSellerName] = useState('');
   const [updatingProfile, setUpdatingProfile] = useState(false);
   const [confirmModalShow, setConfirmModalShow] = useState(false);
@@ -59,7 +59,9 @@ export default function ProfileTab({navigation}:any) {
       if (res.data) {
         setUserProfile(res.data)
         if (res.data.mpp_avatar) {
-          setAvatarURL(res.data.mpp_avatar.full)
+          setAvatarURL({
+            uri:res.data.mpp_avatar.full
+          })
         }
       }
     }).catch(err => {
@@ -119,7 +121,16 @@ export default function ProfileTab({navigation}:any) {
   };
 
   const updateProfile = () => {
-
+    setUpdatingProfile(true)
+    const formData = new FormData()
+    formData.append('display_name', sellerName);
+    if (avatarURL.fileName) {
+      formData.append("profile_image", {
+        uri: avatarURL.uri,
+        type: avatarURL.mimeType,
+        name: avatarURL.fileName,
+      });
+    }
   }
 
   if (editProfileShow) {
@@ -189,9 +200,7 @@ export default function ProfileTab({navigation}:any) {
           loading={updatingProfile} 
           disabled={updatingProfile} 
           mode="contained" 
-          onPress={() => {
-
-          }}
+          onPress={updateProfile}
         >
           Update Profile
         </Button>
