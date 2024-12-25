@@ -43,7 +43,7 @@ export default function EditProductScreen({route, navigation}:Props) {
   ];
 
   const hideGalleryImageDialogue = () => {
-    setGalleryImageDialogueImageId(null)
+    setGalleryImageDialogueImageId(null);
   }
 
   useEffect(() => {
@@ -51,12 +51,13 @@ export default function EditProductScreen({route, navigation}:Props) {
   }, []);
 
   useEffect(()=>{
-    let _selectedCategory = categories.find(c=>{return c.value == category})
+    let _selectedCategory = categories.find((c) => {
+      return c.value == category
+    });
     if (_selectedCategory) {
-      setCategoryName(_selectedCategory.label)
+      setCategoryName(_selectedCategory.label);
     }
-  }, [category])
-
+  }, [category]);
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -81,18 +82,18 @@ export default function EditProductScreen({route, navigation}:Props) {
         'Authorization': 'Basic ' + btoa(_userContext.user.user_login+":"+_userContext.userApplicationPassword)
       }
     }).then((res) => {
-      setName(res.data.name)
-      setPrice(res.data.regular_price)
+      setName(res.data.name);
+      setPrice(res.data.regular_price);
       setThumbnail({
         uri:res.data.images[0]
-      })
-      setImageIds(res.data.images_ids)
+      });
+      setImageIds(res.data.images_ids);
       if (res.data.categories && res.data.categories[0]) {
         setCategory({
           label: res.data.categories[0]['name'], 
           value: res.data.categories[0]['id'] 
-        })
-        setCategoryName(res.data.categories[0]['name'])
+        });
+        setCategoryName(res.data.categories[0]['name']);
       }
       navigation.setOptions({ title: res.data.name });
       const _galleryImages = []
@@ -101,17 +102,17 @@ export default function EditProductScreen({route, navigation}:Props) {
         _galleryImages.push({
           uri:element,
           isExisting:true
-        })
+        });
       }
       setGalleryImages(_galleryImages);
     }).catch(err => {
       alert(err.message);
     }).finally(() => {
       setLoading(false);
-    })
+    });
   }
 
-  const updateProductWithImage = async ()=>{
+  const updateProductWithImage = async () => {
     if (!thumbnail || !name || !price) {
       alert('Please select Image Enter Name & Price.');
       return;
@@ -129,7 +130,6 @@ export default function EditProductScreen({route, navigation}:Props) {
         name: thumbnail.fileName,
       });
     }
-
     for (let i = 0; i < galleryImages.length; i++) {
       const image = galleryImages[i];
       if (!image.isExisting) {
@@ -139,16 +139,13 @@ export default function EditProductScreen({route, navigation}:Props) {
           name: image.fileName,
         });
       }
-
       if (image.markAsDeleted) {
         newProductFormData.append(`deleted_gallery_image_ids[${i}]`, imageIds[image.uri]);
       }
     }
-
     if (deletedThumbnail) {
       newProductFormData.append(`deleted_gallery_image_ids[${(galleryImages.length + 1)}]`, deletedThumbnail);
     }
-
     axios({
       url:process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/lux/v1/update-product/',
       method:'POST',
@@ -177,13 +174,11 @@ export default function EditProductScreen({route, navigation}:Props) {
       alert('Permission to access media library is required!');
       return;
     }
-
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
       allowsEditing: true,
       quality: 1,
     });
-
     if (!result.canceled) {
       setThumbnail(result.assets[0]);
     }
@@ -195,17 +190,14 @@ export default function EditProductScreen({route, navigation}:Props) {
       alert('Permission to access media library is required!');
       return;
     }
-
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
       allowsEditing: true,
       quality: 1,
     });
-
     if (result.canceled) {
       return
     }
-
     const _galleryImages = [...galleryImages]
     _galleryImages.push(result.assets[0])
     setGalleryImages(_galleryImages)
@@ -224,7 +216,7 @@ export default function EditProductScreen({route, navigation}:Props) {
 
   if (loading) {
    return (
-      <>
+      <View style={{ margin: 16 }}>
        {[...Array(4)].map((_, index) => (
          <SkeletonLoader 
            key={index} 
@@ -235,7 +227,7 @@ export default function EditProductScreen({route, navigation}:Props) {
            }} 
          />
        ))}
-     </>
+     </View>
     );
   }
   return (
@@ -256,7 +248,10 @@ export default function EditProductScreen({route, navigation}:Props) {
       {(thumbnail && thumbnail.uri) && (
         <Button 
           icon='close'
-          style={{ marginVertical: 8 }}
+          style={[
+            { backgroundColor: (theme == 'dark' ? '#000' : '#fff') },
+            { marginVertical: 8 }
+          ]}
           onPress={() => {
             setThumbnail(null);
             if (!deletedThumbnail) {
@@ -315,13 +310,13 @@ export default function EditProductScreen({route, navigation}:Props) {
       <View style={styles.gallery}>
         {galleryImages.map((galleryImage, galleryImageId) => {
           if (galleryImage.markAsDeleted) {
-            return<></>
+            return (<></>);
           }
           return (
             <Card 
               style={{...styles.galleryItem, padding: 0 }}
-              onPress={()=>{
-                setGalleryImageDialogueImageId(galleryImageId)
+              onPress={() => {
+                setGalleryImageDialogueImageId(galleryImageId);
               }}
             >
               <Card.Cover 
@@ -333,6 +328,7 @@ export default function EditProductScreen({route, navigation}:Props) {
         <Button icon="plus" style={[
           styles.galleryItem,
           styles.addGalleryItem,
+          (theme == 'dark' ? { backgroundColor: '#000' } : { backgroundColor: '#fff' }),
           (theme == 'dark' ? { borderColor: '#fff' } : { borderColor: '#000' })
         ]} onPress={selectGalleryImage}>Add</Button>
       </View>
@@ -347,14 +343,13 @@ export default function EditProductScreen({route, navigation}:Props) {
       </Button>
       <Dialog visible={galleryImageDialogueImageId != null} onDismiss={hideGalleryImageDialogue}>
         <Dialog.Content>
-          {
-          galleryImageDialogueImageId != null?
-          <Card>
-            <Card.Cover 
-              source={{ uri: galleryImages[galleryImageDialogueImageId].uri }} 
-              style={{ width: '100%' }}/>
-          </Card>:''
-        }
+          {galleryImageDialogueImageId != null && (
+            <Card>
+              <Card.Cover 
+                source={{ uri: galleryImages[galleryImageDialogueImageId].uri }} 
+                style={{ width: '100%' }}/>
+            </Card>
+          )}
         </Dialog.Content>
         <Dialog.Actions>
           <Button onPress={removeGalleryImage} mode="outlined">Delete</Button>

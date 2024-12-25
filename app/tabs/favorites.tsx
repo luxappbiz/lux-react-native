@@ -14,8 +14,8 @@ export default function FavoritesTab({navigation}:any) {
   return (
     <View 
       style={[
+        styles.container,
         (theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#f2f2f2' }),
-        {minHeight: '100%'}
       ]}>
       <ScrollView
         style={[
@@ -66,10 +66,13 @@ export default function FavoritesTab({navigation}:any) {
 }
 
 const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
   productsList: {
     marginTop: 8,
     marginHorizontal: 8,
-    marginBottom: 16,
+    paddingBottom: 96,
   },
   productItem: {
     ...ProductCardStyles.card,

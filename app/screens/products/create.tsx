@@ -7,13 +7,11 @@ import { Avatar, BottomNavigation, Button, Card, Dialog, Icon, IconButton, Text,
 import * as ImagePicker from 'expo-image-picker';
 import { Image } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-
-import SelectDropdown from '@/components/SelectDropdown';
-import { formatCurrency } from '@/constants/Utilities';
-
-import { ThemeStyles } from '@/constants/Theme';
-import SelectOptionsModal from '@/components/SelectOptionsModal';
 import { UserContext } from '@/app/context/user-context';
+import SelectDropdown from '@/components/SelectDropdown';
+import SelectOptionsModal from '@/components/SelectOptionsModal';
+import { formatCurrency } from '@/constants/Utilities';
+import { ThemeStyles } from '@/constants/Theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'CreateProductScreen'>;
 
@@ -29,7 +27,7 @@ export default function CreateProductScreen({route, navigation}:Props) {
   const [category, setCategory] = useState(16); // Uncategorized
   const [categoryName, setCategoryName] = useState(null);
   const [galleryImages, setGalleryImages] = useState([]) as any;
-  const [galleryImageDialogueImageId, setGalleryImageDialogueImageId] = useState(null)
+  const [galleryImageDialogueImageId, setGalleryImageDialogueImageId] = useState(null);
 
   const categories = [
     { label: 'Real Estate', value: 33 },
@@ -39,15 +37,15 @@ export default function CreateProductScreen({route, navigation}:Props) {
   ];
 
   const hideGalleryImageDialogue = () => {
-    setGalleryImageDialogueImageId(null)
+    setGalleryImageDialogueImageId(null);
   }
 
   useEffect(()=>{
-    let _selectedCategory = categories.find(c=>{return c.value == category})
+    let _selectedCategory = categories.find(c=>{return c.value == category});
     if (_selectedCategory) {
-      setCategoryName(_selectedCategory.label)
+      setCategoryName(_selectedCategory.label);
     }
-  }, [category])
+  }, [category]);
   
   const createProductWithImage = async ()=>{
     if (!thumbnail || !name || !price) {
@@ -74,15 +72,15 @@ export default function CreateProductScreen({route, navigation}:Props) {
       });
     }
     axios({
-      url:process.env.EXPO_PUBLIC_API_BASE_URL+'/wp-json/lux/v1/create-product/',
+      url:process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/lux/v1/create-product/',
       method:'POST',
       data:newProductFormData,
       headers:{
         "Content-Type": "multipart/form-data",
-        'Authorization': 'Basic ' + btoa(_user.user.user_login+":"+_user.userApplicationPassword)
+        'Authorization': 'Basic ' + btoa(_user.user.user_login + ":" + _user.userApplicationPassword)
       },
     }).then((res) => {
-      console.log(res)
+      // console.log(res)
       setName('');
       setPrice('');
       setCategory(16);
@@ -126,11 +124,11 @@ export default function CreateProductScreen({route, navigation}:Props) {
       quality: 1,
     });
     if (result.canceled) {
-      return
+      return;
     }
-    const _galleryImages = [...galleryImages]
-    _galleryImages.push(result.assets[0])
-    setGalleryImages(_galleryImages)
+    const _galleryImages = [...galleryImages];
+    _galleryImages.push(result.assets[0]);
+    setGalleryImages(_galleryImages);
   };
 
 
@@ -141,18 +139,18 @@ export default function CreateProductScreen({route, navigation}:Props) {
   function removeGalleryImage() {
     const _galleryImages = [...galleryImages]
     _galleryImages.splice(galleryImageDialogueImageId, 1); 
-    setGalleryImageDialogueImageId(null)
-    setGalleryImages(_galleryImages)
+    setGalleryImageDialogueImageId(null);
+    setGalleryImages(_galleryImages);
   }
 
   return (
     <ScrollView style={styles.container}>
       <Pressable onPress={selectImage}>
         {(thumbnail && thumbnail.uri) ? (
-          <Image style={{width:'100%', height: 400}} source={{ uri: thumbnail.uri }} />
+          <Image style={{width: '100%', height: 400}} source={{ uri: thumbnail.uri }} />
         ) : (
           <View style={{
-            padding: 100,
+            padding: 96,
           }}>
             <Button icon="plus" mode="contained">Select Image</Button>
           </View>
@@ -238,7 +236,8 @@ export default function CreateProductScreen({route, navigation}:Props) {
         <Button icon="plus" style={[
           styles.galleryItem,
           styles.addGalleryItem,
-          (theme == 'dark' ? { borderColor: '#fff' } : { borderColor: '#000' })
+          (theme == 'dark' ? { backgroundColor: '#000' } : { backgroundColor: '#fff' }),
+          (theme == 'dark' ? { borderColor: '#fff' } : { borderColor: '#000' }),
         ]} onPress={selectGalleryImage}>Add</Button>
       </View>
       <Button
@@ -247,21 +246,20 @@ export default function CreateProductScreen({route, navigation}:Props) {
         mode="contained" 
         onPress={createProductWithImage}
         style={{
-          marginBottom:40
+          marginBottom: 56
         }}
       >
         Create Product
       </Button>
       <Dialog visible={galleryImageDialogueImageId != null} onDismiss={hideGalleryImageDialogue}>
         <Dialog.Content>
-          {
-          galleryImageDialogueImageId != null?
-          <Card>
-            <Card.Cover 
-              source={{ uri: galleryImages[galleryImageDialogueImageId].uri }} 
-              style={{ width: '100%' }}/>
-          </Card>:''
-        }
+          {galleryImageDialogueImageId != null && (
+            <Card>
+              <Card.Cover 
+                source={{ uri: galleryImages[galleryImageDialogueImageId].uri }} 
+                style={{ width: '100%' }}/>
+            </Card>
+          )}
         </Dialog.Content>
         <Dialog.Actions>
           <Button onPress={removeGalleryImage} mode="outlined">Remove</Button>

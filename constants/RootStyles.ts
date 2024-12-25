@@ -140,8 +140,6 @@ export const ProductCardStyles = {
     // flex: '1 1 auto',
     padding: 16,
     borderRadius: 4,
-    borderWidth: 1,
-    borderStyle: 'solid',
   },
   cardTitle: {
     color: '#000000',

@@ -6,8 +6,8 @@ import axios from 'axios';
 import ProductCard from '@/components/ProductCard';
 import Search from '@/components/Search';
 import SkeletonLoader from '@/components/SkeletonLoader';
-import { ProductCardStyles } from '@/constants/RootStyles';
 import SelectOptionsModal from '@/components/SelectOptionsModal';
+import { ProductCardStyles } from '@/constants/RootStyles';
 
 export default function HomeTab({navigation}:any) {
   const theme = useColorScheme();
@@ -129,7 +129,6 @@ export default function HomeTab({navigation}:any) {
   }
 
   const ListingProductCardStyles = {
-    ...ProductCardStyles.card,
     marginBottom: 16,
   }
 

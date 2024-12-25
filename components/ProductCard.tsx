@@ -3,13 +3,6 @@ import { ProductCardStyles } from '@/constants/RootStyles';
 import { formatCurrency } from '@/constants/Utilities';
 import { useColorScheme, View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
 
-type Product = {
-  id: number;
-  name: string;
-  price: number;
-  image: string;
-};
-
 const ProductImageComponent = ({url}) => {
   return <Image
     style={ProductCardStyles.image}
@@ -24,7 +17,7 @@ export default function ProductCard ({ product }: any) {
     <View style={[
       ProductCardStyles.card,
       (theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#ffffff' }),
-      (theme == 'dark' ? { borderColor: '#ffffff' } : { borderColor: '#000000' }),
+      (theme == 'dark' ? { borderColor: '#ffffff' } : { borderColor: '#888' }),
     ]}>
       {(product.images && product?.images.length) && (
         <ProductImageComponent url={product?.images[0]}/>
