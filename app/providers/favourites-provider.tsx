@@ -1,23 +1,15 @@
-import React, { createContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useState, useEffect, useCallback, useContext } from 'react';
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { FavoriteContext } from '../context/favorite-context';
+import { UserContext } from '../context/user-context';
 
 const FavoriteProvider = ({ children }:any) => {
   const [loadingFavorite, setLoadingFavorite] = useState(true);
   const [favorites, setFavorite] = useState({}) as any;
   const [refreshingFavorite, setRefreshingFavorite] = useState(true);
   const [error, setError] = useState({}) as any;
-
-  const getAuthToken = async () => {
-    let _user = await AsyncStorage.getItem('_user');
-    const application_password = await AsyncStorage.getItem('_user_application_password');
-    if (!_user) {
-      return null;
-    }
-    _user = JSON.parse(_user)
-    return btoa(_user.user_login + ":" + application_password)
-  }
+  const _userContext = useContext(UserContext);
 
   const getFavorites = async () => {
     setLoadingFavorite(true);
@@ -25,7 +17,7 @@ const FavoriteProvider = ({ children }:any) => {
     try {
       const res = await axios.get(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/lux/v1/favourites?timestamp='+timeStamp,{
         headers: {
-          'Authorization': 'Basic ' + await getAuthToken()
+          'Authorization': 'Basic ' + btoa(_userContext.user.user_login+":"+_userContext.userApplicationPassword)
         }
       })
       if (res.data.success) {
@@ -51,7 +43,7 @@ const FavoriteProvider = ({ children }:any) => {
             'product_id': product_id
           },
           headers: {
-            'Authorization': 'Basic ' + await getAuthToken()
+            'Authorization': 'Basic ' + btoa(_userContext.user.user_login+":"+_userContext.userApplicationPassword)
           }
         },
       )
@@ -77,11 +69,10 @@ const FavoriteProvider = ({ children }:any) => {
         },
         {
           headers: {
-            'Authorization': 'Basic ' + await getAuthToken()
+            'Authorization': 'Basic ' + btoa(_userContext.user.user_login+":"+_userContext.userApplicationPassword)
           }
         }
       )
-      console.log(res)
       if (res.data.success) {
         setFavorite(res.data.favourite_products);
       } else {
@@ -99,11 +90,9 @@ const FavoriteProvider = ({ children }:any) => {
   }, []);
 
   useEffect(() => {
-    getAuthToken().then(token=>{
-      if (token) {
-        getFavorites();
-      }
-    })
+    if (_userContext.user) {
+      getFavorites();
+    }
   }, []);
 
   return (

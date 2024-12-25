@@ -20,7 +20,6 @@ export default function HomeTab({navigation}:any) {
   const [category, setCategory] = useState(0); // category id
   const [refreshing, setRefreshing] = useState(false);
   const [selectOptionsModalShow, setSelectOptionsModalShow] = useState(false);
-  const {user, userToken} = useContext(UserContext);
   const hasNextPage = useRef(false);
   const currentPage = useRef(1);
   const [isFirstPageReceived, setIsFirstPageReceived] = useState(false);
@@ -34,7 +33,7 @@ export default function HomeTab({navigation}:any) {
   ];
 
   useEffect(() => {
-    if (userToken) {
+    if (_userContext.userToken) {
       getProducts();
       return
     }
