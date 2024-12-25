@@ -22,6 +22,7 @@ import React from 'react';
 export default function ProfileTab({navigation}:any) {
   const theme = useColorScheme();
   const [loading, setLoading] = useState(true);
+  const [loadingProfileImage, setLoadingProfileImage] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const {user, userApplicationPassword} = useContext(UserContext);
   const [userProfile, setUserProfile] = useState({});
@@ -32,7 +33,6 @@ export default function ProfileTab({navigation}:any) {
   const [updatingProfile, setUpdatingProfile] = useState(false);
   const [confirmModalShow, setConfirmModalShow] = useState(false);
   const [productIDToDelete, setProductIDToDelete] = useState(null);
-  const [loadingProfileImage, setLoadingProfileImage] = useState(true);
 
   // const onRefresh = useCallback(() => {
   //   setRefreshing(true);
@@ -175,7 +175,7 @@ export default function ProfileTab({navigation}:any) {
                   width:'100%', 
                   height: 320 
                 }} 
-                source={{ uri: avatarURL }}
+                source={avatarURL}
                 onLoadStart={()=>{
                   setLoadingProfileImage(true)
                 }}
