@@ -131,6 +131,23 @@ export default function ProfileTab({navigation}:any) {
         name: avatarURL.fileName,
       });
     }
+    axios({
+      url:process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/lux/v1/user/',
+      method:'POST',
+      data:formData,
+      headers:{
+        "Content-Type": "multipart/form-data",
+        'Authorization': 'Basic ' + btoa(user.user_login+":"+userApplicationPassword)
+      },
+    }).then((res) => {
+      alert('Profile Updated 🎉');
+    }).catch((err) => {
+      console.log("err.response");
+      console.log(err.response.data);
+      alert('Error, unable to update profile. Please check your internet and try again.');
+    }).finally(()=>{
+      setUpdatingProfile(false);
+    });
   }
 
   if (editProfileShow) {
