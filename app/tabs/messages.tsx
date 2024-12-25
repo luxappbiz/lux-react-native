@@ -93,6 +93,7 @@ export default function MessagesTab({ navigation }:any) {
   return (
     <View 
       style={[
+        styles.container,
         (theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#f2f2f2' }),
         {minHeight: '100%'}
       ]}
@@ -164,6 +165,9 @@ export default function MessagesTab({ navigation }:any) {
 }
 
 const styles = StyleSheet.create({
+  container: {
+    padding: 16,
+  },
   skeletonLoaderItem: {
     marginBottom: 16,
   },

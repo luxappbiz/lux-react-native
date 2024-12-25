@@ -1,7 +1,8 @@
 
-import { Text, View, StyleSheet } from 'react-native';
+import { useColorScheme, Text, View, StyleSheet } from 'react-native';
 
 export default function Message ({ data, sender, message, isCurrentUser }: { sender: string, message: string, isCurrentUser: boolean }) {
+  const theme = useColorScheme();
   const textStyle = isCurrentUser ? styles.currentUserText : styles.otherUserText;
 
   return (
@@ -31,7 +32,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-end',
   },
   otherUserBubble: {
-    backgroundColor: '#f0f0f0',
+    backgroundColor: '#fff',
     alignSelf: 'flex-start',
   },
   currentUserText: {
