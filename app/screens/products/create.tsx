@@ -237,7 +237,7 @@ export default function CreateProductScreen({route, navigation}:Props) {
           styles.galleryItem,
           styles.addGalleryItem,
           (theme == 'dark' ? { backgroundColor: '#000' } : { backgroundColor: '#fff' }),
-          (theme == 'dark' ? { borderColor: '#fff' } : { borderColor: '#000' }),
+          (theme == 'dark' ? { borderColor: '#fff' } : { borderColor: '#d8d8d8' }),
         ]} onPress={selectGalleryImage}>Add</Button>
       </View>
       <Button

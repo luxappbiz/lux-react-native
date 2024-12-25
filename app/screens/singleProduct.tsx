@@ -6,15 +6,14 @@ import { useLayoutEffect, useEffect, useState, useContext } from 'react';
 import { StyleSheet, ScrollView, View, Image, useWindowDimensions, useColorScheme, Pressable } from 'react-native';
 import { Button, IconButton, Text } from 'react-native-paper';
 import RenderHTML from 'react-native-render-html';
-
+import { Ionicons } from '@expo/vector-icons';
 import { SingleProductStyles } from '@/constants/RootStyles';
 import { formatCurrency } from '@/constants/Utilities';
-
+import { ThemeStyles } from '@/constants/Theme';
+import { FavoriteContext } from '../context/favorite-context';
 import ImageSlider from '@/components/ImageSlider';
 import SkeletonLoader from '@/components/SkeletonLoader';
-import { FavoriteContext } from '../context/favorite-context';
-
-import { ThemeStyles } from '@/constants/Theme';
+import SellerItem from '@/components/SellerItem';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'SingleProductScreen'>;
 
@@ -127,28 +126,36 @@ export const SingleProductScreen = ({route, navigation}:Props) => {
               )}
               <Text style={styles.title}>{product.name}</Text>
               {(product.author.id != userID) ? (
-                <Pressable style={styles.sellerInfo} onPress={() => {
-                  console.log('To do: navigate to seller screen.');
-                  // navigation.navigate('SellerProfileScreen', {id: parseInt(product.author.id)});
-                }}>
+                <View style={styles.sellerInfo}>
                   <Image 
                     source={require('@/assets/images/lux-logo.png')}
                     resizeMode='contain' style={styles.sellerImage}
                   />
-                  <View style={styles.sellerNameConainer}>
-                    <Text style={{ fontSize: 10 }}>Listed by</Text>
-                    <Text style={{ textTransform: 'capitalize' }}>{product.author.name}</Text>
+                  <View style={styles.sellerInfoConainer}>
+                    <Pressable style={styles.sellerNameConainer} onPress={() => {
+                      console.log('Navigate to sellersScreen');
+                    }}>
+                      <Text style={{ fontSize: 10 }}>Listed by</Text>
+                      <Text style={{ textTransform: 'capitalize' }}>{product.author.name}</Text>
+                    </Pressable>
+                    <Pressable style={{ padding: 8 }} onPress={() => {
+                      navigation.navigate('ConversationScreen', {'coversation_id': null, 'seller_user_id': parseInt(product.author.id)});
+                    }}>
+                      <Ionicons name="chatbubbles-outline" size={24} color="#888" />
+                    </Pressable>
                   </View>
-                </Pressable>
+                </View>
               ) : (
                 <View style={styles.sellerInfo}>
                   <Image 
                     source={require('@/assets/images/lux-logo.png')}
                     resizeMode='contain' style={styles.sellerImage}
                   />
-                  <View style={styles.sellerNameConainer}>
-                    <Text style={{ fontSize: 10 }}>Listed by</Text>
-                    <Text>You</Text>
+                  <View style={styles.sellerInfoConainer}>
+                    <View style={styles.sellerNameConainer}>
+                      <Text style={{ fontSize: 10 }}>Listed by</Text>
+                      <Text>You</Text>
+                    </View>
                   </View>
                 </View>
               )}
@@ -217,6 +224,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     columnGap: 16,
     marginBottom: 16,
+  },
+  sellerInfoConainer: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  sellerNameConainer: {
+    flexDirection: 'column',
   },
   sellerImage: {
     height: 40,
