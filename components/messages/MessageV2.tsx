@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useColorScheme, Text, View, StyleSheet, Pressable } from 'react-native';
-import { Menu, MenuOptions, MenuOption, MenuTrigger } from 'react-native-popup-menu';
+
+import MessageOptions from '@/components/messages/MessageOptions';
 
 export default function Message ({ data, sender, message, isCurrentUser }) {
   const theme = useColorScheme();
@@ -9,36 +10,34 @@ export default function Message ({ data, sender, message, isCurrentUser }) {
   const textStyle = isCurrentUser ? styles.currentUserText : styles.otherUserText;
 
   const emojis = ['😀', '😂', '😍', '😢', '👍', '🙏'];
-  const options = [
-    { id: '1', label: 'Edit' },
-    { id: '2', label: 'Delete' },
-    { id: '3', label: 'Copy' },
+  const options = isCurrentUser ? [
+    { id: '1', label: 'Edit', value: 'edit' },
+    { id: '2', label: 'Delete', value: 'delete' },
+    { id: '3', label: 'Copy', value: 'copy' },
+  ] : [
+    { id: '3', label: 'Copy', value: 'copy' },
+    { id: '4', label: 'Mark Unread', value: 'mark_unread' },
   ];
 
   const handleLongPress = () => {
+    // setShowEmojis(true);
     setShowOptions(true);
-    setShowEmojis(true);
   };
 
   const closeAll = () => {
+    // setShowEmojis(false);
     setShowOptions(false);
-    setShowEmojis(false);
   };
 
+  function confirmSelectedOption(value) {
+    console.log('do something', value);
+  }
+
   return (
-    <View style={[styles.bubbleContainer, { alignItems: isCurrentUser ? 'flex-end' : 'flex-start' }]}>
-      {showOptions && (
-        <Menu opened={true} onBackdropPress={closeAll}>
-          <MenuTrigger />
-          <MenuOptions>
-            {options.map((option) => (
-              <MenuOption key={option.id} onSelect={closeAll}>
-                <Text>{option.label}</Text>
-              </MenuOption>
-            ))}
-          </MenuOptions>
-        </Menu>
-      )}
+    <View style={[
+      styles.bubbleContainer, 
+      { alignItems: isCurrentUser ? 'flex-end' : 'flex-start' }
+    ]}>
       {/*showEmojis && (
         <Modal 
           transparent={true} 
@@ -67,13 +66,27 @@ export default function Message ({ data, sender, message, isCurrentUser }) {
       ]} onLongPress={handleLongPress}>
         <Text style={textStyle}>{message}</Text>
       </Pressable>
+      {showOptions && (
+        <MessageOptions 
+          visible={showOptions} 
+          defaultSelected={0} 
+          options={options}
+          onConfirm={confirmSelectedOption}
+          onCancel={() => {
+            setShowOptions(false);
+          }}
+        />
+      )}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   bubbleContainer: {
-    marginVertical: 5,
+    flex: 1,
+    position: 'relative',
+    top: 0,
+    marginVertical: 4,
   },
   bubble: {
     borderRadius: 20,

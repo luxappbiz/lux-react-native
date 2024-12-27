@@ -49,7 +49,7 @@ export default function ConversationScreen({route, navigation }) {
         console.error(res.data);
         setErrorMsg('Failed to create conversation.');
       }
-      setLoading(false);
+      // setLoading(false);
     } catch (error) {
       console.error(error);
       setErrorMsg(error);
@@ -143,7 +143,12 @@ export default function ConversationScreen({route, navigation }) {
       styles.container,
       (theme == 'dark' ? { backgroundColor: '#080808' } : { backgroundColor: '#f2f2f2' }),
     ]}>
-      {(messages.length > 0) && (
+      {loading && (
+        <View style={styles.loadingContainer}>
+          <Text style={{ color: (theme == 'dark' ? '#ffffff' : '#000000') }}>Loading....</Text>
+        </View>
+      )}
+      {(!loading && messages.length > 0) && (
         <FlatList
           data={messages}
           renderItem={({ item }) => {
@@ -174,6 +179,11 @@ export default function ConversationScreen({route, navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   messagesList: {
     padding: 16,
