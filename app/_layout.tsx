@@ -16,6 +16,8 @@ import { navigationRef } from './RootNavigation';
 import UserProvider from './providers/user-provider';
 import { Routes } from './Routes';
 
+import { MenuProvider } from 'react-native-popup-menu';
+
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync()
 export default function RootLayout() {
@@ -52,7 +54,9 @@ export default function RootLayout() {
     <NavigationContainer independent={true} theme={colorScheme === 'dark' ? DarkTheme : DefaultTheme} ref={navigationRef} >
       <PaperProvider theme={theme}>
         <UserProvider>
-          <Routes colorScheme={colorScheme} /> 
+          <MenuProvider>
+            <Routes colorScheme={colorScheme} />
+          </MenuProvider>
         </UserProvider>
       </PaperProvider>
     </NavigationContainer>
