@@ -33,6 +33,7 @@ export default function ProfileTab({navigation}:any) {
   const [updatingProfile, setUpdatingProfile] = useState(false);
   const [confirmModalShow, setConfirmModalShow] = useState(false);
   const [productIDToDelete, setProductIDToDelete] = useState(null);
+  const [soldCount, setSoldCount] = useState(0);
 
   // const onRefresh = useCallback(() => {
   //   setRefreshing(true);
@@ -62,6 +63,15 @@ export default function ProfileTab({navigation}:any) {
           setAvatarURL({
             uri: res.data.mpp_avatar.full
           });
+        }
+        if (res.data.products.length > 0) {
+          let sold_count = 0;
+          res.data.products.forEach((product) => {
+            if (product.stock_status == 'outofstock') {
+              sold_count++;              
+            }
+          });
+          setSoldCount(sold_count);
         }
       }
     }).catch(err => {
@@ -260,8 +270,12 @@ export default function ProfileTab({navigation}:any) {
             </View>
             <View style={styles.sellerTabs}>
               <View style={styles.sellerTab}>
-                <Text style={styles.sellerTabValue}>{userProfile ? userProfile.products.length: 0}</Text>
-                <Text style={styles.sellerTabLabel}>listed</Text>
+                <Text style={styles.sellerTabValue}>{userProfile ? userProfile.products.length : 0}</Text>
+                <Text style={styles.sellerTabLabel}>Listed</Text>
+              </View>
+              <View style={styles.sellerTab}>
+                <Text style={styles.sellerTabValue}>{userProfile ? soldCount : 0}</Text>
+                <Text style={styles.sellerTabLabel}>Sold</Text>
               </View>
             </View>
             {userProfile ? userProfile.products.map((product:any, i:any) => {
@@ -346,6 +360,8 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
+    flexDirection: 'row',
+    columnGap: 16,
     borderTopWidth: 1,
     borderTopColor: 'gray',
     borderBottomWidth: 1,
@@ -354,6 +370,8 @@ const styles = StyleSheet.create({
   },
   sellerTab: {
     textAlign: "center",
+    alignItems: "center",
+    justifyContent: "center",
     padding: 8,
   },
   sellerTabValue: {
