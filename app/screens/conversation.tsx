@@ -1,6 +1,7 @@
 
-import { useState, useEffect, useContext, useCallback } from 'react';
+import { useState, useEffect, useContext, useCallback, useLayoutEffect } from 'react';
 import { useColorScheme, StyleSheet, ScrollView, View, Text, FlatList } from 'react-native';
+import { IconButton } from 'react-native-paper';
 import axios from 'axios';
 import { UserContext } from '../context/user-context';
 
@@ -9,14 +10,14 @@ import CreateMessage from '@/components/messages/CreateMessage';
 
 export default function ConversationScreen({route, navigation }) {
   const theme = useColorScheme();
-  const { user, userToken, isUserLoading } = useContext(UserContext);
+  const _userContext = useContext(UserContext);
   const [loading, setLoading] = useState(true);
   const [conversationID, setConversationID] = useState(null);
   const [sending, setSending] = useState(false);
   const [messages, setMessages] = useState([]);
 
   useEffect(() => {
-    console.log('useEffect 1')
+    // console.log('useEffect 1')
     if (route.params.conversation_id == null) {
       // Create Conversation
       createConversation(); // if Conversation already exists it returns Conversation ID
@@ -26,21 +27,44 @@ export default function ConversationScreen({route, navigation }) {
   }, []);
 
   useEffect(() => {
-    console.log('useEffect 2')
+    // console.log('useEffect 2')
     if (conversationID == null) {
       return
     }
     getMessages();
   }, [conversationID]);
 
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      // title: res.data.name,
+      headerRight: () => {
+        return (
+          <IconButton
+            icon={'eye'}
+            color="white"
+            onPress={() => {
+              console.log('To do : navigate to SellerProfileScreen')
+              // navigation.navigate('SellerProfileScreen', {
+              //   id: parseInt(route.params.seller_user_id)
+              // });
+            }}
+          />
+        );
+      },
+    });
+  }, [navigation]);
+
   const createConversation = async () => {
     try {
       let api_url = process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v1/conversations`;
       const res = await axios.post(api_url,
         {
-          'owner_user_id': user?.ID,
-          "conversation_users": `${user?.ID},${route.params.seller_user_id}`
+          'owner_user_id': _userContext.user.ID,
+          "conversation_users": `${_userContext.user.ID},${route.params.seller_user_id}`
         },
+        // headers: {
+        //   'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword)
+        // },
       );
       // console.log('Create Conversation res', res.data);
       if (res.data.conversation_id) {
@@ -49,7 +73,7 @@ export default function ConversationScreen({route, navigation }) {
         console.error(res.data);
         setErrorMsg('Failed to create conversation.');
       }
-      setLoading(false);
+      // setLoading(false);
     } catch (error) {
       console.error(error);
       setErrorMsg(error);
@@ -60,11 +84,9 @@ export default function ConversationScreen({route, navigation }) {
     const time = new Date().getTime();
     let api_url = process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v1/conversations/${conversationID}/messages?timestamp=` + time;
     axios.get(api_url, {
-      headers: {
-        // 'Authorization': 'Basic ' + process.env.EXPO_PUBLIC_WOOCOMMERCE_AUTH_CODE
-        // 'Authorization': 'Basic ' + btoa(process.env.EXPO_PUBLIC_WOOCOMMERCE_CONSUMER_KEY + ":" + process.env.EXPO_PUBLIC_WOOCOMMERCE_CONSUMER_SECRET),
-        // 'Content-Type': 'application/json',
-      },
+      // headers: {
+      //   'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword)
+      // },
       // params: {
       //   'owner_user_id': 1,
       // }
@@ -106,11 +128,11 @@ export default function ConversationScreen({route, navigation }) {
       const res = await axios.post(process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v1/conversations/${conversationID}/messages`,
         {
           "conversation_id": conversationID,
-          "user_id": user?.ID,
+          "user_id": _userContext.user.ID,
           "message": new_message_str
         },
         // headers: {
-        //   'Authorization': 'Basic ' + btoa(user.user_login + ":" + userApplicationPassword)
+        //   'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword)
         // }
       );
       if (res.data.message_id) {
@@ -118,7 +140,7 @@ export default function ConversationScreen({route, navigation }) {
         const new_message = {
           "id": res.data.message_id,
           "conversation_id": conversationID,
-          "user_id": user?.ID,
+          "user_id": _userContext.user.ID,
           "message": new_message_str,
           "attachment_id": null,
           "reactions": null,
@@ -143,16 +165,24 @@ export default function ConversationScreen({route, navigation }) {
       styles.container,
       (theme == 'dark' ? { backgroundColor: '#080808' } : { backgroundColor: '#f2f2f2' }),
     ]}>
-      {(messages.length > 0) && (
+      {loading && (
+        <View style={styles.loadingContainer}>
+          <Text style={{ color: (theme == 'dark' ? '#ffffff' : '#000000') }}>Loading....</Text>
+        </View>
+      )}
+      {(!loading && messages.length > 0) && (
         <FlatList
           data={messages}
           renderItem={({ item }) => {
+            if (item.deleted_at) {
+              return null; // Skip rendering this item
+            }            
             return (
               <Message 
                 data={item}
-                sender={item.user_id} 
+                sender_user_id={item.user_id} 
                 message={item.message} 
-                isCurrentUser={user?.ID == item.user_id}
+                isCurrentUser={_userContext.user.ID == item.user_id}
               />
             );
           }}
@@ -174,6 +204,11 @@ export default function ConversationScreen({route, navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   messagesList: {
     padding: 16,

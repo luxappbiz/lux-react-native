@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { StyleSheet, View, Modal, Text, useColorScheme, Pressable } from 'react-native';
-import { Button, RadioButton } from 'react-native-paper';
+import { Button } from 'react-native-paper';
 
 export default function SelectOptionsModal(props) {
   const [selected, setSelected] = useState(props.defaultSelected);
@@ -16,7 +16,7 @@ export default function SelectOptionsModal(props) {
 
   return (
     <Modal visible={props.visible} animationType="slide">
-      <View style={styles.textContainer}
+      <View
         style={[
           styles.textContainer,
           (theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#ffffff' }),
@@ -30,7 +30,7 @@ export default function SelectOptionsModal(props) {
             ]}>{props.text}</Text>
           </View>
         )}
-        {(props.options && props.options.length) && (
+        {(props.options && props.options.length > 0) && (
           <View>
             {props.options.map((option: any, i: number) => {
               return (
@@ -48,13 +48,6 @@ export default function SelectOptionsModal(props) {
                   >
                     {option.value === selected.value && <View style={styles.selectedRb} />}
                   </View>
-                  {/*
-                  <RadioButton
-                    value={option.value}
-                    status={ checked === option.value ? 'checked' : 'unchecked' }
-                    onPress={() => setChecked(option.value)}
-                  />
-                  */}
                   <Text style={(theme == 'dark' ? { color: '#ffffff' } : { color: '#000000' })}>{option.label}</Text>
                 </Pressable>
               );

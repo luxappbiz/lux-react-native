@@ -108,7 +108,7 @@ export const SingleProductScreen = ({route, navigation}:Props) => {
   }
 
   return (
-    <ScrollView>
+    <View style={{ flex: 1 }}>
       {!loading ? (
         <>
           <ScrollView>
@@ -126,7 +126,10 @@ export const SingleProductScreen = ({route, navigation}:Props) => {
               )}
               <Text style={styles.title}>{product.name}</Text>
               {(product.author.id != userID) ? (
-                <View style={styles.sellerInfo}>
+                <View style={[
+                  styles.sellerInfo,
+                  { border: (theme == 'dark' ? '#fff' : '#d8d8d8')},
+                ]}>
                   <Image 
                     source={require('@/assets/images/lux-logo.png')}
                     resizeMode='contain' style={styles.sellerImage}
@@ -170,27 +173,25 @@ export const SingleProductScreen = ({route, navigation}:Props) => {
                 />
               )}
             </View>
-            {/*
-            {(product.author.id != userID) && (
-              <View 
-                style={[
-                  styles.toolbar,
-                  (theme == 'dark' ? {backgroundColor: '#121212'} : {backgroundColor: '#ffffff'}),
-                ]}
-              >
-                <View style={styles.buttonContainer}>
-                  <Button onPress={() => {
-                      navigation.navigate('ChatsScreen', {receiver_user_id: parseInt(product.author.id)});
-                    }}
-                    icon="mail" mode="contained"
-                  >
-                    Contact Seller
-                  </Button>
-                </View>
-              </View>
-            )}
-            */}
           </ScrollView>
+          {(product.author.id != userID) && (
+            <View 
+              style={[
+                styles.toolbar,
+                (theme == 'dark' ? {backgroundColor: '#121212'} : {backgroundColor: '#ffffff'}),
+              ]}
+            >
+              <View style={styles.buttonContainer}>
+                <Button onPress={() => {
+                    navigation.navigate('ConversationScreen', {'coversation_id': null, 'seller_user_id': parseInt(product.author.id)});
+                  }}
+                  icon="mail" mode="contained"
+                >
+                  Contact Seller
+                </Button>
+              </View>
+            </View>
+          )}
         </>
       ) : (
         <View style={{ margin: 8 }}>
@@ -201,7 +202,7 @@ export const SingleProductScreen = ({route, navigation}:Props) => {
           <SkeletonLoader width="100%" height={32} style={{ marginBottom: 16 }} />
         </View>
       )}
-    </ScrollView>
+    </View>
   );
 }
 

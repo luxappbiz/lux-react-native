@@ -13,7 +13,7 @@ import SellerItem from '@/components/messages/SellerItem';
 
 export default function MessagesTab({ navigation }:any) {
   const theme = useColorScheme();
-  const {user, userToken, userApplicationPassword} = useContext(UserContext);
+  const _userContext = useContext(UserContext);
   // const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(true);
   const [conversations, setConversations] = useState([]);
@@ -24,11 +24,11 @@ export default function MessagesTab({ navigation }:any) {
 
   useEffect(() => {
     getConversations();
-  }, [user]);
+  }, []);
 
   const onRefresh = useCallback(() => {
-    if (userToken) {
-      getConversations();      
+    if (_userContext.userToken) {
+      getConversations();
     }
   }, []);
 
@@ -38,14 +38,11 @@ export default function MessagesTab({ navigation }:any) {
 
   const getConversations = () => {
     const time = new Date().getTime();
-    let api_url = process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/lux/v1/conversations?timestamp=' + time + '&user_id=' + user?.ID;
+    let api_url = process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/lux/v1/conversations?timestamp=' + time + '&user_id=' + _userContext.user.ID;
     axios.get(api_url, {
-      // headers: {
-      //   'Authorization': 'Basic ' + btoa(user?.user_login + ":" + userToken)
-      // },
-      // params: {
-      //   'user_id': user?.ID,
-      // }
+      headers: {
+        'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword)
+      },
     }).then((res) => {
       console.log(res.data);
       setConversations(res.data.conversations);
@@ -65,14 +62,14 @@ export default function MessagesTab({ navigation }:any) {
     // setLoading(true);
     setRefreshing(true);
     const time = new Date().getTime();
-    let api_url = process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/lux/v1/sellers?timestamp=' + time + '&exclude=' + user?.ID;
+    let api_url = process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/lux/v1/sellers?timestamp=' + time + '&exclude=' + _userContext.user.ID;
     if (searchStr) {
       api_url += '&search=' + searchStr;
     }
     axios.get(api_url, {
-      // headers: {
-      //   'Authorization': 'Basic ' + btoa(user?.user_login + ":" + userToken)
-      // }
+      headers: {
+        'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword)
+      }
     }).then((res) => {
       setSellers(res.data.sellers);
     }).catch((err) => {
