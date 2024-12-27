@@ -178,15 +178,12 @@ export default function ConversationScreen({route, navigation }) {
               return null; // Skip rendering this item
             }            
             return (
-              /*
               <Message 
                 data={item}
                 sender_user_id={item.user_id} 
                 message={item.message} 
                 isCurrentUser={_userContext.user.ID == item.user_id}
               />
-              */
-              <Text>{item.message}</Text>
             );
           }}
           keyExtractor={item => item.id.toString()}

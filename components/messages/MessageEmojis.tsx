@@ -2,7 +2,7 @@
 // import { useState } from 'react';
 import { Pressable, View, FlatList, TouchableOpacity, Text, StyleSheet } from 'react-native';
 
-const MessageEmojis = ({ emojis, handleSelect }) => {
+const MessageEmojis = ({ showEmojis, emojis, handleSelect }) => {
   // const theme = useColorScheme();
 
   function onHandleSelect(value) {
@@ -10,7 +10,10 @@ const MessageEmojis = ({ emojis, handleSelect }) => {
   }
 
   return (
-    <View style={styles.emojisContainer}>
+    <View style={[
+      styles.emojisContainer,
+      showEmojis ? {display: 'flex'} : {display: 'none'},
+    ]}>
       <View style={styles.emojisList}>
         <FlatList
           horizontal

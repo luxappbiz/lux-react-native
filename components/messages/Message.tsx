@@ -1,18 +1,20 @@
-import { useState } from 'react';
+import { useState, useEffect, useContext } from 'react';
 import { useColorScheme, Text, View, StyleSheet, Pressable } from 'react-native';
 import axios from 'axios';
+import { UserContext } from '../../app/context/user-context';
 
 import MessageEmojis from '@/components/messages/MessageEmojis';
 // import MessageOptions from '@/components/messages/MessageOptions';
 
 export default function Message ({ data, sender_user_id, message, isCurrentUser }) {
   const theme = useColorScheme();
+  const _userContext = useContext(UserContext);
   const [showOptions, setShowOptions] = useState(false);
   const [showEmojis, setShowEmojis] = useState(false);
   const [reactions, setReactions] = useState([]);
   const textStyle = isCurrentUser ? styles.currentUserText : styles.otherUserText;
 
-  const emojis = ['❤️', '👍', '👎', '😂', '😀', '😍', '😢', '‼️', '🙏'];
+  const emojis = ['❤️', '👍', '👎', '😂', '😀', '😍', '😢', '‼️', '️‍🔥', '🙏'];
   const options = isCurrentUser ? [
     { id: '1', label: 'Edit', value: 'edit' },
     { id: '2', label: 'Delete', value: 'delete' },
@@ -22,11 +24,15 @@ export default function Message ({ data, sender_user_id, message, isCurrentUser 
     { id: '4', label: 'Mark Unread', value: 'mark_unread' },
   ];
 
-  try {
-    setReactions(JSON.parse(data.reactions.trim().replace(/\\"/g, '"')));
-  } catch (err) {
-    console.error('Failed to parse JSON:', err);
-  }
+  useEffect(() => {
+    try {
+      if (data.reactions != null) {
+        setReactions(JSON.parse(data.reactions.trim().replace(/\\"/g, '"')));
+      }
+    } catch (err) {
+      console.error('Failed to parse JSON:', err);
+    }
+  }, []);
 
   const handleLongPress = () => {
     setShowEmojis(true);
@@ -39,33 +45,40 @@ export default function Message ({ data, sender_user_id, message, isCurrentUser 
   };
 
   const onEmojiSelect = async (value: string) => {
-    console.log('onEmojiSelect - do something', value);
-    const res = await axios.update(process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v1/conversations/${conversationID}/messages/${data.id}`,
-      {
-        "message": message,
-        "reactions": JSON.stringify([
-          ...reactions,
-          {"user_id": sender_user_id, "emoji": value},
-        ]),
-      },
-      {
-        headers: {
-          'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword)
+    const new_reactions = JSON.stringify([
+      ...reactions,
+      {"user_id": sender_user_id, "emoji": value},
+    ]);
+    const api_url = process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v1/conversations/${data.conversation_id}/messages/${data.id}`;
+    try {
+      const res = axios.put(api_url,
+        {
+          "message": message,
+          "reactions": new_reactions,
         },
-      }
-    );
-    // setReactions((prevItems) => [...prevItems, {
-    //   "user_id": sender_user_id, "emoji": value
-    // }]);
-    console.log('onEmojiSelect', res);
-    closeAll();
+        {
+          headers: {
+            'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword)
+          },
+        }
+      ).then((res) => {
+        setReactions((prevItems) => [...prevItems, {
+          "user_id": sender_user_id, "emoji": value
+        }]);
+        setShowEmojis(false);
+      }).catch((err) => {
+        console.error(err);
+        setShowEmojis(false);
+      });
+    } catch (err) {
+      console.error(`On PUT Message ${data.id}:`, err);
+    }
   }
 
   const confirmSelectedOption = async (value: string) => {
     setShowOptions(false);
-    // console.log('do something', value);
     if (value == 'delete') {
-      const res = await axios.delete(process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v1/conversations/${conversationID}/messages/${data.id}`,
+      const res = await axios.delete(process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v1/conversations/${data.conversation_id}/messages/${data.id}`,
         {
           headers: {
             'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword)
@@ -83,7 +96,7 @@ export default function Message ({ data, sender_user_id, message, isCurrentUser 
       { alignItems: isCurrentUser ? 'flex-end' : 'flex-start' }
     ]}>
       {showEmojis && (
-        <MessageEmojis emojis={emojis} handleSelect={onEmojiSelect}/>
+        <MessageEmojis showEmojis={showEmojis} emojis={emojis} handleSelect={onEmojiSelect}/>
       )}
       <Pressable style={[
         (isCurrentUser ? styles.currentUserBubble : styles.otherUserBubble),
@@ -99,16 +112,12 @@ export default function Message ({ data, sender_user_id, message, isCurrentUser 
         {reactions.length > 0 && (
           <View style={styles.reactions}>
             {reactions.map((reaction, i) => (
-              <>
-                <Text style={[
-                  styles.reaction,
-                  (isCurrentUser ? styles.currentUserReaction : styles.otherUserReaction),
-                ]} key={i}>{reaction.emoji}</Text>
-                <Text style={[
-                  styles.reaction,
-                  (isCurrentUser ? styles.currentUserReaction : styles.otherUserReaction),
-                ]} key={i}>{reaction.emoji}</Text>
-              </>
+              <View style={[
+                styles.reaction,
+                (isCurrentUser ? styles.currentUserReaction : styles.otherUserReaction),
+              ]} key={i}>
+                <Text>{reaction.emoji}</Text>
+              </View>
             ))}
           </View>
         )}
@@ -157,8 +166,14 @@ const styles = StyleSheet.create({
   },
   reaction: {
     padding: 4,
-    borderRadius: 16,
+    borderRadius: '50%',
     backgroundColor: 'rgba(255, 255, 255, 0.5)',
+  },
+  currentUserReaction: {
+    backgroundColor: 'rgba(255, 255, 255, 0.5)',    
+  },
+  otherUserReaction: {
+    backgroundColor: 'rgba(0, 122, 255, 0.5)',    
   },
   currentUserText: {
     color: 'white',
