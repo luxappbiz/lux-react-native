@@ -26,6 +26,12 @@ export default function ProductCard ({ product }: any) {
         <ProductImageComponent url={product?.gallery_image_urls[0]}/>
       )}
       <View style={ProductCardStyles.cardBody}>
+        {product.stock_status == 'outofstock' && (
+          <Text style={[
+            ProductCardStyles.soldOut,
+            (theme == 'dark' ? { color: '#fff' } : { color: '#000' }),
+          ]}>Sold</Text>
+        )}
         <Text style={[
           ProductCardStyles.cardTitle,
           (theme == 'dark' ? { color: '#fff' } : { color: '#000' }),

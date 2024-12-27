@@ -141,10 +141,15 @@ export const ProductCardStyles = {
     padding: 16,
     borderRadius: 4,
   },
+  soldOut: {
+    textTransform: 'uppercase',
+    fontWeight: 'bold',
+    marginBottom: 8,
+  },
   cardTitle: {
     color: '#000000',
     fontSize: 20,
-    marginBottom: 16,
+    marginBottom: 8,
   },
   price: {
     fontWeight: 'bold',

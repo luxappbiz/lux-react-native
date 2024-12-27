@@ -1,5 +1,5 @@
 
-import { useState, useEffect, useContext, useCallback, useLayoutEffect } from 'react';
+import { useState, useEffect, useContext, useCallback, useLayoutEffect, useRef } from 'react';
 import { useColorScheme, StyleSheet, ScrollView, View, Text, FlatList } from 'react-native';
 import { IconButton } from 'react-native-paper';
 import axios from 'axios';
@@ -16,6 +16,7 @@ export default function ConversationScreen({route, navigation }) {
   const [sending, setSending] = useState(false);
   const [messages, setMessages] = useState([]);
   const [showTimestamp, setShowTimestamp] = useState(false);
+  const flatListRef = useRef(null);
 
   useEffect(() => {
     // console.log('useEffect 1')
@@ -34,6 +35,15 @@ export default function ConversationScreen({route, navigation }) {
     }
     getMessages();
   }, [conversationID]);
+
+  useEffect(() => {
+    console.log('useEffect 3')
+    // Scroll to the end of the list when the component mounts
+    if (flatListRef.current) {
+      console.log('flatListRef.current.scrollToEnd')
+      flatListRef.current.scrollToEnd({ animated: true }); // this kinda works, not perfect
+    }
+  }, [messages]);
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -174,6 +184,7 @@ export default function ConversationScreen({route, navigation }) {
       )}
       {(!loading && messages.length > 0) && (
         <FlatList
+          ref={flatListRef}
           data={messages}
           renderItem={({ item }) => {
             if (item.deleted_at) {

@@ -53,15 +53,15 @@ export default function ProfileTab({navigation}:any) {
       return;
     }
     const userId = user.ID;
-    axios.get(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wp/v2/users/' + userId).then((res) => {
-      console.log('loadUserData')
-      console.log(res.data)
+    const time = new Date().getTime();
+    axios.get(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wp/v2/users/' + userId + '?timestamp=' + time).then((res) => {
+      console.log(res.data);
       if (res.data) {
-        setUserProfile(res.data)
+        setUserProfile(res.data);
         if (res.data.mpp_avatar) {
           setAvatarURL({
-            uri:res.data.mpp_avatar.full
-          })
+            uri: res.data.mpp_avatar.full
+          });
         }
       }
     }).catch(err => {
@@ -132,10 +132,10 @@ export default function ProfileTab({navigation}:any) {
       });
     }
     axios({
-      url:process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/lux/v1/user/',
-      method:'POST',
-      data:formData,
-      headers:{
+      url: process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/lux/v1/user/',
+      method: 'POST',
+      data: formData,
+      headers: {
         "Content-Type": "multipart/form-data",
         'Authorization': 'Basic ' + btoa(user.user_login+":"+userApplicationPassword)
       },

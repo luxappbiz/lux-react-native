@@ -44,7 +44,7 @@ export default function MessagesTab({ navigation }:any) {
         'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword)
       },
     }).then((res) => {
-      console.log(res.data);
+      // console.log(res.data);
       setConversations(res.data.conversations);
     }).catch((err) => {
       setErrorMsg('Error failed to load conversations.');
@@ -101,6 +101,7 @@ export default function MessagesTab({ navigation }:any) {
               setShowSellers(true);
             }}
             icon="plus" mode="outlined"
+            style={{ backgroundColor: '#fff' }}
           >
             New Conversation
           </Button>
@@ -109,6 +110,7 @@ export default function MessagesTab({ navigation }:any) {
               setShowSellers(false);
             }}
             icon="cancel" mode="outlined"
+            style={{ backgroundColor: '#fff' }}
           >
             Cancel Conversation
           </Button>

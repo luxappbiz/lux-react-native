@@ -6,6 +6,8 @@ import { UserContext } from '../../app/context/user-context';
 import MessageEmojis from '@/components/messages/MessageEmojis';
 // import MessageOptions from '@/components/messages/MessageOptions';
 
+import { convertDateTimeTo12HourTime } from '@/constants/Utilities';
+
 export default function Message ({ data, sender_user_id, message, isCurrentUser, showTimestamp }) {
   const theme = useColorScheme();
   const _userContext = useContext(UserContext);
@@ -14,7 +16,7 @@ export default function Message ({ data, sender_user_id, message, isCurrentUser,
   const [reactions, setReactions] = useState([]);
   const textStyle = isCurrentUser ? styles.currentUserText : styles.otherUserText;
 
-  const emojis = ['❤️', '👍', '👎', '😂', '😀', '😍', '😢', '🙏', '‼️', '💯', '️‍🔥'];
+  const emojis = ['❤️', '👍', '👎', '😂', '😀', '😍', '😢', '👋', '🙏', '‼️', '💯', '️‍🔥'];
   const options = isCurrentUser ? [
     { id: '1', label: 'Edit', value: 'edit' },
     { id: '2', label: 'Delete', value: 'delete' },
@@ -88,18 +90,6 @@ export default function Message ({ data, sender_user_id, message, isCurrentUser,
       console.log('message delete res', res);
       // to do: update conversation state messages use .filter to remove the message.id from array
     }
-  }
-
-  // Create a Date object from the SQL datetime string
-  function convertDateTimeTo12HourTime(dateTimeString) {
-    const date = new Date(dateTimeString);
-    let hours = date.getHours();
-    const minutes = date.getMinutes();
-    const ampm = hours >= 12 ? 'PM' : 'AM';
-    hours = hours % 12;
-    hours = hours ? hours : 12;
-    const formattedMinutes = minutes < 10 ? '0' + minutes : minutes;
-    return `${hours}:${formattedMinutes} ${ampm}`;
   }
 
   return (
