@@ -15,6 +15,7 @@ export default function ConversationScreen({route, navigation }) {
   const [conversationID, setConversationID] = useState(null);
   const [sending, setSending] = useState(false);
   const [messages, setMessages] = useState([]);
+  const [showTimestamp, setShowTimestamp] = useState(false);
 
   useEffect(() => {
     // console.log('useEffect 1')
@@ -40,19 +41,20 @@ export default function ConversationScreen({route, navigation }) {
       headerRight: () => {
         return (
           <IconButton
-            icon={'eye'}
+            icon={!showTimestamp ? 'eye' : 'eye-off'}
             color="white"
             onPress={() => {
-              console.log('To do : navigate to SellerProfileScreen')
-              // navigation.navigate('SellerProfileScreen', {
-              //   id: parseInt(route.params.seller_user_id)
-              // });
+              if (!showTimestamp) {
+                setShowTimestamp(true);
+              } else {
+                setShowTimestamp(false);                
+              }
             }}
           />
         );
       },
     });
-  }, [navigation]);
+  }, [navigation, showTimestamp]);
 
   const createConversation = async () => {
     try {
@@ -183,6 +185,7 @@ export default function ConversationScreen({route, navigation }) {
                 sender_user_id={item.user_id} 
                 message={item.message} 
                 isCurrentUser={_userContext.user.ID == item.user_id}
+                showTimestamp={showTimestamp}
               />
             );
           }}

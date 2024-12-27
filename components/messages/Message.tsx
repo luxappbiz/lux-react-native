@@ -6,7 +6,7 @@ import { UserContext } from '../../app/context/user-context';
 import MessageEmojis from '@/components/messages/MessageEmojis';
 // import MessageOptions from '@/components/messages/MessageOptions';
 
-export default function Message ({ data, sender_user_id, message, isCurrentUser }) {
+export default function Message ({ data, sender_user_id, message, isCurrentUser, showTimestamp }) {
   const theme = useColorScheme();
   const _userContext = useContext(UserContext);
   const [showOptions, setShowOptions] = useState(false);
@@ -14,7 +14,7 @@ export default function Message ({ data, sender_user_id, message, isCurrentUser 
   const [reactions, setReactions] = useState([]);
   const textStyle = isCurrentUser ? styles.currentUserText : styles.otherUserText;
 
-  const emojis = ['❤️', '👍', '👎', '😂', '😀', '😍', '😢', '‼️', '️‍🔥', '🙏'];
+  const emojis = ['❤️', '👍', '👎', '😂', '😀', '😍', '😢', '🙏', '‼️', '💯', '️‍🔥'];
   const options = isCurrentUser ? [
     { id: '1', label: 'Edit', value: 'edit' },
     { id: '2', label: 'Delete', value: 'delete' },
@@ -90,25 +90,31 @@ export default function Message ({ data, sender_user_id, message, isCurrentUser 
     }
   }
 
+  // Create a Date object from the SQL datetime string
+  function convertDateTimeTo12HourTime(dateTimeString) {
+    const date = new Date(dateTimeString);
+    let hours = date.getHours();
+    const minutes = date.getMinutes();
+    const ampm = hours >= 12 ? 'PM' : 'AM';
+    hours = hours % 12;
+    hours = hours ? hours : 12;
+    const formattedMinutes = minutes < 10 ? '0' + minutes : minutes;
+    return `${hours}:${formattedMinutes} ${ampm}`;
+  }
+
   return (
     <View style={[
-      styles.bubbleContainer, 
-      { alignItems: isCurrentUser ? 'flex-end' : 'flex-start' }
+      (!showTimestamp ? styles.bubbleContainer : styles.bubbleContainerTimestamp), 
+      { alignItems: isCurrentUser ? 'flex-end' : 'flex-start' },
     ]}>
       {showEmojis && (
         <MessageEmojis showEmojis={showEmojis} emojis={emojis} handleSelect={onEmojiSelect}/>
       )}
       <Pressable style={[
-        (isCurrentUser ? styles.currentUserBubble : styles.otherUserBubble),
         styles.bubble,
+        (isCurrentUser ? styles.currentUserBubble : styles.otherUserBubble),
       ]} onLongPress={handleLongPress}>
         <Text style={textStyle}>{message}</Text>
-        {/*
-        <Text style={[
-          styles.timestamp,
-          (isCurrentUser ? styles.currentUserText : styles.otherUserText),
-        ]}>{data.updated_at}</Text>
-        */}
         {reactions.length > 0 && (
           <View style={styles.reactions}>
             {reactions.map((reaction, i) => (
@@ -122,6 +128,15 @@ export default function Message ({ data, sender_user_id, message, isCurrentUser 
           </View>
         )}
       </Pressable>
+      {showTimestamp && (
+        <View style={styles.timestampContainer}>
+          <Text style={[
+            styles.timestampText,
+            (isCurrentUser ? styles.currentUserText : styles.otherUserText),
+            { color: (theme == 'dark' ? '#fff' : '#000') }
+          ]}>{convertDateTimeTo12HourTime(data.updated_at)}</Text>
+        </View>
+      )}
       {/*showOptions && (
         <MessageOptions 
           visible={showOptions} 
@@ -140,8 +155,14 @@ export default function Message ({ data, sender_user_id, message, isCurrentUser 
 const styles = StyleSheet.create({
   bubbleContainer: {
     flex: 1,
-    position: 'relative',
-    top: 0,
+    marginVertical: 4,
+  },
+  bubbleContainerTimestamp: {
+    flex: 1,
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    columnGap: 16,
     marginVertical: 4,
   },
   bubble: {
@@ -182,10 +203,14 @@ const styles = StyleSheet.create({
     color: 'black',
     alignSelf: 'flex-start',
   },
-  timestamp: {
+  timestampContainer: {
+    height: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 2,
+  },
+  timestampText: {
     fontSize: 10,
     color: '#888',
-    marginTop: 2,
-    alignSelf: 'flex-end',
   },
 });
