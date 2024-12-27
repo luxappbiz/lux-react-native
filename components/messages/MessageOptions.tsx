@@ -7,8 +7,6 @@ export default function MessageOptions({ options, visible, defaultSelected, onCo
   const theme = useColorScheme();
   const [selected, setSelected] = useState(defaultSelected);
 
-  console.log(selected);
-
   const handleSelect = (value) => {
     setSelected(value);
   }
