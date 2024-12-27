@@ -161,19 +161,20 @@ export default function ProfileTab({navigation}:any) {
         <Pressable onPress={selectImage}>
           {(avatarURL) ? (
             <>
-              {loadingProfileImage?
-              <SkeletonLoader
-                width="100%"
-                height={320}
-                style={{
-                marginBottom: 30
-              }} />:
-              <></>
-            }
+              {loadingProfileImage && (
+                <SkeletonLoader
+                  width="100%"
+                  height={320}
+                  style={{
+                    marginVertical: 16
+                  }}
+                />
+              )}
               <Image 
                 style={{ 
                   width:'100%', 
-                  height: 320 
+                  height: 320,
+                  marginBottom: 16,
                 }} 
                 source={avatarURL}
                 onLoadStart={()=>{
@@ -183,7 +184,7 @@ export default function ProfileTab({navigation}:any) {
                   setLoadingProfileImage(false)
                 }}
               />
-          </>
+            </>
           ) : (
             <View style={{
               padding: 96,
