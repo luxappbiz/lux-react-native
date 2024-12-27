@@ -17,6 +17,8 @@ export default function ConversationScreen({route, navigation }) {
   const [messages, setMessages] = useState([]);
   const [showTimestamp, setShowTimestamp] = useState(false);
   const flatListRef = useRef(null);
+  const [errorMsg, setErrorMsg] = useState('');
+  const [focus, setFocus] = useState(0);
 
   useEffect(() => {
     // console.log('useEffect 1')
@@ -36,6 +38,7 @@ export default function ConversationScreen({route, navigation }) {
     getMessages();
   }, [conversationID]);
 
+  // todo: fix this - doesnt really work
   useEffect(() => {
     console.log('useEffect 3')
     // Scroll to the end of the list when the component mounts
@@ -74,9 +77,11 @@ export default function ConversationScreen({route, navigation }) {
           'owner_user_id': _userContext.user.ID,
           "conversation_users": `${_userContext.user.ID},${route.params.seller_user_id}`
         },
-        // headers: {
-        //   'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword)
-        // },
+        {
+          headers: {
+            'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword)
+          },          
+        }
       );
       // console.log('Create Conversation res', res.data);
       if (res.data.conversation_id) {
@@ -96,12 +101,9 @@ export default function ConversationScreen({route, navigation }) {
     const time = new Date().getTime();
     let api_url = process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v1/conversations/${conversationID}/messages?timestamp=` + time;
     axios.get(api_url, {
-      // headers: {
-      //   'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword)
-      // },
-      // params: {
-      //   'owner_user_id': 1,
-      // }
+      headers: {
+        'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword)
+      },
     }).then((res) => {
       setMessages(res.data.messages);
       setErrorMsg('');
@@ -143,9 +145,11 @@ export default function ConversationScreen({route, navigation }) {
           "user_id": _userContext.user.ID,
           "message": new_message_str
         },
-        // headers: {
-        //   'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword)
-        // }
+        {
+          headers: {
+            'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword)
+          }          
+        }
       );
       if (res.data.message_id) {
         const currentDateTime = getCurrentDateTime();
@@ -160,6 +164,7 @@ export default function ConversationScreen({route, navigation }) {
           "created_at": currentDateTime,
         }
         setMessages((prevItems) => [...prevItems, new_message]);
+        flatListRef.current.scrollToEnd({ animated: true });
       } else {
         console.error(res.data.error);
         // setError(res.data.error);
@@ -171,6 +176,10 @@ export default function ConversationScreen({route, navigation }) {
       setSending(false);
     }
   }, [conversationID]);
+
+  const handleScroll = () => {
+    setFocus(0);
+  }
 
   return (
     <View style={[
@@ -197,17 +206,17 @@ export default function ConversationScreen({route, navigation }) {
                 message={item.message} 
                 isCurrentUser={_userContext.user.ID == item.user_id}
                 showTimestamp={showTimestamp}
+                focus={focus}
+                setFocus={setFocus}
               />
             );
           }}
           keyExtractor={item => item.id.toString()}
           contentContainerStyle={styles.messagesList}
           // inverted // Show newest messages at the bottom
+          onScroll={handleScroll}
         />
       )}
-      {/*sending && (
-        <Text style={{ color: (theme == 'dark' ? '#ffffff' : '#000000') }}>Sending....</Text>
-      )*/}
       <ScrollView style={{ paddingBottom: 8 }}>
         <CreateMessage handleCreate={onSendMessage} sending={sending}/>
       </ScrollView>

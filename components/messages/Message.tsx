@@ -8,7 +8,7 @@ import MessageEmojis from '@/components/messages/MessageEmojis';
 
 import { convertDateTimeTo12HourTime } from '@/constants/Utilities';
 
-export default function Message ({ data, sender_user_id, message, isCurrentUser, showTimestamp }) {
+export default function Message ({ data, sender_user_id, message, isCurrentUser, showTimestamp, focus, setFocus }) {
   const theme = useColorScheme();
   const _userContext = useContext(UserContext);
   const [showOptions, setShowOptions] = useState(false);
@@ -37,6 +37,7 @@ export default function Message ({ data, sender_user_id, message, isCurrentUser,
   }, []);
 
   const handleLongPress = () => {
+    setFocus(data.id);
     setShowEmojis(true);
     // setShowOptions(true);
   };
@@ -68,6 +69,7 @@ export default function Message ({ data, sender_user_id, message, isCurrentUser,
           "user_id": sender_user_id, "emoji": value
         }]);
         setShowEmojis(false);
+        setFocus(0);
       }).catch((err) => {
         console.error(err);
         setShowEmojis(false);
@@ -97,12 +99,13 @@ export default function Message ({ data, sender_user_id, message, isCurrentUser,
       (!showTimestamp ? styles.bubbleContainer : styles.bubbleContainerTimestamp), 
       { alignItems: isCurrentUser ? 'flex-end' : 'flex-start' },
     ]}>
-      {showEmojis && (
+      {(showEmojis && (focus != 0 && focus == data.id)) && (
         <MessageEmojis showEmojis={showEmojis} emojis={emojis} handleSelect={onEmojiSelect}/>
       )}
       <Pressable style={[
         styles.bubble,
-        (isCurrentUser ? styles.currentUserBubble : styles.otherUserBubble),
+        focus !== 0 && (focus === data.id ? styles.bubbleFocused : styles.bubbleNotFocused),
+        isCurrentUser ? styles.currentUserBubble : styles.otherUserBubble,
       ]} onLongPress={handleLongPress}>
         <Text style={textStyle}>{message}</Text>
         {reactions.length > 0 && (
@@ -157,8 +160,16 @@ const styles = StyleSheet.create({
   },
   bubble: {
     borderRadius: 20,
-    paddingHorizontal: 15,
-    paddingVertical: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+  },
+  bubbleFocused: {
+    borderRadius: 20,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+  },
+  bubbleNotFocused: {
+    opacity: 0.5,
   },
   currentUserBubble: {
     backgroundColor: '#007AFF',
