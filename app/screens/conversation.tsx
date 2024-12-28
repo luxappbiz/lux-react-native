@@ -35,7 +35,7 @@ export default function ConversationScreen({route, navigation }) {
     if (conversationID == null) {
       return
     }
-    getMessages();
+    getMessages(); // Get Messages & Mark Unread Messages as Read
   }, [conversationID]);
 
   // todo: fix this - doesnt really work
@@ -60,7 +60,7 @@ export default function ConversationScreen({route, navigation }) {
               if (!showTimestamp) {
                 setShowTimestamp(true);
               } else {
-                setShowTimestamp(false);                
+                setShowTimestamp(false);
               }
             }}
           />
@@ -105,6 +105,7 @@ export default function ConversationScreen({route, navigation }) {
         'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword)
       },
     }).then((res) => {
+      // console.log('getMessages', res.data);
       setMessages(res.data.messages);
       setErrorMsg('');
     }).catch((err) => {
@@ -164,7 +165,6 @@ export default function ConversationScreen({route, navigation }) {
           "created_at": currentDateTime,
         }
         setMessages((prevItems) => [...prevItems, new_message]);
-        flatListRef.current.scrollToEnd({ animated: true });
       } else {
         console.error(res.data.error);
         // setError(res.data.error);
