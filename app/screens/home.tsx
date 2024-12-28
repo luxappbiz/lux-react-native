@@ -88,6 +88,15 @@ function TabNavigator({ navigation } : any) {
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="heart" color={color} size={size} />
           ),
+          headerLeft: () => (
+            <IconButton
+              icon="menu"
+              onPress={() => {
+                navigation.openDrawer()
+              }}
+              iconColor={colorScheme === 'dark' ? '#ffffff' : '#000000'}
+            />
+          ),
         }}
       />
       <Tab.Screen
@@ -98,6 +107,15 @@ function TabNavigator({ navigation } : any) {
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="person" color={color} size={size} />
           ),
+          headerLeft: () => (
+            <IconButton
+              icon="menu"
+              onPress={() => {
+                navigation.openDrawer()
+              }}
+              iconColor={colorScheme === 'dark' ? '#ffffff' : '#000000'}
+            />
+          ),
         }}
       />
       <Tab.Screen
@@ -107,6 +125,15 @@ function TabNavigator({ navigation } : any) {
           tabBarLabel: 'Messages',
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="chatbubbles" color={color} size={size} />
+          ),
+          headerLeft: () => (
+            <IconButton
+              icon="menu"
+              onPress={() => {
+                navigation.openDrawer()
+              }}
+              iconColor={colorScheme === 'dark' ? '#ffffff' : '#000000'}
+            />
           ),
         }}
       />
