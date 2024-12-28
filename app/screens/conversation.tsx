@@ -19,6 +19,8 @@ export default function ConversationScreen({route, navigation }) {
   const flatListRef = useRef(null);
   const [errorMsg, setErrorMsg] = useState('');
   const [focus, setFocus] = useState(0);
+  const [createMessageStr, setCreateMessageStr] = useState('');
+  const [editMessage, setEditMessage] = useState(null);
 
   useEffect(() => {
     // console.log('useEffect 1')
@@ -47,6 +49,12 @@ export default function ConversationScreen({route, navigation }) {
       },100)
     }
   }, [messages]);
+
+  useEffect(() => {
+    if (editMessage == null) {
+      setFocus(0);
+    }
+  }, [editMessage]);
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -181,6 +189,33 @@ export default function ConversationScreen({route, navigation }) {
     setFocus(0);
   }
 
+  const messageSelectOption = async (message_obj: any, selectedValue: any) => {
+    console.log('messageSelectOption', message_obj, selectedValue);
+    if (selectedValue == 'edit') {
+      setCreateMessageStr(message_obj.message);
+      setEditMessage(message_obj);
+    } else if (selectedValue == 'delete') {
+      console.log('delete');
+      /*
+      await axios.delete(process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v1/conversations/${data.conversation_id}/messages/${data.id}`,
+        {
+          headers: {
+            'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword)
+          },
+        }
+      ).then((res) => {
+        console.log('message delete res', res);
+      }).catch((err) => {
+        console.error(err);
+      });
+      */
+      // to do: update conversation state messages use .filter to remove the message.id from array
+    }
+    /*
+    resetFocus();
+    */
+  }
+
   return (
     <View style={[
       styles.container,
@@ -208,6 +243,7 @@ export default function ConversationScreen({route, navigation }) {
                 showTimestamp={showTimestamp}
                 focus={focus}
                 setFocus={setFocus}
+                onSelectOption={messageSelectOption}
               />
             );
           }}
@@ -217,14 +253,20 @@ export default function ConversationScreen({route, navigation }) {
           onScroll={handleScroll}
         />
       )}
-      <CreateMessage handleCreate={onSendMessage} sending={sending}/>
+      <CreateMessage 
+        handleCreate={onSendMessage} 
+        sending={sending} 
+        defaultMessageStr={createMessageStr} 
+        editMessage={editMessage} 
+        setEditMessage={setEditMessage}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex:1,
+    flex: 1,
   },
   loadingContainer: {
     flex: 1,

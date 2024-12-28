@@ -4,11 +4,11 @@ import axios from 'axios';
 import { UserContext } from '../../app/context/user-context';
 
 import MessageEmojis from '@/components/messages/MessageEmojis';
-// import MessageOptions from '@/components/messages/MessageOptions';
+import MessageOptions from '@/components/messages/MessageOptions';
 
 import { convertDateTimeTo12HourTime } from '@/constants/Utilities';
 
-export default function Message ({ data, sender_user_id, message, isCurrentUser, showTimestamp, focus, setFocus }) {
+export default function Message ({ data, sender_user_id, message, isCurrentUser, showTimestamp, focus, setFocus, onSelectOption }) {
   const theme = useColorScheme();
   const _userContext = useContext(UserContext);
   const [showOptions, setShowOptions] = useState(false);
@@ -39,12 +39,13 @@ export default function Message ({ data, sender_user_id, message, isCurrentUser,
   const handleLongPress = () => {
     setFocus(data.id);
     setShowEmojis(true);
-    // setShowOptions(true);
+    setShowOptions(true);
   };
 
-  const closeAll = () => {
+  const resetFocus = () => {
     setShowEmojis(false);
-    // setShowOptions(false);
+    setShowOptions(false);
+    setFocus(0);
   };
 
   const onEmojiSelect = async (this_emoji: string) => {
@@ -85,29 +86,38 @@ export default function Message ({ data, sender_user_id, message, isCurrentUser,
         //   "user_id": sender_user_id, "emoji": this_emoji
         // }]);
         setReactions(new_reactions);
-        setShowEmojis(false);
-        setFocus(0);
+        resetFocus();
       }).catch((err) => {
         console.error(err);
-        setShowEmojis(false);
+        resetFocus();
       });
     } catch (err) {
       console.error(`On PUT Message ${data.id}:`, err);
     }
   }
 
-  const confirmSelectedOption = async (value: string) => {
-    setShowOptions(false);
-    if (value == 'delete') {
-      const res = await axios.delete(process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v1/conversations/${data.conversation_id}/messages/${data.id}`,
+  const selectOption = (value: string) => {
+    onSelectOption(data, value);
+    if (value == 'edit') {
+      setShowEmojis(false);
+      setShowOptions(false);
+    } else if (value == 'delete') {
+      console.log('delete');
+      /*
+      await axios.delete(process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v1/conversations/${data.conversation_id}/messages/${data.id}`,
         {
           headers: {
             'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword)
           },
         }
-      );
-      console.log('message delete res', res);
+      ).then((res) => {
+        console.log('message delete res', res);
+      }).catch((err) => {
+        console.error(err);
+      });
+      */
       // to do: update conversation state messages use .filter to remove the message.id from array
+      resetFocus();
     }
   }
 
@@ -148,17 +158,13 @@ export default function Message ({ data, sender_user_id, message, isCurrentUser,
           ]}>{convertDateTimeTo12HourTime(data.updated_at)}</Text>
         </View>
       )}
-      {/*showOptions && (
+      {(showOptions && (focus != 0 && focus == data.id)) && (
         <MessageOptions 
-          visible={showOptions} 
-          defaultSelected={0} 
+          show={showOptions} 
           options={options}
-          onConfirm={confirmSelectedOption}
-          onCancel={() => {
-            setShowOptions(false);
-          }}
+          onSelect={selectOption}
         />
-      )*/}
+      )}
     </View>
   );
 };
