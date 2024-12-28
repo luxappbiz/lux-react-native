@@ -278,7 +278,7 @@ export default function ProfileTab({navigation}:any) {
                 <Text style={styles.sellerTabLabel}>Sold</Text>
               </View>
             </View>
-            {userProfile ? userProfile.products.map((product:any, i:any) => {
+            {(userProfile && userProfile.products) ? userProfile.products.map((product:any, i:any) => {
               return (
                 <View style={[
                   styles.productItem,
