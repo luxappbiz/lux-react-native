@@ -1,6 +1,6 @@
-import { useEffect, useState, useContext, useCallback } from 'react';
+import { useEffect, useState, useContext, useCallback, useLayoutEffect } from 'react';
 import { useColorScheme, StyleSheet, Text, ScrollView, View, FlatList, Image, Pressable } from 'react-native';
-import { Button } from 'react-native-paper';
+import { IconButton } from 'react-native-paper';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import { UserContext } from '../context/user-context';
@@ -36,6 +36,27 @@ export default function MessagesTab({ navigation }:any) {
     getSellers();
   }, [showSellers]);
 
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      // title: res.data.name,
+      headerRight: () => {
+        return (
+          <IconButton
+            icon={!showSellers ? 'pencil' : 'cancel'}
+            color="white"
+            onPress={() => {
+              if (!showSellers) {
+                setShowSellers(true);
+              } else {
+                setShowSellers(false);
+              }
+            }}
+          />
+        );
+      },
+    });
+  }, [navigation, showSellers]);
+
   const getConversations = () => {
     const time = new Date().getTime();
     let api_url = process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/lux/v1/conversations?timestamp=' + time + '&user_id=' + _userContext.user.ID;
@@ -44,8 +65,11 @@ export default function MessagesTab({ navigation }:any) {
         'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword)
       },
     }).then((res) => {
-      // console.log(res.data);
+      console.log(res.data);
       setConversations(res.data.conversations);
+      if (res.data.conversations.length == 0) {
+        setShowSellers(true);
+      }
     }).catch((err) => {
       setErrorMsg('Error failed to load conversations.');
     }).finally(() => {
@@ -95,7 +119,7 @@ export default function MessagesTab({ navigation }:any) {
         {minHeight: '100%'}
       ]}
     >
-      <View style={{ marginBottom: 16 }}>
+      {/*<View style={{ marginBottom: 16 }}>
         {!showSellers ? (
           <Button onPress={() => {
               setShowSellers(true);
@@ -115,7 +139,7 @@ export default function MessagesTab({ navigation }:any) {
             Cancel Conversation
           </Button>
         )}
-      </View>
+      </View>*/}
       <ScrollView
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
@@ -144,7 +168,7 @@ export default function MessagesTab({ navigation }:any) {
           <View style={styles.conversationList}>
             {conversations.map((conversation, index) => {
               return (
-                <View key={index} style={{ marginBottom: 16 }}>
+                <View key={index} style={{ marginBottom: 8 }}>
                   <ConversationItem conversation={conversation} navigation={navigation}/>
                 </View>
               );

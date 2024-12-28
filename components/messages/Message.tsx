@@ -137,6 +137,7 @@ export default function Message ({ data, sender_user_id, message, isCurrentUser,
             ))}
           </View>
         )}
+        <View style={isCurrentUser ? styles.tailRight : styles.tailLeft} />
       </Pressable>
       {showTimestamp && (
         <View style={styles.timestampContainer}>
@@ -176,6 +177,7 @@ const styles = StyleSheet.create({
     marginVertical: 4,
   },
   bubble: {
+    position: 'relative',
     borderRadius: 20,
     paddingHorizontal: 16,
     paddingVertical: 8,
@@ -197,6 +199,28 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     alignSelf: 'flex-start',
     marginRight: 16,
+  },
+  tailRight: {
+    position: 'absolute',
+    width: 0,
+    height: 0,
+    borderTopWidth: 16,
+    borderTopColor: '#007AFF',
+    borderLeftWidth: 16,
+    borderLeftColor: 'transparent',
+    right: 0,
+    bottom: 0,
+  },
+  tailLeft: {
+    position: 'absolute',
+    width: 0,
+    height: 0,
+    borderTopWidth: 16,
+    borderTopColor: '#fff',
+    borderRightWidth: 16,
+    borderRightColor: 'transparent',
+    left: 0,
+    bottom: 0,
   },
   reactions: {
     flexDirection: 'row',

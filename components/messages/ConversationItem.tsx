@@ -1,11 +1,13 @@
 
 import { useColorScheme, StyleSheet, View, Text, Image, Pressable } from 'react-native';
+      import Ionicons from '@expo/vector-icons/Ionicons';
 
 export default function ConversationItem({ conversation, navigation }) {
   const theme = useColorScheme();
   function viewMessages() {
     navigation.navigate('ConversationScreen', {
       conversation_id: parseInt(conversation.id),
+      conversation: conversation,
     });
   }
 
@@ -13,17 +15,29 @@ export default function ConversationItem({ conversation, navigation }) {
     <Pressable style={[
       styles.item,
       (theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#ffffff' }),
+      { borderWidth: (conversation.messages_unread_count > 0 ? 2 : 1 ) },
     ]} onPress={viewMessages}>
       <Image
         style={styles.image}
         source={{ uri: conversation.image_url }}
       />
-      <View>
-        <Text style={[
-          styles.name,
-          { color: (theme == 'dark' ? '#ffffff' : '#000000') }
-        ]}>{conversation.name}</Text>
-        <Text style={{ color: (theme == 'dark' ? '#ffffff' : '#000000') }}>Updated {conversation.updated_at}</Text>
+      <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <View>
+          <Text style={[
+            { fontWeight: (conversation.messages_unread_count > 0 ? 'bold' : 'normal' ) },
+            styles.name,
+            { color: (theme == 'dark' ? '#ffffff' : '#000000') }
+          ]}>{conversation.name}</Text>
+          <Text style={[
+            { fontWeight: (conversation.messages_unread_count > 0 ? 'bold' : 'normal' ) },
+            { color: (theme == 'dark' ? '#ffffff' : '#000000') }
+          ]}>{conversation.updated_at}</Text>
+        </View>
+        {conversation.messages_unread_count > 0 && (
+          <View>
+            <Ionicons name="ellipse" style={{ fontSize: 16, color: '#007AFF' }}/>
+          </View>
+        )}
       </View>
     </Pressable>
   );
@@ -37,7 +51,6 @@ const styles = StyleSheet.create({
     padding: 8,
     borderRadius: 8,
     borderColor: '#d8d8d8',
-    borderWidth: 1,
   },
   image: {
     width: 64,
