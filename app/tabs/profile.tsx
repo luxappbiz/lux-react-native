@@ -270,7 +270,7 @@ export default function ProfileTab({navigation}:any) {
             </View>
             <View style={styles.sellerTabs}>
               <View style={styles.sellerTab}>
-                <Text style={styles.sellerTabValue}>{userProfile ? userProfile.products.length : 0}</Text>
+                <Text style={styles.sellerTabValue}>{userProfile?.products ? userProfile.products.length : 0}</Text>
                 <Text style={styles.sellerTabLabel}>Listed</Text>
               </View>
               <View style={styles.sellerTab}>

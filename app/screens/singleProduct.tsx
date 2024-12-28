@@ -55,7 +55,8 @@ export const SingleProductScreen = ({route, navigation}:Props) => {
   }, [favorites]);
 
   const getProduct = () => {
-    axios.get(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wc/v3/products/' + route.params?.id, {
+    const time = new Date().getTime();
+    axios.get(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wc/v3/products/' + route.params?.id + '?timestamp=' + time, {
       headers: {
         'Authorization': 'Basic ' + process.env.EXPO_PUBLIC_WOOCOMMERCE_AUTH_CODE
       }
@@ -132,6 +133,7 @@ export const SingleProductScreen = ({route, navigation}:Props) => {
                 ]}>
                   <Image 
                     source={require('@/assets/images/lux-logo.png')}
+                    // source={product.author.image_url}
                     resizeMode='contain' style={styles.sellerImage}
                   />
                   <View style={styles.sellerInfoConainer}>
@@ -152,6 +154,7 @@ export const SingleProductScreen = ({route, navigation}:Props) => {
                 <View style={styles.sellerInfo}>
                   <Image 
                     source={require('@/assets/images/lux-logo.png')}
+                    // source={product.author.image_url}
                     resizeMode='contain' style={styles.sellerImage}
                   />
                   <View style={styles.sellerInfoConainer}>
