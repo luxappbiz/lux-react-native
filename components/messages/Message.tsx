@@ -47,17 +47,33 @@ export default function Message ({ data, sender_user_id, message, isCurrentUser,
     // setShowOptions(false);
   };
 
-  const onEmojiSelect = async (value: string) => {
-    const new_reactions = JSON.stringify([
-      ...reactions,
-      {"user_id": sender_user_id, "emoji": value},
-    ]);
+  const onEmojiSelect = async (this_emoji: string) => {
+    let reaction_exists = false;
+    let new_reactions = [];
+    if (reactions.length > 0) {
+      new_reactions = reactions.map((reaction) => {
+        if (reaction.user_id == sender_user_id) {
+          reaction_exists = true;
+          return {
+            'user_id': sender_user_id,
+            'emoji': this_emoji
+          };
+        }
+        return reaction;
+      });
+    }
+    if (!reaction_exists) {
+      new_reactions = [
+        ...reactions,
+        {"user_id": sender_user_id, "emoji": this_emoji},
+      ];
+    }
     const api_url = process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v1/conversations/${data.conversation_id}/messages/${data.id}`;
     try {
       const res = axios.put(api_url,
         {
           "message": message,
-          "reactions": new_reactions,
+          "reactions": JSON.stringify(new_reactions),
         },
         {
           headers: {
@@ -65,9 +81,10 @@ export default function Message ({ data, sender_user_id, message, isCurrentUser,
           },
         }
       ).then((res) => {
-        setReactions((prevItems) => [...prevItems, {
-          "user_id": sender_user_id, "emoji": value
-        }]);
+        // setReactions((prevItems) => [...prevItems, {
+        //   "user_id": sender_user_id, "emoji": this_emoji
+        // }]);
+        setReactions(new_reactions);
         setShowEmojis(false);
         setFocus(0);
       }).catch((err) => {
