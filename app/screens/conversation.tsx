@@ -40,11 +40,11 @@ export default function ConversationScreen({route, navigation }) {
 
   // todo: fix this - doesnt really work
   useEffect(() => {
-    console.log('useEffect 3')
     // Scroll to the end of the list when the component mounts
     if (flatListRef.current) {
-      console.log('flatListRef.current.scrollToEnd')
-      flatListRef.current.scrollToEnd({ animated: true }); // this kinda works, not perfect
+      setTimeout(()=>{
+        flatListRef.current.scrollToEnd({ animated: true }); // this kinda works, not perfect
+      },100)
     }
   }, [messages]);
 
@@ -217,16 +217,14 @@ export default function ConversationScreen({route, navigation }) {
           onScroll={handleScroll}
         />
       )}
-      <ScrollView style={{ paddingBottom: 8 }}>
-        <CreateMessage handleCreate={onSendMessage} sending={sending}/>
-      </ScrollView>
+      <CreateMessage handleCreate={onSendMessage} sending={sending}/>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    flex:1,
   },
   loadingContainer: {
     flex: 1,
