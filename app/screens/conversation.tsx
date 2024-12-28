@@ -58,7 +58,7 @@ export default function ConversationScreen({route, navigation }) {
 
   useLayoutEffect(() => {
     navigation.setOptions({
-      // title: res.data.name,
+      title: route.params.conversation.name,
       headerRight: () => {
         return (
           <IconButton
