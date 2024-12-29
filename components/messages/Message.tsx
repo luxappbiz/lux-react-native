@@ -23,7 +23,7 @@ export default function Message ({ data, sender_user_id, message, isCurrentUser,
     { id: '3', label: 'Copy', value: 'copy' },
   ] : [
     { id: '3', label: 'Copy', value: 'copy' },
-    { id: '4', label: 'Mark Unread', value: 'mark_unread' },
+    // { id: '4', label: 'Mark Unread', value: 'mark_unread' },
   ];
 
   useEffect(() => {

@@ -1,6 +1,6 @@
 
 import { useState, useEffect, useContext, useCallback, useLayoutEffect, useRef } from 'react';
-import { useColorScheme, StyleSheet, ScrollView, View, Text, FlatList } from 'react-native';
+import { useColorScheme, StyleSheet, ScrollView, View, Text, FlatList, Clipboard } from 'react-native';
 import { IconButton } from 'react-native-paper';
 import axios from 'axios';
 import { UserContext } from '../context/user-context';
@@ -210,10 +210,11 @@ export default function ConversationScreen({route, navigation }) {
       });
       */
       // to do: update conversation state messages use .filter to remove the message.id from array
+    } else if (selectedValue == 'copy') {
+      Clipboard.setString(message_obj.message);
+      alert('Copied');
+      setFocus(0);
     }
-    /*
-    resetFocus();
-    */
   }
 
   return (
