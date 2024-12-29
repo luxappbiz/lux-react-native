@@ -1,6 +1,6 @@
 
 import { useState, useEffect, useContext, useCallback, useLayoutEffect, useRef } from 'react';
-import { useColorScheme, StyleSheet, ScrollView, View, Text, FlatList } from 'react-native';
+import { useColorScheme, StyleSheet, ScrollView, View, Text, FlatList, Clipboard } from 'react-native';
 import { IconButton } from 'react-native-paper';
 import axios from 'axios';
 import { UserContext } from '../context/user-context';
@@ -19,6 +19,8 @@ export default function ConversationScreen({route, navigation }) {
   const flatListRef = useRef(null);
   const [errorMsg, setErrorMsg] = useState('');
   const [focus, setFocus] = useState(0);
+  const [createMessageStr, setCreateMessageStr] = useState('');
+  const [editMessage, setEditMessage] = useState(null);
 
   useEffect(() => {
     // console.log('useEffect 1')
@@ -48,9 +50,15 @@ export default function ConversationScreen({route, navigation }) {
     }
   }, [messages]);
 
+  useEffect(() => {
+    if (editMessage == null) {
+      setFocus(0);
+    }
+  }, [editMessage]);
+
   useLayoutEffect(() => {
     navigation.setOptions({
-      title: route.params.conversation.name,
+      title: route.params.conversation ? route.params.conversation?.name : 'Conversation',
       headerRight: () => {
         return (
           <IconButton
@@ -105,7 +113,7 @@ export default function ConversationScreen({route, navigation }) {
         'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword)
       },
     }).then((res) => {
-      // console.log('getMessages', res.data);
+      console.log('getMessages', res.data);
       setMessages(res.data.messages);
       setErrorMsg('');
     }).catch((err) => {
@@ -181,6 +189,30 @@ export default function ConversationScreen({route, navigation }) {
     setFocus(0);
   }
 
+  const messageSelectOption = async (message_obj: any, selectedValue: any) => {
+    if (selectedValue == 'edit') {
+      setCreateMessageStr(message_obj.message);
+      setEditMessage(message_obj);
+    } else if (selectedValue == 'delete') {
+      await axios.delete(process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v1/conversations/${message_obj.conversation_id}/messages/${message_obj.id}`,
+        {
+          headers: {
+            'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword)
+          },
+        }
+      ).then((res) => {
+        const new_messages = messages.filter(message => parseInt(message.id) != parseInt(message_obj.id));
+        setMessages(new_messages);
+      }).catch((err) => {
+        console.error(err);
+      });
+    } else if (selectedValue == 'copy') {
+      Clipboard.setString(message_obj.message);
+      alert('Copied');
+      setFocus(0);
+    }
+  }
+
   return (
     <View style={[
       styles.container,
@@ -191,7 +223,12 @@ export default function ConversationScreen({route, navigation }) {
           <Text style={{ color: (theme == 'dark' ? '#ffffff' : '#000000') }}>Loading....</Text>
         </View>
       )}
-      {(!loading && messages.length > 0) && (
+      {(!loading && messages && messages.length == 0) && (
+        <View style={styles.loadingContainer}>
+          <Text style={{ color: (theme == 'dark' ? '#ffffff' : '#000000') }}>No messages yet...</Text>
+        </View>
+      )}
+      {(!loading && messages && messages.length > 0) && (
         <FlatList
           ref={flatListRef}
           data={messages}
@@ -208,6 +245,7 @@ export default function ConversationScreen({route, navigation }) {
                 showTimestamp={showTimestamp}
                 focus={focus}
                 setFocus={setFocus}
+                onSelectOption={messageSelectOption}
               />
             );
           }}
@@ -217,14 +255,20 @@ export default function ConversationScreen({route, navigation }) {
           onScroll={handleScroll}
         />
       )}
-      <CreateMessage handleCreate={onSendMessage} sending={sending}/>
+      <CreateMessage 
+        handleCreate={onSendMessage} 
+        sending={sending} 
+        defaultMessageStr={createMessageStr} 
+        editMessage={editMessage} 
+        setEditMessage={setEditMessage}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex:1,
+    flex: 1,
   },
   loadingContainer: {
     flex: 1,

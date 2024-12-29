@@ -1,6 +1,6 @@
 
 import { useColorScheme, StyleSheet, View, Text, Image, Pressable } from 'react-native';
-      import Ionicons from '@expo/vector-icons/Ionicons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 
 export default function ConversationItem({ conversation, navigation }) {
   const theme = useColorScheme();

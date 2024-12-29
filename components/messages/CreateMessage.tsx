@@ -1,9 +1,15 @@
-import { useState } from 'react';
-import { useColorScheme, View, TextInput, Button, StyleSheet } from 'react-native';
+import { useState, useEffect } from 'react';
+import { useColorScheme, View, TextInput, Text, StyleSheet } from 'react-native';
+import { Button } from 'react-native-paper';
+import Ionicons from '@expo/vector-icons/Ionicons';
 
-const CreateMessage = ({ handleCreate, sending }) => {
+const CreateMessage = ({ handleCreate, sending, defaultMessageStr, editMessage = null, setEditMessage }) => {
   const theme = useColorScheme();
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState(defaultMessageStr);
+
+  useEffect(() => {
+    setMessage(defaultMessageStr);
+  }, [defaultMessageStr]);
 
   const handleSendMessage = () => {
     if (message.trim() === '') return;
@@ -11,40 +17,58 @@ const CreateMessage = ({ handleCreate, sending }) => {
     setMessage('');
   };
 
+  const onCancelEditMessage = () => {
+    setEditMessage(null);
+    setMessage('');
+  }
+
   return (
     <View style={[
       styles.container,
       theme === 'dark' ? {backgroundColor: '#000000'} : {backgroundColor: '#ffffff'},
     ]}>
-      <TextInput
-        style={[
-          styles.input,
-          theme === 'dark' ? {color: '#ffffff'} : {color: '#000000'},
-        ]}
-        value={message}
-        onChangeText={setMessage}
-        placeholder="Start typing..."
-        multiline={true}
-      />
-      <Button 
-        title={sending ? 'Sending' : 'Send'} 
-        onPress={handleSendMessage} 
-        disabled={(!message.trim().length) || sending} 
-        style={(theme === 'dark' ? {color: '#ffffff'} : {color: '#000000'})}
-      />
+      {(editMessage && (editMessage != null)) && (
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+          <View style={{ flexDirection: 'column' }}>
+            <Text style={{ color: '#007AFF' }}>Editing Message {editMessage.id}</Text>
+            <Text>{editMessage.message}</Text>
+          </View>
+          <Ionicons name="close-outline" style={{ fontSize: 16, color: '#007AFF' }} onPress={onCancelEditMessage}/>
+        </View>
+      )}
+      <View style={styles.inputContainer}>
+        <TextInput
+          style={[
+            styles.input,
+            { color: (theme === 'dark' ? '#ffffff' : '#000000') },
+          ]}
+          value={message}
+          onChangeText={setMessage}
+          placeholder="Start typing..."
+          multiline={true}
+        />
+        <Button 
+          onPress={handleSendMessage} 
+          disabled={(!message.trim().length) || sending} 
+          style={{ color: (theme === 'dark' ? '#ffffff' : '#000000') }}
+          mode="outlined"
+        >{sending ? 'Sending' : 'Send'}</Button>
+      </View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingTop: 8,
-    paddingHorizontal: 8,
+    flexDirection: 'column',
+    padding: 8,
     paddingBottom: 24,
     borderTopWidth: 1,
     borderTopColor: '#ccc',
+  },
+  inputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
     columnGap: 8,
   },
   input: {
