@@ -18,7 +18,7 @@ export default function Message ({ data, sender_user_id, message, isCurrentUser,
 
   const emojis = ['❤️', '👍', '👎', '😂', '😀', '😍', '😢', '👋', '🙏', '‼️', '💯', '️‍🔥'];
   const options = isCurrentUser ? [
-    { id: '1', label: 'Edit', value: 'edit' },
+    // { id: '1', label: 'Edit', value: 'edit' },
     { id: '2', label: 'Delete', value: 'delete' },
     { id: '3', label: 'Copy', value: 'copy' },
   ] : [
