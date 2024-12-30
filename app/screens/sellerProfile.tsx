@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, useLayoutEffect } from 'react';
+import { useCallback, useEffect, useState, useLayoutEffect, useContext } from 'react';
 import { RootStackParamList } from '@/constants/RootStackParamList';
 import { ProductCardStyles } from '@/constants/RootStyles';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -9,6 +9,7 @@ import { ActivityIndicator, Text, IconButton } from 'react-native-paper';
 import ProfileProductCard from '@/components/ProfileProductCard';
 import SkeletonLoader from '@/components/SkeletonLoader';
 import { RefreshControl } from 'react-native-gesture-handler';
+import { UserContext } from '../context/user-context';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'SellerProfileScreen'>;
 
@@ -16,6 +17,7 @@ export default function SellerProfileScreen({route, navigation}:Props) {
   const [user, setUser] = useState({}) as any;
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(true);
+  const _userContext = useContext(UserContext);
 
   useEffect(() => {
     getUser();
@@ -43,7 +45,11 @@ export default function SellerProfileScreen({route, navigation}:Props) {
 
   const getUser = () => {
     setLoading(true)
-    axios.get(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wp/v2/users/' + route.params.id).then((res) => {
+    axios.get(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wp/v2/users/' + route.params.id, {
+      headers: {
+        'Authorization': 'Basic ' + btoa(_userContext?.user?.user_login + ":" + _userContext?.userApplicationPassword)
+      },
+    }).then((res) => {
       setUser(res.data);
       navigation.setOptions({ title: res.data.name });
     }).catch((err) => {

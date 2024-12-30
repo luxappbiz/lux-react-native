@@ -49,13 +49,21 @@ export default function ProfileTab({navigation}:any) {
     navigationOptions();
   }, [editProfileShow]);
 
+  useEffect(()=>{
+    setSellerName(user?.user?.display_name)
+  }, [user])
+
   async function loadUserData() {
     if (!user) {
       return;
     }
     const userId = user.ID;
     const time = new Date().getTime();
-    axios.get(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wp/v2/users/' + userId + '?timestamp=' + time).then((res) => {
+    axios.get(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wp/v2/users/me?timestamp=' + time, {
+      headers: {
+        'Authorization': 'Basic ' + btoa(user.user_login + ":" + userApplicationPassword)
+      },
+    }).then((res) => {
       console.log(res.data);
       if (res.data) {
         setUserProfile(res.data);
@@ -161,6 +169,8 @@ export default function ProfileTab({navigation}:any) {
   }
 
   if (editProfileShow) {
+    console.log({avatarURL})
+
     return (
       <View style={[
         (theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#f2f2f2' }),
@@ -169,7 +179,7 @@ export default function ProfileTab({navigation}:any) {
         }
       ]}>
         <Pressable onPress={selectImage}>
-          {(avatarURL) ? (
+          {(avatarURL && avatarURL.uri) ? (
             <>
               {loadingProfileImage && (
                 <SkeletonLoader
@@ -188,7 +198,7 @@ export default function ProfileTab({navigation}:any) {
                 }} 
                 source={avatarURL}
                 onLoadStart={()=>{
-                  setLoadingProfileImage(true)
+                  setLoadingProfileImage(avatarURL.uri != null)
                 }}
                 onLoadEnd={()=>{
                   setLoadingProfileImage(false)
@@ -203,7 +213,7 @@ export default function ProfileTab({navigation}:any) {
             </View>
           )}
         </Pressable>
-        {avatarURL && (
+        {(avatarURL && avatarURL.uri) && (
           <Button 
             icon='close'
             style={{
@@ -218,7 +228,8 @@ export default function ProfileTab({navigation}:any) {
         <View style={{ marginBottom: 16 }}>
           <TextInput
             label="Seller Name"
-            value={user.display_name}
+            defaultValue={user.display_name}
+            value={sellerName}
             onChangeText={(value) => setSellerName(value)}
             style={(theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight)}
             placeholderTextColor="#000000"

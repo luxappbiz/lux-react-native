@@ -25,6 +25,7 @@ export default function AccountSettingsScreen({route, navigation}:Props) {
   const [newPasswordVisible, setNewPasswordVisible] = useState(false);
   const [confirmNewPassword, setConfirmNewPassword] = useState('');
   const [confirmNewPasswordVisible, setConfirmNewPasswordVisible] = useState(false);
+  const _userContext = useContext(UserContext);
 
   useEffect(() => {
     loadUserData();
@@ -41,7 +42,11 @@ export default function AccountSettingsScreen({route, navigation}:Props) {
     //     'Authorization': 'Basic ' + process.env.EXPO_PUBLIC_WOOCOMMERCE_AUTH_CODE
     //   }
     // }
-    axios.get(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wp/v2/users/' + userId).then((res) => {
+    axios.get(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wp/v2/users/me', {
+      headers: {
+        'Authorization': 'Basic ' + btoa(_userContext?.user?.user_login + ":" + _userContext?.userApplicationPassword)
+      },
+    }).then((res) => {
       console.log('loadUserData', res.data)
       if (res.data) {
         setFirstName(res.data.name);
@@ -113,7 +118,7 @@ export default function AccountSettingsScreen({route, navigation}:Props) {
         return;
       }
       setUserApplicationPassword(validate_password_response.data.application_password);
-      const password_update_response = await axios.post(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wp/v2/users/'+_user.ID,{
+      const password_update_response = await axios.post(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wp/v2/users/me',{
         "password": newPassword,
       }, {
         headers: {

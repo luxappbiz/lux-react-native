@@ -1,14 +1,16 @@
 
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Button, Card, Divider, TextInput } from 'react-native-paper';
 import axios from 'axios';
+import { UserContext } from '../context/user-context';
 
 export default function ProfileTab({navigation}:any) {
   const [user, setUser] = useState({});
   const [userLoaded, setUserLoaded] = useState(true);
   const [userUpdating, setUserUpdating] = useState(false);
+  const _userContext = useContext(UserContext);
 
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -34,7 +36,11 @@ export default function ProfileTab({navigation}:any) {
     //     'Authorization': 'Basic ' + process.env.EXPO_PUBLIC_WOOCOMMERCE_AUTH_CODE
     //   }
     // }
-    axios.get(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wp/v2/users/' + userId,).then((res) => {
+    axios.get(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wp/v2/users/me', {
+      headers: {
+        'Authorization': 'Basic ' + btoa(_userContext?.user?.user_login + ":" + _userContext?.userApplicationPassword)
+      },
+    }).then((res) => {
       console.log('loadUserData', res.data)
       if (res.data) {
         setUser(res.data);
@@ -108,7 +114,7 @@ export default function ProfileTab({navigation}:any) {
         return;
       }
       AsyncStorage.setItem('_user_application_password', validate_password_response.data.application_password)
-      const password_update_response = await axios.post(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wp/v2/users/'+_user.ID,{
+      const password_update_response = await axios.post(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wp/v2/users/me',{
         "password": newPassword,
       }, {
         headers: {
