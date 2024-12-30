@@ -2,7 +2,7 @@
 // import { useState } from 'react';
 import { Pressable, View, FlatList, TouchableOpacity, Text, StyleSheet } from 'react-native';
 
-const MessageEmojis = ({ showEmojis, emojis, handleSelect }) => {
+const MessageEmojis = ({ showEmojis, emojis, handleSelect, myEmoji }) => {
   // const theme = useColorScheme();
 
   function onHandleSelect(value) {
@@ -19,7 +19,13 @@ const MessageEmojis = ({ showEmojis, emojis, handleSelect }) => {
           horizontal
           data={emojis}
           renderItem={({ item }) => (
-            <Pressable style={styles.emojiItem} onPress={() => { onHandleSelect(item); }}>
+            <Pressable style={[
+                styles.emojiItem,
+                (myEmoji != null && myEmoji == item ? styles.emojiItemDisabled : styles.emojiItemNotDisabled),
+              ]} 
+              onPress={() => { onHandleSelect(item); }} 
+              disabled={myEmoji == item}
+            >
               <Text>{item}</Text>
             </Pressable>
           )}
@@ -45,5 +51,8 @@ const styles = StyleSheet.create({
   },
   emojiItem: {
     padding: 8,
+  },
+  emojiItemDisabled: {
+    opacity: 0.5,
   },
 });

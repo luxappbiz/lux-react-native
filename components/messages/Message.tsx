@@ -8,12 +8,14 @@ import MessageOptions from '@/components/messages/MessageOptions';
 
 import { convertDateTimeTo12HourTime } from '@/constants/Utilities';
 
-export default function Message ({ data, sender_user_id, message, isCurrentUser, showTimestamp, focus, setFocus, onSelectOption }) {
+export default function Message ({ data, sender_user_id, message, currentUserID, showTimestamp, focus, setFocus, onSelectOption }) {
   const theme = useColorScheme();
   const _userContext = useContext(UserContext);
   const [showOptions, setShowOptions] = useState(false);
   const [showEmojis, setShowEmojis] = useState(false);
   const [reactions, setReactions] = useState([]);
+  const [myReaction, setMyReaction] = useState(null);
+  const isCurrentUser = data.user_id == currentUserID;
   const textStyle = isCurrentUser ? styles.currentUserText : styles.otherUserText;
 
   const emojis = ['❤️', '👍', '👎', '😂', '😀', '😍', '😢', '👋', '🙏', '‼️', '💯', '️‍🔥'];
@@ -35,6 +37,11 @@ export default function Message ({ data, sender_user_id, message, isCurrentUser,
       console.error('Failed to parse JSON:', err);
     }
   }, []);
+
+  useEffect(() => {
+    const temp_my_reaction = reactions.find(reaction => reaction.user_id == currentUserID);
+    setMyReaction(temp_my_reaction ? temp_my_reaction.emoji : null);
+  }, [reactions]);
 
   const handleLongPress = () => {
     setFocus(data.id);
@@ -86,6 +93,7 @@ export default function Message ({ data, sender_user_id, message, isCurrentUser,
         //   "user_id": sender_user_id, "emoji": this_emoji
         // }]);
         setReactions(new_reactions);
+        // setMyReaction(this_emoji);
         resetFocus();
       }).catch((err) => {
         console.error(err);
@@ -102,21 +110,6 @@ export default function Message ({ data, sender_user_id, message, isCurrentUser,
       setShowEmojis(false);
       setShowOptions(false);
     } else if (value == 'delete') {
-      console.log('delete');
-      /*
-      await axios.delete(process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v1/conversations/${data.conversation_id}/messages/${data.id}`,
-        {
-          headers: {
-            'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword)
-          },
-        }
-      ).then((res) => {
-        console.log('message delete res', res);
-      }).catch((err) => {
-        console.error(err);
-      });
-      */
-      // to do: update conversation state messages use .filter to remove the message.id from array
       resetFocus();
     }
   }
@@ -125,9 +118,10 @@ export default function Message ({ data, sender_user_id, message, isCurrentUser,
     <View style={[
       (!showTimestamp ? styles.bubbleContainer : styles.bubbleContainerTimestamp), 
       { alignItems: isCurrentUser ? 'flex-end' : 'flex-start' },
+      (reactions.length > 0 ? styles.bubbleHasReaction : styles.bubbleNoReaction),
     ]}>
       {(showEmojis && (focus != 0 && focus == data.id)) && (
-        <MessageEmojis showEmojis={showEmojis} emojis={emojis} handleSelect={onEmojiSelect}/>
+        <MessageEmojis showEmojis={showEmojis} emojis={emojis} handleSelect={onEmojiSelect} myEmoji={myReaction}/>
       )}
       <Pressable style={[
         styles.bubble,
@@ -172,7 +166,7 @@ export default function Message ({ data, sender_user_id, message, isCurrentUser,
 const styles = StyleSheet.create({
   bubbleContainer: {
     flex: 1,
-    marginVertical: 4,
+    marginBottom: 4,
   },
   bubbleContainerTimestamp: {
     flex: 1,
@@ -180,7 +174,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     columnGap: 16,
-    marginVertical: 4,
+    marginBottom: 16,
   },
   bubble: {
     position: 'relative',
@@ -206,6 +200,9 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     marginRight: 16,
   },
+  bubbleHasReaction: {
+    marginBottom: 24,
+  },
   tailRight: {
     position: 'absolute',
     width: 0,
@@ -229,20 +226,23 @@ const styles = StyleSheet.create({
     bottom: 0,
   },
   reactions: {
+    position: 'absolute',
     flexDirection: 'row',
     columnGap: 4,
-    marginTop: 4,
+    left: 16,
+    bottom: -20,
   },
   reaction: {
     padding: 4,
     borderRadius: '50%',
-    backgroundColor: 'rgba(255, 255, 255, 0.5)',
   },
   currentUserReaction: {
-    backgroundColor: 'rgba(255, 255, 255, 0.5)',    
+    backgroundColor: 'rgba(255, 255, 255, 0.5)',
+    backgroundColor: '#fff',
   },
   otherUserReaction: {
-    backgroundColor: 'rgba(0, 122, 255, 0.5)',    
+    // backgroundColor: 'rgba(0, 122, 255, 0.5)',
+    backgroundColor: '#007AFF',
   },
   currentUserText: {
     color: 'white',

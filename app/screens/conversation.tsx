@@ -241,7 +241,8 @@ export default function ConversationScreen({route, navigation }) {
                 data={item}
                 sender_user_id={item.user_id} 
                 message={item.message} 
-                isCurrentUser={_userContext.user.ID == item.user_id}
+                // isCurrentUser={_userContext.user.ID == item.user_id}
+                currentUserID={_userContext.user.ID}
                 showTimestamp={showTimestamp}
                 focus={focus}
                 setFocus={setFocus}
