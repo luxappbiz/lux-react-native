@@ -61,7 +61,7 @@ export const SingleProductScreen = ({route, navigation}:Props) => {
         'Authorization': 'Basic ' + process.env.EXPO_PUBLIC_WOOCOMMERCE_AUTH_CODE
       }
     }).then((res) => {
-      // console.log(res.data);
+      // console.log(res.data.author);
       setProduct(res.data);
       setLoading(false);
       navigation.setOptions({ title: res.data.name });
@@ -132,8 +132,7 @@ export const SingleProductScreen = ({route, navigation}:Props) => {
                   { border: (theme == 'dark' ? '#fff' : '#d8d8d8')},
                 ]}>
                   <Image 
-                    source={require('@/assets/images/lux-logo.png')}
-                    // source={product.author.image_url}
+                    source={{ uri: product.author.image_url }}
                     resizeMode='contain' style={styles.sellerImage}
                   />
                   <View style={styles.sellerInfoConainer}>
@@ -153,8 +152,7 @@ export const SingleProductScreen = ({route, navigation}:Props) => {
               ) : (
                 <View style={styles.sellerInfo}>
                   <Image 
-                    source={require('@/assets/images/lux-logo.png')}
-                    // source={product.author.image_url}
+                    source={{ uri: product.author.image_url }}
                     resizeMode='contain' style={styles.sellerImage}
                   />
                   <View style={styles.sellerInfoConainer}>
