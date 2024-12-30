@@ -91,12 +91,13 @@ export default function ProfileTab({navigation}:any) {
   }
 
   const handleDeleteProduct = async (product_id: any) => {
+    setLoading(true);
     axios.delete(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wc/v3/products/' + product_id, {
       headers: {
         'Authorization': 'Basic ' + btoa(user.user_login + ":" + userApplicationPassword)
       },
     }).then(() => {
-      setLoading(false);      
+      loadUserData();
     }).catch((err) => {
       console.error(err);
     });
