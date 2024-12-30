@@ -59,6 +59,8 @@ export default function HomeTab({navigation}:any) {
   }, [orderBy, order, category]);
 
   const onRefresh = useCallback(() => {
+    currentPage.current = 1
+    hasNextPage.current = true;
     setRefreshing(true);
   }, []);
 
@@ -106,11 +108,11 @@ export default function HomeTab({navigation}:any) {
   }
 
   function handleSearch() {
+    currentPage.current = 1
+    hasNextPage.current = true;
     setLoading(true)
     setOrderBy('');
     setOrder('desc');
-    currentPage.current = 1
-    hasNextPage.current = true;
     getProducts(true);
   }
 
