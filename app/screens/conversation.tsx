@@ -1,6 +1,6 @@
 
-import { useState, useEffect, useContext, useCallback, useLayoutEffect, useRef } from 'react';
-import { useColorScheme, StyleSheet, ScrollView, View, Text, FlatList, Clipboard } from 'react-native';
+import React, { useState, useEffect, useContext, useCallback, useLayoutEffect, useRef } from 'react';
+import { useColorScheme, StyleSheet, ScrollView, View, Text, FlatList, Clipboard, KeyboardAvoidingView, Platform, Animated, Keyboard } from 'react-native';
 import { IconButton } from 'react-native-paper';
 import axios from 'axios';
 import { UserContext } from '../context/user-context';
@@ -21,6 +21,7 @@ export default function ConversationScreen({route, navigation }) {
   const [focus, setFocus] = useState(0);
   const [createMessageStr, setCreateMessageStr] = useState('');
   const [editMessage, setEditMessage] = useState(null);
+  const keyboardHeight = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     // console.log('useEffect 1')
@@ -46,7 +47,7 @@ export default function ConversationScreen({route, navigation }) {
     if (flatListRef.current) {
       setTimeout(()=>{
         flatListRef.current.scrollToEnd({ animated: true }); // this kinda works, not perfect
-      },100)
+      }, 100)
     }
   }, [messages]);
 
@@ -113,7 +114,6 @@ export default function ConversationScreen({route, navigation }) {
         'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword)
       },
     }).then((res) => {
-      console.log('getMessages', res.data);
       setMessages(res.data.messages);
       setErrorMsg('');
     }).catch((err) => {
@@ -213,10 +213,49 @@ export default function ConversationScreen({route, navigation }) {
     }
   }
 
+  useEffect(() => {
+    const keyboardWillShow = (event) => {
+      Animated.parallel([
+        Animated.timing(keyboardHeight, {
+          duration: event.duration || 300, // Default duration if not provided
+          toValue: event.endCoordinates.height,
+          useNativeDriver: false, // Cannot use native driver for layout animations
+        }),
+      ]).start();
+      if (flatListRef.current) {
+        setTimeout(()=>{
+          flatListRef.current.scrollToEnd({ animated: true }); // this kinda works, not perfect
+        },200)
+      }
+    };
+
+    const keyboardWillHide = (event) => {
+      Animated.parallel([
+        Animated.timing(keyboardHeight, {
+          duration: event.duration || 300,
+          toValue: 0,
+          useNativeDriver: false,
+        }),
+      ]).start();
+    };
+
+    const keyboardWillShowSub = Keyboard.addListener('keyboardWillShow', keyboardWillShow);
+    const keyboardWillHideSub = Keyboard.addListener('keyboardWillHide', keyboardWillHide);
+
+    return () => {
+      keyboardWillShowSub.remove();
+      keyboardWillHideSub.remove();
+    };
+  }, [keyboardHeight]);
+
   return (
-    <View style={[
+    <Animated.View 
+    style={[
       styles.container,
-      (theme == 'dark' ? { backgroundColor: '#080808' } : { backgroundColor: '#f2f2f2' }),
+      {
+        backgroundColor: (theme == 'dark' ? '#080808' :'#f2f2f2'),
+        paddingBottom: keyboardHeight
+      }
     ]}>
       {loading && (
         <View style={styles.loadingContainer}>
@@ -253,7 +292,10 @@ export default function ConversationScreen({route, navigation }) {
           keyExtractor={item => item.id.toString()}
           contentContainerStyle={styles.messagesList}
           // inverted // Show newest messages at the bottom
+          style={styles.messagesContainerList}
           onScroll={handleScroll}
+          onContentSizeChange={() => flatListRef?.current?.scrollToEnd({animated: true})}
+          onLayout={() => flatListRef?.current?.scrollToEnd({animated: true})}       
         />
       )}
       <CreateMessage 
@@ -263,7 +305,7 @@ export default function ConversationScreen({route, navigation }) {
         editMessage={editMessage} 
         setEditMessage={setEditMessage}
       />
-    </View>
+    </Animated.View>
   );
 }
 
@@ -275,6 +317,9 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  messagesContainerList: {
+    flex: 1,
   },
   messagesList: {
     padding: 16,
