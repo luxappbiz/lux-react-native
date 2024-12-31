@@ -33,13 +33,15 @@ export default function HomeTab({navigation}:any) {
   ];
 
   useEffect(() => {
-    if (_userContext.userToken) {
-      getProducts();
-      return
-    }
     navigation.replace('Login');
     return;
   }, []);
+
+  useEffect(() => {
+    if (_userContext.user && _userContext.user.user_login && !_userContext.userApplicationPassword) {
+      getProducts();
+    }
+  }, [_userContext]);
 
   useEffect(() => {
     if (refreshing) {
@@ -66,6 +68,9 @@ export default function HomeTab({navigation}:any) {
 
 
   const getProducts = (resetProducts = false) => {
+    if (!_userContext.user || !_userContext.user.user_login || !_userContext.userApplicationPassword) {
+      return
+    }
     let api_url = process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wc/v3/products?status=publish';
     if (orderBy !== '') {
       api_url += '&orderby=' + orderBy;
