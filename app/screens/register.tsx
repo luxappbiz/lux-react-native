@@ -1,4 +1,4 @@
-import { StyleSheet, Image, ImageBackground, ImageStyle, Pressable, StyleProp, View, Text, TextStyle, useColorScheme, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
+import { StyleSheet, Image, ImageBackground, ImageStyle, Pressable, StyleProp, View, Text, TextStyle, useColorScheme, ScrollView, KeyboardAvoidingView, Platform, Dimensions } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '@/constants/RootStackParamList';
 import { useContext, useEffect, useState } from 'react';
@@ -14,6 +14,8 @@ import { ThemeStyles } from '@/constants/Theme';
 import { UserContext } from '../context/user-context';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Register'>;
+
+const { height } = Dimensions.get('window');
 
 export default function RegisterScreen({navigation}:Props) {
   const theme = useColorScheme();
@@ -94,104 +96,105 @@ export default function RegisterScreen({navigation}:Props) {
   }
   
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
       <ImageBackground
         source={(theme == 'dark' ? require('@/assets/images/black-marble-gold-accents.jpeg') : require('@/assets/images/white-marble-gold-accents.jpeg'))}
         resizeMode="cover" // Or "contain" to fit the image within the view
+        style={styles.imageBackground}
       >
-      <ScrollView
-        style={(theme == 'dark' ? PageDarkStyle : PageLightStyle)}>
-        <Text style={(theme == 'dark' ? HeadingStyle : HeadingStyleDark)}>LUX</Text>
-        <Image 
-          source={require('@/assets/images/lux-logo.png')}
-          resizeMode='contain'
-          style={styles.logo}
-        />
-        <View
-          style={{
-            marginHorizontal: 16,
-        }}>
-          <View style={{ marginBottom: 16 }}>
-            <TextInput
-              onChangeText={(value) => {
-                const formatted_value = value.toLowerCase().replace(/\s/g, '');
-                setEmail(formatted_value); 
-              }}
-              value={email}
-              label='Email Address'
-              style={(theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight)}
-              placeholderTextColor="#000000"
-            />
-            {(errorMsg !== '' && errorMsg.includes('already exists')) && (
-              <Text style={styles.instructions}>Email address already exists, use a different email or login.</Text>
-            )}
-          </View>
-          <TextInput
-            onChangeText={setPassword}
-            secureTextEntry={!passwordVisible}
-            value={password}
-            label='Password'
-            placeholderTextColor="#000000"
-            style={[
-              (theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight),
-              { marginBottom: 16 }
-            ]}
-            right={
-              <TextInput.Icon 
-                icon={passwordVisible ? 'eye' : 'eye-off'}
-                onPress={()=>{
-                  setPasswordVisible((!passwordVisible))
-                }}
-              />}
+        <ScrollView
+          style={(theme == 'dark' ? PageDarkStyle : PageLightStyle)}>
+          <Text style={(theme == 'dark' ? HeadingStyle : HeadingStyleDark)}>LUX</Text>
+          <Image 
+            source={require('@/assets/images/lux-logo.png')}
+            resizeMode='contain'
+            style={styles.logo}
           />
-          <View style={{ marginBottom: 16 }}>
+          <View
+            style={{
+              marginHorizontal: 16,
+          }}>
+            <View style={{ marginBottom: 16 }}>
+              <TextInput
+                onChangeText={(value) => {
+                  const formatted_value = value.toLowerCase().replace(/\s/g, '');
+                  setEmail(formatted_value); 
+                }}
+                value={email}
+                label='Email Address'
+                style={(theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight)}
+                placeholderTextColor="#000000"
+              />
+              {(errorMsg !== '' && errorMsg.includes('already exists')) && (
+                <Text style={styles.instructions}>Email address already exists, use a different email or login.</Text>
+              )}
+            </View>
             <TextInput
-              onChangeText={setConfirmPassword}
-              secureTextEntry={!confirmPasswordVisible}
-              value={confirmPassword}
-              label='Confirm Password'
+              onChangeText={setPassword}
+              secureTextEntry={!passwordVisible}
+              value={password}
+              label='Password'
               placeholderTextColor="#000000"
-              style={(theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight)}
+              style={[
+                (theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight),
+                { marginBottom: 16 }
+              ]}
               right={
                 <TextInput.Icon 
-                  icon={confirmPasswordVisible ? 'eye' : 'eye-off'}
+                  icon={passwordVisible ? 'eye' : 'eye-off'}
                   onPress={()=>{
-                    setConfirmPasswordVisible((!confirmPasswordVisible))
+                    setPasswordVisible((!passwordVisible))
                   }}
                 />}
             />
-            {(password != confirmPassword) && (
-              <Text style={styles.instructions}>Passwords must match.</Text>
-            )}
+            <View style={{ marginBottom: 16 }}>
+              <TextInput
+                onChangeText={setConfirmPassword}
+                secureTextEntry={!confirmPasswordVisible}
+                value={confirmPassword}
+                label='Confirm Password'
+                placeholderTextColor="#000000"
+                style={(theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight)}
+                right={
+                  <TextInput.Icon 
+                    icon={confirmPasswordVisible ? 'eye' : 'eye-off'}
+                    onPress={()=>{
+                      setConfirmPasswordVisible((!confirmPasswordVisible))
+                    }}
+                  />}
+              />
+              {(password != confirmPassword) && (
+                <Text style={styles.instructions}>Passwords must match.</Text>
+              )}
+            </View>
           </View>
-        </View>
-        <View style={{
-            margin: 16,
-          }}>
-          <Button 
-            mode="contained" 
-            onPress={() => onRegister()}
-            loading={loading}
-            disabled={loading || !formValid}>
-            Register
-          </Button>
-        </View>
-        <Text style={{ textAlign: 'center', marginBottom: 16 }}>or</Text>
-        <View
-          style={{
-            marginHorizontal: 16,
-          }}>
-          <Button 
-            mode="outlined" 
-            onPress={() => navigation.navigate('Login')}
-            style={(theme == 'dark' ? ThemeStyles.buttonOutlineWhite : ThemeStyles.buttonOutlineBlack)}
-          >
-            Login
-          </Button>
-        </View>
-        <Text style={{ textAlign: 'center', marginVertical: 16 }}>2024 &copy; LUX App</Text>
-      </ScrollView>
-    </ImageBackground>
+          <View style={{
+              margin: 16,
+            }}>
+            <Button 
+              mode="contained" 
+              onPress={() => onRegister()}
+              loading={loading}
+              disabled={loading || !formValid}>
+              Register
+            </Button>
+          </View>
+          <Text style={{ textAlign: 'center', marginBottom: 16 }}>or</Text>
+          <View
+            style={{
+              marginHorizontal: 16,
+            }}>
+            <Button 
+              mode="outlined" 
+              onPress={() => navigation.navigate('Login')}
+              style={(theme == 'dark' ? ThemeStyles.buttonOutlineWhite : ThemeStyles.buttonOutlineBlack)}
+            >
+              Login
+            </Button>
+          </View>
+          <Text style={{ textAlign: 'center', marginVertical: 16 }}>2024 &copy; LUX App</Text>
+        </ScrollView>
+      </ImageBackground>
     </KeyboardAvoidingView>
   );
 }
@@ -218,6 +221,11 @@ const HeadingStyleDark:TextStyle = {
 }
 
 const styles = StyleSheet.create({
+  imageBackground: {
+    flex: 1,
+    width: '100%',
+    height: height,
+  },
   logo: {
     width: "100%",
     height: 128,

@@ -1,6 +1,6 @@
 
 import { useContext, useEffect, useState } from 'react';
-import { useColorScheme, StyleSheet, Image, ImageBackground, ImageStyle, Pressable, Text, TextStyle, View, Linking } from 'react-native';
+import { useColorScheme, StyleSheet, Image, ImageBackground, ImageStyle, Pressable, Text, TextStyle, View, Linking, Dimensions } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '@/constants/RootStackParamList';
 import * as Font from 'expo-font';
@@ -15,6 +15,8 @@ import { ThemeStyles } from '@/constants/Theme';
 import { UserContext } from '../context/user-context';
 
 import ExternalWebLink from '@/components/ExternalWebLink';
+
+const { height } = Dimensions.get('window');
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Login'>;
 
@@ -74,97 +76,103 @@ export default function LoginScreen({navigation}:Props) {
   }
 
   return (
-    <ImageBackground
-      source={(theme == 'dark' ? require('@/assets/images/black-marble-gold-accents.jpeg') : require('@/assets/images/white-marble-gold-accents.jpeg'))}
-      resizeMode="cover" // Or "contain" to fit the image within the view
-    >
-      <View
-        style={(theme == 'dark' ? PageDarkStyle : PageLightStyle)}>
-          <Text style={(theme == 'dark' ? HeadingStyle : HeadingStyleDark)}>LUX</Text>
-          <Image 
-            source={require('@/assets/images/lux-logo.png')}
-            resizeMode='contain'
-            style={styles.logo}
-          />
-        <View style={{ marginHorizontal: 16 }}>
-          <TextInput
-            onChangeText={onLoginChange}
-            value={login}
-            label='Username or Email Address'
-            style={[
-              (theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight),
-              { marginBottom: 16 },
-            ]}
-            placeholderTextColor="#000000"
-          />
-          <TextInput
-            onChangeText={onPasswordChange}
-            secureTextEntry={!passwordVisible}
-            value={password}
-            label='Password'
-            style={[
-              (theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight),
-              { marginBottom: 16 },
-            ]}
-            placeholderTextColor="#000000"
-            right={
-              <TextInput.Icon 
-                icon={passwordVisible ? 'eye' : 'eye-off'}
-                onPress={()=>{
-                  setPasswordVisible((!passwordVisible))
-                }}
-              />
-            }
-          />
-        </View>
-        <Button 
-          mode="contained" 
-          onPress={() => onLogin()}
-          loading={loading}
-          disabled={loading}
-          // style={{
-          //   backgroundColor: '#000000',
-          //   margin: 16,
-          //   marginTop: 0
-          // }}
-          style={[
-            ThemeStyles.buttonLight, 
-            { marginHorizontal: 16, marginBottom: 16, }
-          ]}
-        >
-          Login
-        </Button>
-        {/*
-        <Button 
-          mode="text" 
-          onPress={() => navigation.navigate('LostPassword')}
-        >
-          Forgot Password?
-        </Button>
-        */}
-        <View style={{ marginBottom: 16 }}>
-          <ExternalWebLink url="https://luxapp.biz/wp-login.php?action=lostpassword" text="Forgot Password"/>
-        </View>
-        <Text style={[
-            (theme == 'dark' ? ThemeStyles.textWhite : ThemeStyles.textBlack),
-            { textAlign: 'center', marginBottom: 16 }
-          ]}
-        >or</Text>
+    <View style={{ flex: 1 }}>
+      <ImageBackground
+        source={(theme == 'dark' ? require('@/assets/images/black-marble-gold-accents.jpeg') : require('@/assets/images/white-marble-gold-accents.jpeg'))}
+        resizeMode="cover" // Or "contain" to fit the image within the view
+        style={styles.imageBackground}
+      >
         <View
-          style={{
-            marginHorizontal: 16,
-          }}>
+          style={[
+            styles.container,
+            (theme == 'dark' ? PageDarkStyle : PageLightStyle)
+          ]}>
+            <Text style={(theme == 'dark' ? HeadingStyle : HeadingStyleDark)}>LUX</Text>
+            <Image 
+              source={require('@/assets/images/lux-logo.png')}
+              resizeMode='contain'
+              style={styles.logo}
+            />
+          <View style={{ marginHorizontal: 16 }}>
+            <TextInput
+              onChangeText={onLoginChange}
+              value={login}
+              label='Username or Email Address'
+              style={[
+                (theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight),
+                { marginBottom: 16 },
+              ]}
+              placeholderTextColor="#000000"
+            />
+            <TextInput
+              onChangeText={onPasswordChange}
+              secureTextEntry={!passwordVisible}
+              value={password}
+              label='Password'
+              style={[
+                (theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight),
+                { marginBottom: 16 },
+              ]}
+              placeholderTextColor="#000000"
+              right={
+                <TextInput.Icon 
+                  icon={passwordVisible ? 'eye' : 'eye-off'}
+                  onPress={()=>{
+                    setPasswordVisible((!passwordVisible))
+                  }}
+                />
+              }
+            />
+          </View>
           <Button 
-            mode="outlined" 
-            onPress={() => navigation.navigate('Register')}
-            style={(theme == 'dark' ? ThemeStyles.buttonOutlineWhite : ThemeStyles.buttonOutlineBlack)}
+            mode="contained" 
+            onPress={() => onLogin()}
+            loading={loading}
+            disabled={loading}
+            // style={{
+            //   backgroundColor: '#000000',
+            //   margin: 16,
+            //   marginTop: 0
+            // }}
+            style={[
+              ThemeStyles.buttonLight, 
+              { marginHorizontal: 16, marginBottom: 16, }
+            ]}
           >
-            Register
+            Login
           </Button>
+          {/*
+          <Button 
+            mode="text" 
+            onPress={() => navigation.navigate('LostPassword')}
+          >
+            Forgot Password?
+          </Button>
+          */}
+          <View style={{ marginBottom: 16 }}>
+            <ExternalWebLink url="https://luxapp.biz/wp-login.php?action=lostpassword" text="Forgot Password"/>
+          </View>
+          <Text style={[
+              (theme == 'dark' ? ThemeStyles.textWhite : ThemeStyles.textBlack),
+              { textAlign: 'center', marginBottom: 16 }
+            ]}
+          >or</Text>
+          <View
+            style={{
+              marginHorizontal: 16,
+            }}>
+            <Button 
+              mode="outlined" 
+              onPress={() => navigation.navigate('Register')}
+              style={(theme == 'dark' ? ThemeStyles.buttonOutlineWhite : ThemeStyles.buttonOutlineBlack)}
+            >
+              Register
+            </Button>
+          </View>
+          <Text style={{ textAlign: 'center', marginVertical: 16 }}>2024 &copy; LUX App</Text>
         </View>
-        <Text style={{ textAlign: 'center', marginVertical: 16 }}>2024 &copy; LUX App</Text>
-      </View>
-    </ImageBackground>
+      </ImageBackground>
+    </View>
   );
 }
 
@@ -190,6 +198,15 @@ const HeadingStyleDark:TextStyle = {
 }
 
 const styles = StyleSheet.create({
+  imageBackground: {
+    flex: 1,
+    width: '100%',
+    height: height,
+  },
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+  },
   logo: {
     width: "100%",
     height: 128,

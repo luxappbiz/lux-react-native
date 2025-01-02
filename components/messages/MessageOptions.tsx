@@ -38,6 +38,7 @@ const styles = StyleSheet.create({
   },
   optionItem: {
     padding: 8,
-    borderBottom: 1,
+    borderBottomWidth: 1,
+    borderBottomColor: '#888',
   },
 });
