@@ -252,7 +252,10 @@ export default function ProfileTab({navigation}:any) {
     <View 
       style={[
         (theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#f2f2f2' }),
-        {minHeight: "100%"}
+        {
+          minHeight: "100%",
+          flex:1
+        }
       ]}>
       <ScrollView 
         style={styles.productsList}
@@ -397,7 +400,6 @@ const styles = StyleSheet.create({
   productsList: {
     marginVertical: 8,
     marginHorizontal: 8,
-    marginBottom: 96,
   },
   productItem: {
     ...ProductCardStyles.card,
