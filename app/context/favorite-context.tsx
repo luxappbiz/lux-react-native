@@ -8,5 +8,5 @@ export const FavoriteContext = createContext({
   addFavorite: (product_id:any)=>{},
   getFavorites: ()=>{}, 
   removeFavorite: (product_id:any)=>{},
-  onFavoriteRefresh: useCallback(()=>{}, [])
+  onFavoriteRefresh: ()=>{}
 });

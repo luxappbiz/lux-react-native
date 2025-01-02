@@ -2,14 +2,31 @@ on:
   push:
     branches:    
       - main
-
-name: Publish Child Theme
+      
+name: Build and Publish App
 jobs:
   FTP-Deploy-Action:
     name: FTP-Deploy-Action
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@main
+    
+    - name: Use Node.js 20.15.0
+      uses: actions/setup-node@v3
+      with:
+        node-version: 20.15.0
+        
+    - name: Build Project
+      run: |
+        npm install
+        npm run web-build
+      env:
+        CI: false
+        EXPO_PUBLIC_API_BASE_URL: ${{ vars.EXPO_PUBLIC_API_BASE_URL }}
+        EXPO_PUBLIC_WOOCOMMERCE_AUTH_CODE: ${{ vars.EXPO_PUBLIC_WOOCOMMERCE_AUTH_CODE }}
+        
+    - name: List output files
+      run: ls ./build/
 
     - name: FTP-Deploy-Action
       uses: SamKirkland/FTP-Deploy-Action@4.3.2
@@ -18,3 +35,4 @@ jobs:
         username: ${{ secrets.FTP_USERNAME }}
         password: ${{ secrets.FTP_PASSWORD }}
         server-dir: '/app.luxapp.biz/'
+        local-dir: './dist/'
