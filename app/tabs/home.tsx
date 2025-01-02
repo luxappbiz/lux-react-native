@@ -181,7 +181,10 @@ export default function HomeTab({navigation}:any) {
   return (
     <View style={[
       (theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#f2f2f2' }),
-      {minHeight:"100%"}
+      {
+        minHeight:"100%",
+        flex:1
+      }
     ]}>
       <View
         style={[
@@ -299,7 +302,7 @@ const styles = StyleSheet.create({
   },
   productsList: {
     marginHorizontal: 8,
-    marginBottom: 96,
+    // marginBottom: 96,
   },
   resultsText: {
     fontSize: 12,

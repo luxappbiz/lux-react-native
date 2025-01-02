@@ -72,6 +72,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 20,
     overflow: 'hidden',
+    flex: 1
   },
   dropdownButton: {
     flexDirection: "row",
