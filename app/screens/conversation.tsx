@@ -24,7 +24,6 @@ export default function ConversationScreen({route, navigation }) {
   const keyboardHeight = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    // console.log('useEffect 1')
     if (route.params.conversation_id == null) {
       // Create Conversation
       createConversation(); // if Conversation already exists it returns Conversation ID
@@ -34,14 +33,14 @@ export default function ConversationScreen({route, navigation }) {
   }, []);
 
   useEffect(() => {
-    // console.log('useEffect 2')
     if (conversationID == null) {
       return
     }
     getMessages(); // Get Messages & Mark Unread Messages as Read
   }, [conversationID]);
 
-  // todo: fix this - doesnt really work
+  /*
+   * todo: fix this - doesnt really work
   useEffect(() => {
     // Scroll to the end of the list when the component mounts
     if (flatListRef.current) {
@@ -50,6 +49,7 @@ export default function ConversationScreen({route, navigation }) {
       }, 100)
     }
   }, [messages]);
+  */
 
   useEffect(() => {
     if (editMessage == null) {
@@ -60,6 +60,7 @@ export default function ConversationScreen({route, navigation }) {
   useLayoutEffect(() => {
     navigation.setOptions({
       title: route.params.conversation ? route.params.conversation?.name : 'Conversation',
+      /*
       headerRight: () => {
         return (
           <IconButton
@@ -75,8 +76,11 @@ export default function ConversationScreen({route, navigation }) {
           />
         );
       },
+      */
     });
-  }, [navigation, showTimestamp]);
+  }, [navigation, 
+    // showTimestamp
+  ]);
 
   const createConversation = async () => {
     try {
@@ -278,11 +282,8 @@ export default function ConversationScreen({route, navigation }) {
             return (
               <Message 
                 data={item}
-                sender_user_id={item.user_id} 
                 message={item.message} 
-                // isCurrentUser={_userContext.user.ID == item.user_id}
                 currentUserID={_userContext.user.ID}
-                showTimestamp={showTimestamp}
                 focus={focus}
                 setFocus={setFocus}
                 onSelectOption={messageSelectOption}

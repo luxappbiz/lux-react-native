@@ -8,7 +8,7 @@ import MessageOptions from '@/components/messages/MessageOptions';
 
 import { convertDateTimeTo12HourTime } from '@/constants/Utilities';
 
-export default function Message ({ data, sender_user_id, message, currentUserID, showTimestamp, focus, setFocus, onSelectOption }) {
+export default function Message ({ data, message, currentUserID, focus, setFocus, onSelectOption }) {
   const theme = useColorScheme();
   const _userContext = useContext(UserContext);
   const [showOptions, setShowOptions] = useState(false);
@@ -56,29 +56,32 @@ export default function Message ({ data, sender_user_id, message, currentUserID,
   };
 
   const onEmojiSelect = async (this_emoji: string) => {
-    let reaction_exists = false;
     let new_reactions = [];
-    if (reactions.length > 0) {
-      new_reactions = reactions.map((reaction) => {
-        if (reaction.user_id == sender_user_id) {
-          reaction_exists = true;
-          return {
-            'user_id': sender_user_id,
-            'emoji': this_emoji
-          };
-        }
-        return reaction;
-      });
-    }
-    if (!reaction_exists) {
+    if (reactions.length == 0) {
       new_reactions = [
-        ...reactions,
-        {"user_id": sender_user_id, "emoji": this_emoji},
+        {"user_id": currentUserID, "emoji": this_emoji},
       ];
+    } else if (reactions.length > 0) {
+      let user_has_existing_reaction = false;
+      // Update existing user reaction if exists
+      reactions.map((reaction) => {
+        if (reaction.user_id == currentUserID) {
+          reaction.emoji = this_emoji;
+          user_has_existing_reaction = true;
+        }
+      });
+      if (user_has_existing_reaction) {
+        new_reactions = reactions
+      } else {
+        new_reactions = [
+          ...reactions,
+          {"user_id": currentUserID, "emoji": this_emoji},
+        ];
+      }
     }
     const api_url = process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v1/conversations/${data.conversation_id}/messages/${data.id}`;
     try {
-      const res = axios.put(api_url,
+      axios.put(api_url,
         {
           "message": message,
           "reactions": JSON.stringify(new_reactions),
@@ -89,9 +92,6 @@ export default function Message ({ data, sender_user_id, message, currentUserID,
           },
         }
       ).then((res) => {
-        // setReactions((prevItems) => [...prevItems, {
-        //   "user_id": sender_user_id, "emoji": this_emoji
-        // }]);
         setReactions(new_reactions);
         // setMyReaction(this_emoji);
         resetFocus();
@@ -116,7 +116,7 @@ export default function Message ({ data, sender_user_id, message, currentUserID,
 
   return (
     <View style={[
-      (!showTimestamp ? styles.bubbleContainer : styles.bubbleContainerTimestamp), 
+      // (!showTimestamp ? styles.bubbleContainer : styles.bubbleContainerTimestamp), 
       { alignItems: isCurrentUser ? 'flex-end' : 'flex-start' },
       (reactions.length > 0 ? styles.bubbleHasReaction : styles.bubbleNoReaction),
     ]}>
@@ -143,7 +143,7 @@ export default function Message ({ data, sender_user_id, message, currentUserID,
         )}
         <View style={isCurrentUser ? styles.tailRight : styles.tailLeft} />
       </Pressable>
-      {showTimestamp && (
+      {/*showTimestamp && (
         <View style={styles.timestampContainer}>
           <Text style={[
             styles.timestampText,
@@ -151,7 +151,7 @@ export default function Message ({ data, sender_user_id, message, currentUserID,
             { color: (theme == 'dark' ? '#fff' : '#000') }
           ]}>{convertDateTimeTo12HourTime(data.updated_at)}</Text>
         </View>
-      )}
+      )*/}
       {(showOptions && (focus != 0 && focus == data.id)) && (
         <MessageOptions 
           show={showOptions} 
