@@ -49,7 +49,14 @@ export default function AccountSettingsScreen({route, navigation}:Props) {
     }).then((res) => {
       console.log('loadUserData', res.data)
       if (res.data) {
-        setFirstName(res.data.name);
+        if (res.data.first_name) {
+          setFirstName(res.data.first_name);
+        } else {
+          setFirstName(res.data.name);
+        }
+        if (res.data.last_name) {
+          setLastName(res.data.last_name);
+        }
         setEmail(res.data.info.email);
       }
       // setLastName(res.data.last_name) // to do
@@ -166,7 +173,10 @@ export default function AccountSettingsScreen({route, navigation}:Props) {
           label="Email"
           keyboardType="email-address"
           value={email}
-          onChangeText={setEmail}
+          onChangeText={(value) => {
+            const formatted_value = value.toLowerCase().replace(/\s/g, '');
+            setEmail(formatted_value); 
+          }}
           autoCapitalize="none"
           autoCorrect={false}
           textContentType="emailAddress" // Helps autofill on iOS

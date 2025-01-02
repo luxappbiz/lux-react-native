@@ -113,7 +113,10 @@ export default function RegisterScreen({navigation}:Props) {
         }}>
           <View style={{ marginBottom: 16 }}>
             <TextInput
-              onChangeText={setEmail}
+              onChangeText={(value) => {
+                const formatted_value = value.toLowerCase().replace(/\s/g, '');
+                setEmail(formatted_value); 
+              }}
               value={email}
               label='Email Address'
               style={(theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight)}

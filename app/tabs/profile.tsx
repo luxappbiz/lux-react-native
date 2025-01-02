@@ -34,6 +34,7 @@ export default function ProfileTab({navigation}:any) {
   const [confirmModalShow, setConfirmModalShow] = useState(false);
   const [productIDToDelete, setProductIDToDelete] = useState(null);
   const [soldCount, setSoldCount] = useState(0);
+  const [listingStatus, setListingStatus] = useState('all');
 
   // const onRefresh = useCallback(() => {
   //   setRefreshing(true);
@@ -284,16 +285,44 @@ export default function ProfileTab({navigation}:any) {
               )*/}
             </View>
             <View style={styles.sellerTabs}>
-              <View style={styles.sellerTab}>
-                <Text style={styles.sellerTabValue}>{userProfile?.products ? userProfile.products.length : 0}</Text>
-                <Text style={styles.sellerTabLabel}>Listed</Text>
-              </View>
-              <View style={styles.sellerTab}>
-                <Text style={styles.sellerTabValue}>{userProfile ? soldCount : 0}</Text>
-                <Text style={styles.sellerTabLabel}>Sold</Text>
-              </View>
+              <Button mode="outlined" buttonColor="#fff" onPress={() => {
+                setListingStatus('all');
+              }} style={{ borderRadius: 4 }} 
+                disabled={listingStatus == 'all'}>
+                <View>
+                  <Text style={styles.sellerTabValue}>{userProfile?.products ? userProfile.products.length : 0}</Text>
+                  <Text style={styles.sellerTabLabel}>All</Text>
+                </View>
+              </Button>
+              {/*
+                * To Do: Only listed products
+              <Button mode="outlined" buttonColor="#fff" onPress={() => {
+                setListingStatus('all');
+              }} 
+                disabled={listingStatus == 'listed'}>
+                <View>
+                  <Text style={styles.sellerTabValue}>{userProfile?.products ? userProfile.products.length : 0}</Text>
+                  <Text style={styles.sellerTabLabel}>Listed</Text>
+                </View>
+              </Button>
+              */}
+              <Button mode="outlined" buttonColor="#fff" onPress={() => {
+                setListingStatus('sold');
+              }} 
+                style={{ borderRadius: 4 }}
+                disabled={listingStatus == 'sold'}>
+                <View>
+                  <Text style={styles.sellerTabValue}>{userProfile ? soldCount : 0}</Text>
+                  <Text style={styles.sellerTabLabel}>Sold</Text>
+                </View>
+              </Button>
             </View>
             {(userProfile && userProfile.products) ? userProfile.products.map((product:any, i:any) => {
+              if (listingStatus == 'sold' && product.stock_status != 'outofstock') {
+                return null;
+              }
+              if (listingStatus != 'all') {
+              }
               return (
                 <View style={[
                   styles.productItem,
@@ -379,15 +408,13 @@ const styles = StyleSheet.create({
     columnGap: 16,
     borderTopWidth: 1,
     borderTopColor: 'gray',
+    paddingVertical: 4,
     borderBottomWidth: 1,
     borderBottomColor: 'gray',
     marginBottom: 8,
   },
   sellerTab: {
     textAlign: "center",
-    alignItems: "center",
-    justifyContent: "center",
-    padding: 8,
   },
   sellerTabValue: {
     textAlign: "center",
@@ -398,8 +425,9 @@ const styles = StyleSheet.create({
     color: "gray",
   },
   productsList: {
-    marginVertical: 8,
+    marginTop: 8,
     marginHorizontal: 8,
+    marginBottom: 96,
   },
   productItem: {
     ...ProductCardStyles.card,

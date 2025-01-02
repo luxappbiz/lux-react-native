@@ -189,9 +189,9 @@ export default function ConversationScreen({route, navigation }) {
     }
   }, [conversationID]);
 
-  const handleScroll = () => {
-    setFocus(0);
-  }
+  // const handleScroll = () => {
+  //   setFocus(0);
+  // }
 
   const messageSelectOption = async (message_obj: any, selectedValue: any) => {
     if (selectedValue == 'edit') {
@@ -294,7 +294,7 @@ export default function ConversationScreen({route, navigation }) {
           contentContainerStyle={styles.messagesList}
           // inverted // Show newest messages at the bottom
           style={styles.messagesContainerList}
-          onScroll={handleScroll}
+          // onScroll={handleScroll}
           onContentSizeChange={() => flatListRef?.current?.scrollToEnd({animated: true})}
           onLayout={() => flatListRef?.current?.scrollToEnd({animated: true})}       
         />

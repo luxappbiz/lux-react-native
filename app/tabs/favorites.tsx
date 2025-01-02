@@ -30,6 +30,11 @@ export default function FavoritesTab({navigation}:any) {
             ))}
           </View>
         )}
+        {(!loadingFavorite && favorites.length == 0) && (
+          <View style={styles.emptyContainer}>
+            <Text style={{ color: (theme == 'dark' ? '#ffffff' : '#000000') }}>No favorites yet...</Text>
+          </View>
+        )}
         {(!loadingFavorite && favorites) && Array.from(Object.entries(favorites)).map((entry) => {
           const [key, product]:any = entry;
           return (
@@ -68,6 +73,11 @@ export default function FavoritesTab({navigation}:any) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   productsList: {
     marginTop: 8,
