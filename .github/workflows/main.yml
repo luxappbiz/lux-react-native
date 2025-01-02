@@ -34,5 +34,5 @@ jobs:
         server: ${{ secrets.FTP_SERVER }}
         username: ${{ secrets.FTP_USERNAME }}
         password: ${{ secrets.FTP_PASSWORD }}
-        server-dir: '/app.luxapp.biz/'
+        server-dir: '/app.luxapp.biz/public_html'
         local-dir: './dist/'
