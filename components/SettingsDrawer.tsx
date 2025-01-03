@@ -1,75 +1,75 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createDrawerNavigator, DrawerContentScrollView, DrawerItem } from '@react-navigation/drawer';
+import { StyleSheet, View, useColorScheme, Image } from 'react-native';
 import { Button, List, Text } from 'react-native-paper';
-import { StyleSheet, View, useColorScheme } from 'react-native';
 import { useContext } from 'react';
 import { UserContext } from '@/app/context/user-context';
 import { useNavigation } from 'expo-router';
 
 export default function SettingsDrawer({}:any) {
   const theme = useColorScheme();
-  const version = "0.0.22";
+  const version = "0.0.23";
   const RootNavigation = useNavigation();
   const { userToken, isUserLoading, setUser, setUserToken, setUserApplicationPassword } = useContext(UserContext);
 
   return (
     <DrawerContentScrollView
-      style={(theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#f2f2f2' })}
+      style={{ flex: 1, height: '100%', backgroundColor: (theme == 'dark' ? '#000000' : '#f2f2f2') }}
     >
-      <List.Section style={styles.settingsDrawer}>
-        <List.Item
-          title="Create Product"
-          style={styles.listItem}
-          onPress={ async () => {
-            RootNavigation.navigate("CreateProductScreen")
-          }}
-          left={() => <List.Icon icon="plus" />}
-        />
-        {/*
-          * Disable Chat Menu item for now
-        <List.Item
-          title="Chats"
-          style={styles.listItem}
-          onPress={ async () => {
-            setDrawerOpen(false)
-            RootNavigation.navigate("ChatsScreen")
-          }}
-          left={() => <List.Icon icon="chat-outline" />}
-        />
-        */}
-        <List.Item
-          title="Settings"
-          style={styles.listItem}
-          onPress={ async () => {
-            // setDrawerOpen(false)
-            RootNavigation.navigate("AccountSettingsScreen")
-          }}
-          left={() => <List.Icon icon="cog" />}
-        />
-        <List.Item
-          title="Log Out"
-          style={styles.listItem}
-          onPress={ async () => {
-            await AsyncStorage.clear()
-            // setDrawerOpen(false)
-            await setUser(null)
-            await setUserToken(null)
-            await setUserApplicationPassword(null)
-            // RootNavigation.navigate("Login")
-          }}
-          left={() => <List.Icon icon="logout" />}
-        />
-      </List.Section>
-      <View style={styles.settingsDrawerFooter}>
-        {/*
-        <Image 
-          source={require('@/assets/images/lux-logo.png')}
-          resizeMode='contain'
-          style={styles.logo}
-        />
-        */}
-        <Text>2024 &copy; LUX App</Text>
-        <Text>Version {version}</Text>
+      <View style={{ flex: 1, height: '100%', justifyContent: 'space-between', alignItems: 'stretch' }}>
+        <List.Section style={styles.settingsDrawer}>
+          <List.Item
+            title="Create Product"
+            style={styles.listItem}
+            onPress={ async () => {
+              RootNavigation.navigate("CreateProductScreen")
+            }}
+            left={() => <List.Icon icon="plus" />}
+          />
+          {/*
+            * Disable Chat Menu item for now
+          <List.Item
+            title="Chats"
+            style={styles.listItem}
+            onPress={ async () => {
+              setDrawerOpen(false)
+              RootNavigation.navigate("ChatsScreen")
+            }}
+            left={() => <List.Icon icon="chat-outline" />}
+          />
+          */}
+          <List.Item
+            title="Settings"
+            style={styles.listItem}
+            onPress={ async () => {
+              // setDrawerOpen(false)
+              RootNavigation.navigate("AccountSettingsScreen")
+            }}
+            left={() => <List.Icon icon="cog" />}
+          />
+          <List.Item
+            title="Log Out"
+            style={styles.listItem}
+            onPress={ async () => {
+              await AsyncStorage.clear()
+              // setDrawerOpen(false)
+              await setUser(null)
+              await setUserToken(null)
+              await setUserApplicationPassword(null)
+              // RootNavigation.navigate("Login")
+            }}
+            left={() => <List.Icon icon="logout" />}
+          />
+        </List.Section>
+        <View style={styles.settingsDrawerFooter}>
+          <Image 
+            source={require('@/assets/images/lux-logo.png')}
+            resizeMode='contain'
+            style={styles.logo}
+          />
+          <Text>2024 &copy; LUX App</Text>
+          <Text>Version {version}</Text>
+        </View>        
       </View>
     </DrawerContentScrollView>
   );
@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
   },
   logo: {
     width: "100%",
-    height: 128,
+    height: 64,
     alignSelf: 'center',
   },
 });

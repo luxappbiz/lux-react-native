@@ -19,10 +19,10 @@ export default function ProductCard ({ product }: any) {
       (theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#ffffff' }),
       (theme == 'dark' ? { borderColor: '#ffffff' } : { borderColor: '#888' }),
     ]}>
-      {(product.images && product?.images.length) && (
+      {(product.images && product?.images.length > 0) && (
         <ProductImageComponent url={product?.images[0]}/>
       )}
-      {(!(product.images && product?.images.length) && (product.gallery_image_urls && product?.gallery_image_urls.length)) && (
+      {(!(product.images && product?.images.length > 0) && (product.gallery_image_urls && product?.gallery_image_urls.length)) && (
         <ProductImageComponent url={product?.gallery_image_urls[0]}/>
       )}
       <View style={ProductCardStyles.cardBody}>

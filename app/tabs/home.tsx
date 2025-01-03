@@ -66,12 +66,12 @@ export default function HomeTab({navigation}:any) {
     setRefreshing(true);
   }, []);
 
-
   const getProducts = (resetProducts = false) => {
     if (!_userContext.user || !_userContext.user.user_login || !_userContext.userApplicationPassword) {
       return
     }
-    let api_url = process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wc/v3/products?status=publish';
+    // Exclude membership product id : 482
+    let api_url = process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wc/v3/products?status=publish&exclude=482';
     if (orderBy !== '') {
       api_url += '&orderby=' + orderBy;
     }
@@ -101,15 +101,23 @@ export default function HomeTab({navigation}:any) {
           ...products,
           ...temp_products
         ]);
+        stopLoading();
       } else {
         setProducts(temp_products);
+        stopLoading();
       }
     }).catch((err) => {
-      alert('Error unable to load products.')
-    }).finally(()=>{
-      setLoading(false);
-      setRefreshing(false)
+      alert('Error unable to load products.');
+      stopLoading();
     })
+    // .finally(()=>{
+    //   stopLoading();
+    // });
+  }
+
+  function stopLoading() {
+    setLoading(false);
+    setRefreshing(false);
   }
 
   function handleSearch() {
@@ -250,7 +258,7 @@ export default function HomeTab({navigation}:any) {
           >{results_text}</Text>
         </View>
       )}
-      {!(loading && products.length) && (
+      {!(loading && products.length > 0) && (
         <FlatList
           data={products}
           renderItem={renderItem}
