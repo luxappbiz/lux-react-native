@@ -1,5 +1,5 @@
 {
-  "name": "lux-app",
+  "name": "lux",
   "main": "expo-router/entry",
   "version": "0.0.23",
   "scripts": {
