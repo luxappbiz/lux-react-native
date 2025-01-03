@@ -48,6 +48,15 @@ export default function SettingsDrawer({}:any) {
             left={() => <List.Icon icon="cog" />}
           />
           <List.Item
+            title="Support"
+            style={styles.listItem}
+            onPress={ async () => {
+              // setDrawerOpen(false)
+              RootNavigation.navigate("SupportScreen")
+            }}
+            left={() => <List.Icon icon="help-circle" />}
+          />
+          <List.Item
             title="Log Out"
             style={styles.listItem}
             onPress={ async () => {

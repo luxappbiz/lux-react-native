@@ -19,6 +19,7 @@ import { useContext } from 'react'
 import { UserContext } from './context/user-context'
 import FavoriteProvider from './providers/favourites-provider'
 import HomeScreen from './screens/home'
+import SupportScreen from './screens/support'
 
 export const Routes = ({ colorScheme }: any) => {
   const Stack = createNativeStackNavigator<RootStackParamList>()
@@ -113,6 +114,14 @@ export const Routes = ({ colorScheme }: any) => {
           title: 'Conversation',
           headerTitleAlign: 'center',
         })}
+      />
+      <Stack.Screen
+        name='SupportScreen'
+        component={SupportScreen}
+        options={{
+          title: 'Support',
+          headerTitleAlign: 'center',
+        }}
       />
     </RoutesContainer>
   )
