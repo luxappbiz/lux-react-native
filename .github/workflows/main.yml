@@ -36,3 +36,7 @@ jobs:
         password: ${{ secrets.FTP_PASSWORD }}
         server-dir: '/app.luxapp.biz/public_html'
         local-dir: './dist/'
+        exclude: |
+          **/.git*
+          **/.git*/**
+          fileToExclude.txt
