@@ -62,9 +62,9 @@ export default function SettingsDrawer({}:any) {
             onPress={ async () => {
               await AsyncStorage.clear()
               // setDrawerOpen(false)
-              await setUser(null)
-              await setUserToken(null)
-              await setUserApplicationPassword(null)
+              await setUser(null);
+              await setUserToken(null);
+              await setUserApplicationPassword(null);
               // RootNavigation.navigate("Login")
             }}
             left={() => <List.Icon icon="logout" />}
