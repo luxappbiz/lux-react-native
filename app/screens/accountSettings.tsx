@@ -86,10 +86,10 @@ export default function AccountSettingsScreen({route, navigation}:Props) {
       setFirstName(res.data.first_name);
       setLastName(res.data.last_name);
     }).catch(err=>{
-      console.log(err)
-      alert('Error!!. Unable to update user information. Please check your internet and try again')
+      console.log(err);
+      alert('Error, unable to update user information.');
     }).finally(()=>{
-      setUserUpdating(false)
+      setUserUpdating(false);
     })
   }
 
