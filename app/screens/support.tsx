@@ -10,6 +10,7 @@ import { ThemeStyles } from '@/constants/Theme';
 import { UserContext } from '../context/user-context';
 
 import ConfirmModal from '@/components/ConfirmModal';
+import { getCurrentDateTime } from '@/constants/Utilities';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'AccountSettingsScreen'>;
 
@@ -59,20 +60,23 @@ export default function SupportScreen({route, navigation}:Props) {
     Linking.openURL('https://luxapp.biz/support').catch(err => console.error('An error occurred', err));
   };
 
-  const handleDeleteAccount = async (user_id: any) => {
+  const handleDeleteAccount = (user_id: any) => {
     setLoading(true);
-    // axios.delete(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wc/v3/products/' + product_id, {
-    //   headers: {
-    //     'Authorization': 'Basic ' + btoa(user.user_login + ":" + userApplicationPassword)
-    //   },
-    // }).then(() => {
-      await AsyncStorage.clear()
-      await setUser(null);
-      await setUserToken(null);
-      await setUserApplicationPassword(null);
-    // }).catch((err) => {
-    //   console.error(err);
-    // });
+    axios.post(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wp/v2/users/me', {
+      'data_deletion_requested_at' : getCurrentDateTime,
+    },
+    {
+      headers: {
+        'Authorization': 'Basic ' + btoa(_userContext?.user?.user_login + ":" + _userContext?.userApplicationPassword)
+      },
+    }).then(() => {
+      AsyncStorage.clear()
+      setUser(null);
+      setUserToken(null);
+      setUserApplicationPassword(null);
+    }).catch((err) => {
+      console.error(err);
+    });
   }
 
   if (loading) {
@@ -103,9 +107,9 @@ export default function SupportScreen({route, navigation}:Props) {
       <ConfirmModal 
         text="Are you sure you want to delete this your account?" 
         visible={confirmModalShow} 
-        onConfirm={async () => {
+        onConfirm={() => {
           setConfirmModalShow(false);
-          await handleDeleteAccount(_userContext.user.ID);
+          handleDeleteAccount(_userContext.user.ID);
         }}
         onCancel={() => {
           setConfirmModalShow(false);

@@ -6,7 +6,7 @@ import { UserContext } from '../../app/context/user-context';
 import MessageEmojis from '@/components/messages/MessageEmojis';
 import MessageOptions from '@/components/messages/MessageOptions';
 
-import { convertDateTimeTo12HourTime } from '@/constants/Utilities';
+// import { convertDateTimeTo12HourTime } from '@/constants/Utilities';
 
 export default function Message ({ data, message, currentUserID, focus, setFocus, onSelectOption }) {
   const theme = useColorScheme();
