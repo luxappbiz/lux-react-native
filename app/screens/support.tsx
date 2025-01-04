@@ -56,7 +56,6 @@ export default function SupportScreen({route, navigation}:Props) {
   }
 
   const handleSupportButtonPress = () => {
-    alert('do something 1')
     Linking.openURL('https://luxapp.biz/support').catch(err => console.error('An error occurred', err));
   };
 
