@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, TextInput, StyleSheet, TouchableOpacity, Text, Pressable } from 'react-native';
+import { View, TextInput, StyleSheet, Text, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 const Search = ({ onSearch , searchText, setSearchText }) => {
@@ -12,15 +12,16 @@ const Search = ({ onSearch , searchText, setSearchText }) => {
   return (
     <View style={styles.container}>
       <View style={styles.searchContainer}>
-        {searchText ? (
+        {searchText && (
           <Pressable onPress={clearSearch}>
-            <Ionicons name="close" size={24} color="#888" style={styles.searchIcon} />            
+            <Ionicons name="close" size={24} color="#888" />            
           </Pressable>
-        ) : (
-          <Ionicons name="search" size={24} color="#888" style={styles.searchIcon} />
         )}
         <TextInput
-          style={styles.searchInput}
+          style={[
+            styles.searchInput,
+            { paddingLeft: (searchText ? 4 : 28) },
+          ]}
           placeholder="Search..."
           value={searchText}
           onChangeText={setSearchText}
@@ -28,9 +29,9 @@ const Search = ({ onSearch , searchText, setSearchText }) => {
           returnKeyType="search"
         />
       </View>
-      <TouchableOpacity onPress={onSearch} style={styles.searchButton}>
+      <Pressable onPress={onSearch} style={styles.searchButton}>
         <Ionicons name="search" size={16} color="#fff" style={styles.searchIcon} />
-      </TouchableOpacity>
+      </Pressable>
     </View>
   );
 };
@@ -59,6 +60,7 @@ const styles = StyleSheet.create({
   },
   searchButton: {
     flex: 1,
+    flexDirection: 'row',
     backgroundColor: '#000000',
     padding: 8,
     borderRadius: 25,
