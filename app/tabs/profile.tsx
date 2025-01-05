@@ -287,7 +287,7 @@ export default function ProfileTab({navigation}:any) {
             <View style={styles.sellerTabs}>
               <Button mode="outlined" buttonColor="#fff" onPress={() => {
                 setListingStatus('all');
-              }} style={{ borderRadius: 4 }} 
+              }} style={{ flex: 1, borderRadius: 4 }} 
                 disabled={listingStatus == 'all'}>
                 <View>
                   <Text style={styles.sellerTabValue}>{userProfile?.products ? userProfile.products.length : 0}</Text>
@@ -309,7 +309,7 @@ export default function ProfileTab({navigation}:any) {
               <Button mode="outlined" buttonColor="#fff" onPress={() => {
                 setListingStatus('sold');
               }} 
-                style={{ borderRadius: 4 }}
+                style={{ flex: 1, borderRadius: 4 }}
                 disabled={listingStatus == 'sold'}>
                 <View>
                   <Text style={styles.sellerTabValue}>{userProfile ? soldCount : 0}</Text>
@@ -406,11 +406,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     flexDirection: 'row',
     columnGap: 16,
-    borderTopWidth: 1,
-    borderTopColor: 'gray',
-    paddingVertical: 4,
-    borderBottomWidth: 1,
-    borderBottomColor: 'gray',
     marginBottom: 8,
   },
   sellerTab: {
