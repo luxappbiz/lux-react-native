@@ -20,6 +20,7 @@ import { UserContext } from './context/user-context'
 import FavoriteProvider from './providers/favourites-provider'
 import HomeScreen from './screens/home'
 import SupportScreen from './screens/support'
+import ProfileEditScreen from './screens/profileEdit'
 
 export const Routes = ({ colorScheme }: any) => {
   const Stack = createNativeStackNavigator<RootStackParamList>()
@@ -120,6 +121,14 @@ export const Routes = ({ colorScheme }: any) => {
         component={SupportScreen}
         options={{
           title: 'Support',
+          headerTitleAlign: 'center',
+        }}
+      />
+      <Stack.Screen
+        name='EditProfile'
+        component={ProfileEditScreen}
+        options={{
+          title: 'Edit Profile',
           headerTitleAlign: 'center',
         }}
       />

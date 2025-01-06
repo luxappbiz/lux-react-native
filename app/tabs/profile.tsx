@@ -1,13 +1,11 @@
-import { useCallback, useEffect, useState, useLayoutEffect, useContext } from 'react';
-import { StyleSheet, ScrollView, Pressable, View, useColorScheme } from 'react-native';
+import { useCallback, useEffect, useState, useLayoutEffect, useContext, useRef } from 'react';
+import { StyleSheet, ScrollView, Pressable, View, useColorScheme, KeyboardAvoidingView, Platform, Keyboard, Animated } from 'react-native';
 import { UserContext } from '../context/user-context';
 import { RootStackParamList } from '@/constants/RootStackParamList';
 import { ProductCardStyles } from '@/constants/RootStyles';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import axios from 'axios';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import * as ImagePicker from 'expo-image-picker';
-import { Image } from 'react-native';
+
 
 import { ActivityIndicator, SegmentedButtons, Button, Text, IconButton, TextInput } from 'react-native-paper';
 
@@ -22,12 +20,10 @@ import React from 'react';
 export default function ProfileTab({navigation}:any) {
   const theme = useColorScheme();
   const [loading, setLoading] = useState(true);
-  const [loadingProfileImage, setLoadingProfileImage] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const {user, userApplicationPassword} = useContext(UserContext);
   const [userProfile, setUserProfile] = useState({});
   const [userLoaded, setUserLoaded] = useState(true);
-  const [editProfileShow, setEditProfileShow] = useState(false);
   const [avatarURL, setAvatarURL] = useState({});
   const [sellerName, setSellerName] = useState('');
   const [updatingProfile, setUpdatingProfile] = useState(false);
@@ -45,10 +41,6 @@ export default function ProfileTab({navigation}:any) {
     loadUserData();
     navigationOptions();
   }, []);
-
-  useEffect(() => {
-    navigationOptions();
-  }, [editProfileShow]);
 
   useEffect(()=>{
     setSellerName(user?.user?.display_name)
@@ -106,147 +98,18 @@ export default function ProfileTab({navigation}:any) {
 
   function navigationOptions() {
     navigation.setOptions({
-      title: !editProfileShow ? 'Profile' : 'Edit Profile',
+      title: 'Profile',
       headerRight: () => {
         return (
           <IconButton
-            icon={!editProfileShow ? 'pencil' : 'close'}
+            icon={'pencil'}
             onPress={() => {
-              if (!editProfileShow) {
-                setEditProfileShow(true);
-              } else {
-                setEditProfileShow(false);                
-              }
+              navigation.navigate('EditProfile')
             }}
           />
         );
       },
     });    
-  }
-
-  const selectImage = async () => {
-    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== 'granted') {
-      alert('Permission to access media library is required!');
-      return;
-    }
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      allowsEditing: true,
-      quality: 1,
-    });
-    if (!result.canceled) {
-      setAvatarURL(result.assets[0]);
-    }
-  };
-
-  const updateProfile = () => {
-    setUpdatingProfile(true)
-    const formData = new FormData()
-    formData.append('display_name', sellerName);
-    if (avatarURL.fileName) {
-      formData.append("profile_image", {
-        uri: avatarURL.uri,
-        type: avatarURL.mimeType,
-        name: avatarURL.fileName,
-      });
-    }
-    axios({
-      url: process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/lux/v1/user/',
-      method: 'POST',
-      data: formData,
-      headers: {
-        "Content-Type": "multipart/form-data",
-        'Authorization': 'Basic ' + btoa(user.user_login+":"+userApplicationPassword)
-      },
-    }).then((res) => {
-      alert('Profile Updated 🎉');
-    }).catch((err) => {
-      console.log("err.response");
-      console.log(err.response.data);
-      alert('Error, unable to update profile. Please check your internet and try again.');
-    }).finally(()=>{
-      setUpdatingProfile(false);
-    });
-  }
-
-  if (editProfileShow) {
-    console.log({avatarURL})
-
-    return (
-      <View style={[
-        (theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#f2f2f2' }),
-        { paddingHorizontal: 16,
-          minHeight: "100%"
-        }
-      ]}>
-        <Pressable onPress={selectImage}>
-          {(avatarURL && avatarURL.uri) ? (
-            <>
-              {loadingProfileImage && (
-                <SkeletonLoader
-                  width="100%"
-                  height={320}
-                  style={{
-                    marginVertical: 16
-                  }}
-                />
-              )}
-              <Image 
-                style={{ 
-                  width:'100%', 
-                  height: 320,
-                  marginBottom: 16,
-                }} 
-                source={avatarURL}
-                onLoadStart={()=>{
-                  setLoadingProfileImage(avatarURL.uri != null)
-                }}
-                onLoadEnd={()=>{
-                  setLoadingProfileImage(false)
-                }}
-              />
-            </>
-          ) : (
-            <View style={{
-              padding: 96,
-            }}>
-              <Button icon="plus" mode="contained">Select Image</Button>
-            </View>
-          )}
-        </Pressable>
-        {(avatarURL && avatarURL.uri) && (
-          <Button 
-            icon='close'
-            style={{
-              marginVertical: 16
-            }}
-            onPress={() => {
-              setAvatarURL(null);
-            }}
-            mode="outlined"
-          >Remove Image</Button>
-        )}
-        <View style={{ marginBottom: 16 }}>
-          <TextInput
-            label="Seller Name"
-            defaultValue={user.display_name}
-            value={sellerName}
-            onChangeText={(value) => setSellerName(value)}
-            style={(theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight)}
-            placeholderTextColor="#000000"
-          />
-        </View>
-        <Button 
-          loading={updatingProfile} 
-          disabled={updatingProfile} 
-          mode="contained" 
-          onPress={updateProfile}
-        >
-          Update Profile
-        </Button>
-      </View>
-    );   
   }
 
   return (

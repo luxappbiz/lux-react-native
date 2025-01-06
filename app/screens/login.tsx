@@ -1,6 +1,6 @@
 
 import { useContext, useEffect, useState } from 'react';
-import { useColorScheme, StyleSheet, Image, ImageBackground, ImageStyle, Pressable, Text, TextStyle, View, Linking, Dimensions } from 'react-native';
+import { useColorScheme, StyleSheet, Image, ImageBackground, ImageStyle, Pressable, Text, TextStyle, View, Linking, Dimensions, KeyboardAvoidingView, Platform } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '@/constants/RootStackParamList';
 import * as Font from 'expo-font';
@@ -76,7 +76,12 @@ export default function LoginScreen({navigation}:Props) {
   }
 
   return (
-    <View style={{ flex: 1 }}>
+    <KeyboardAvoidingView 
+      style={{ flex: 1 }}
+      behavior={Platform.OS == "ios" ? "padding" : "height"}
+      enabled
+      keyboardVerticalOffset={10}  
+      >
       <ImageBackground
         source={(theme == 'dark' ? require('@/assets/images/black-marble-gold-accents.jpeg') : require('@/assets/images/white-marble-gold-accents.jpeg'))}
         resizeMode="cover" // Or "contain" to fit the image within the view
@@ -172,7 +177,7 @@ export default function LoginScreen({navigation}:Props) {
           <Text style={{ textAlign: 'center', marginVertical: 16 }}>2024 &copy; LUX App</Text>
         </View>
       </ImageBackground>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
