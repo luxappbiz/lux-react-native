@@ -1,5 +1,5 @@
 import { useEffect, useState, useContext, useCallback, useLayoutEffect } from 'react';
-import { useColorScheme, StyleSheet, Text, ScrollView, View, FlatList, Image, Pressable } from 'react-native';
+import { useColorScheme, StyleSheet, Text, ScrollView, View, FlatList, Image, Pressable, KeyboardAvoidingView } from 'react-native';
 import { IconButton } from 'react-native-paper';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
@@ -49,6 +49,7 @@ export default function MessagesTab({ navigation }:any) {
                 setShowSellers(true);
               } else {
                 setShowSellers(false);
+                setRefreshing(false);
               }
             }}
           />
@@ -112,7 +113,10 @@ export default function MessagesTab({ navigation }:any) {
   }
 
   return (
-    <View 
+    <KeyboardAvoidingView 
+      behavior="padding" 
+      enabled   
+      keyboardVerticalOffset={50}
       style={[
         styles.container,
         (theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#f2f2f2' }),
@@ -182,7 +186,7 @@ export default function MessagesTab({ navigation }:any) {
           </View>
         )*/}
       </ScrollView>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
