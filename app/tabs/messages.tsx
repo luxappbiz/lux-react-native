@@ -116,7 +116,7 @@ export default function MessagesTab({ navigation }:any) {
       style={[
         styles.container,
         (theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#f2f2f2' }),
-        {minHeight: '100%'}
+        {flex: 1}
       ]}
     >
       {/*<View style={{ marginBottom: 16 }}>
@@ -144,7 +144,6 @@ export default function MessagesTab({ navigation }:any) {
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
-        style={{ marginBottom: 96 }}
       >
         {showSellers && (
           <>
