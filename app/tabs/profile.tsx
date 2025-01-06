@@ -43,7 +43,7 @@ export default function ProfileTab({navigation}:any) {
   }, []);
 
   useEffect(()=>{
-    setSellerName(user?.user?.display_name)
+    setSellerName(user?.display_name)
   }, [user])
 
   async function loadUserData() {
@@ -57,7 +57,6 @@ export default function ProfileTab({navigation}:any) {
         'Authorization': 'Basic ' + btoa(user.user_login + ":" + userApplicationPassword)
       },
     }).then((res) => {
-      console.log(res.data);
       if (res.data) {
         setUserProfile(res.data);
         if (res.data.mpp_avatar) {
@@ -142,7 +141,7 @@ export default function ProfileTab({navigation}:any) {
                   styles.sellerName,
                   (theme == 'dark' ? ThemeStyles.textWhite : ThemeStyles.textBlack),
                 ]}
-              >{user.display_name}</Text>
+              >{sellerName}</Text>
               {/*(user && user.info) && (
                 <Text style={styles.sellerEmail}>{user.info?.email}</Text>
               )*/}
