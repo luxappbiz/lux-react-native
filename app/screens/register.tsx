@@ -1,7 +1,8 @@
-import { StyleSheet, Image, ImageBackground, ImageStyle, Pressable, StyleProp, View, Text, TextStyle, useColorScheme, ScrollView, KeyboardAvoidingView, Platform, Dimensions } from 'react-native';
+
+import { useContext, useEffect, useState } from 'react';
+import { StyleSheet, Image, ImageBackground, ImageStyle, Pressable, StyleProp, View, Text, TextStyle, useColorScheme, ScrollView, KeyboardAvoidingView, Platform, Dimensions, Linking } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '@/constants/RootStackParamList';
-import { useContext, useEffect, useState } from 'react';
 import * as Font from 'expo-font';
 import { Button, TextInput } from 'react-native-paper';
 import axios from 'axios';
@@ -12,6 +13,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { PageDarkStyle, PageLightStyle, ROOT_FONT_FAMILY } from '@/constants/RootStyles';
 import { ThemeStyles } from '@/constants/Theme';
 import { UserContext } from '../context/user-context';
+
+import ExternalWebLink from '@/components/ExternalWebLink';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Register'>;
 
@@ -94,7 +97,11 @@ export default function RegisterScreen({navigation}:Props) {
   if (!fontsLoaded) {
     return null;
   }
-  
+
+  const handleExternalLinkPress = (url) => {
+    Linking.openURL(url);
+  };
+
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
       <ImageBackground
@@ -102,8 +109,11 @@ export default function RegisterScreen({navigation}:Props) {
         resizeMode="cover" // Or "contain" to fit the image within the view
         style={styles.imageBackground}
       >
-        <ScrollView
-          style={(theme == 'dark' ? PageDarkStyle : PageLightStyle)}>
+        <View
+          style={[
+            (theme == 'dark' ? PageDarkStyle : PageLightStyle),
+            styles.container,
+          ]}>
           <Text style={(theme == 'dark' ? HeadingStyle : HeadingStyleDark)}>LUX</Text>
           <Image 
             source={require('@/assets/images/lux-logo.png')}
@@ -168,6 +178,11 @@ export default function RegisterScreen({navigation}:Props) {
               )}
             </View>
           </View>
+          <View style={{ flexDirection: 'row', paddingHorizontal: 16, }}>
+            <Text>By signing up, you agree to our </Text>
+            <Pressable onPress={() => {handleExternalLinkPress('https://luxapp.biz/terms')}}><Text style={styles.link}>Terms</Text></Pressable>
+            <Text> and </Text><Pressable  onPress={() => {handleExternalLinkPress('https://luxapp.biz/privacy-policy')}}><Text style={styles.link}>Privacy Policy</Text></Pressable><Text>.</Text>
+          </View>
           <View style={{
               margin: 16,
             }}>
@@ -193,7 +208,7 @@ export default function RegisterScreen({navigation}:Props) {
             </Button>
           </View>
           <Text style={{ textAlign: 'center', marginVertical: 16 }}>2024 &copy; LUX App</Text>
-        </ScrollView>
+        </View>
       </ImageBackground>
     </KeyboardAvoidingView>
   );
@@ -226,6 +241,10 @@ const styles = StyleSheet.create({
     width: '100%',
     height: height,
   },
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+  },
   logo: {
     width: "100%",
     height: 128,
@@ -234,5 +253,8 @@ const styles = StyleSheet.create({
   instructions: {
     fontSize: 12,
     color: '#ff0000'
+  },
+  link: {
+    textDecorationLine: 'underline',
   },
 });

@@ -1,8 +1,8 @@
+import { useContext } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createDrawerNavigator, DrawerContentScrollView, DrawerItem } from '@react-navigation/drawer';
-import { StyleSheet, View, useColorScheme, Image } from 'react-native';
+import { StyleSheet, View, useColorScheme, Image, Linking } from 'react-native';
 import { Button, List, Text } from 'react-native-paper';
-import { useContext } from 'react';
 import { UserContext } from '@/app/context/user-context';
 import { useNavigation } from 'expo-router';
 
@@ -55,6 +55,14 @@ export default function SettingsDrawer({}:any) {
               RootNavigation.navigate("SupportScreen")
             }}
             left={() => <List.Icon icon="help-circle" />}
+          />
+          <List.Item
+            title="Terms of Use"
+            style={styles.listItem}
+            onPress={ async () => {
+              Linking.openURL('https://luxapp.biz/terms/').catch(err => console.error('An error occurred', err));
+            }}
+            left={() => <List.Icon icon="format-list-bulleted" />}
           />
           <List.Item
             title="Log Out"
