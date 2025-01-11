@@ -146,39 +146,49 @@ export default function ProfileTab({navigation}:any) {
                 <Text style={styles.sellerEmail}>{user.info?.email}</Text>
               )*/}
             </View>
-            <View style={styles.sellerTabs}>
-              <Button mode="outlined" buttonColor="#fff" onPress={() => {
-                setListingStatus('all');
-              }} style={{ flex: 1, borderRadius: 4 }} 
-                disabled={listingStatus == 'all'}>
-                <View>
-                  <Text style={styles.sellerTabValue}>{userProfile?.products ? userProfile.products.length : 0}</Text>
-                  <Text style={styles.sellerTabLabel}>All</Text>
-                </View>
-              </Button>
-              {/*
-                * To Do: Only listed products
-              <Button mode="outlined" buttonColor="#fff" onPress={() => {
-                setListingStatus('all');
-              }} 
-                disabled={listingStatus == 'listed'}>
-                <View>
-                  <Text style={styles.sellerTabValue}>{userProfile?.products ? userProfile.products.length : 0}</Text>
-                  <Text style={styles.sellerTabLabel}>Listed</Text>
-                </View>
-              </Button>
-              */}
-              <Button mode="outlined" buttonColor="#fff" onPress={() => {
-                setListingStatus('sold');
-              }} 
-                style={{ flex: 1, borderRadius: 4 }}
-                disabled={listingStatus == 'sold'}>
-                <View>
-                  <Text style={styles.sellerTabValue}>{userProfile ? soldCount : 0}</Text>
-                  <Text style={styles.sellerTabLabel}>Sold</Text>
-                </View>
-              </Button>
-            </View>
+            {(userProfile && userProfile.products.length > 0) && (
+              <View style={styles.sellerTabs}>
+                <Button mode="outlined" buttonColor="#fff" onPress={() => {
+                  setListingStatus('all');
+                }} style={{ flex: 1, borderRadius: 4 }} 
+                  disabled={listingStatus == 'all'}>
+                  <View>
+                    <Text style={styles.sellerTabValue}>{userProfile?.products ? userProfile.products.length : 0}</Text>
+                    <Text style={styles.sellerTabLabel}>All</Text>
+                  </View>
+                </Button>
+                {/*
+                  * To Do: Only listed products
+                <Button mode="outlined" buttonColor="#fff" onPress={() => {
+                  setListingStatus('all');
+                }} 
+                  disabled={listingStatus == 'listed'}>
+                  <View>
+                    <Text style={styles.sellerTabValue}>{userProfile?.products ? userProfile.products.length : 0}</Text>
+                    <Text style={styles.sellerTabLabel}>Listed</Text>
+                  </View>
+                </Button>
+                */}
+                <Button mode="outlined" buttonColor="#fff" onPress={() => {
+                  setListingStatus('sold');
+                }} 
+                  style={{ flex: 1, borderRadius: 4 }}
+                  disabled={listingStatus == 'sold'}>
+                  <View>
+                    <Text style={styles.sellerTabValue}>{userProfile ? soldCount : 0}</Text>
+                    <Text style={styles.sellerTabLabel}>Sold</Text>
+                  </View>
+                </Button>
+              </View>
+            )}
+            {(userProfile && userProfile.products.length == 0) && (
+              <View style={{ paddingVertical: 16 }}>
+                <Text style={{ textAlign: 'center', marginBottom: 16 }}>No products yet.</Text>
+                <Button mode="contained" onPress={() => {
+                  navigation.navigate('CreateProductScreen');
+                }}>Create Product</Button>
+              </View>
+            )}
             {(userProfile && userProfile.products) ? userProfile.products.map((product:any, i:any) => {
               if (listingStatus == 'sold' && product.stock_status != 'outofstock') {
                 return null;
