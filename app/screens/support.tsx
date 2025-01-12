@@ -89,15 +89,27 @@ export default function SupportScreen({route, navigation}:Props) {
     <ScrollView style={styles.container}>
       <View style={{ marginBottom: 16 }}>
         <View>
-          <Text style={styles.heading}>Contact Support</Text>
-          <Text style={styles.paragraph}>Are you experiencing issues with LUX mobile app, we would love to hear about your experience. Contact our support here luxappbiz@gmail.com or on our website.</Text>
+          <Text style={[
+            styles.heading,
+            { color: (theme == 'dark' ? '#fff' : '#000')}
+          ]}>Contact Support</Text>
+          <Text style={[
+            styles.paragraph,
+            { color: (theme == 'dark' ? '#fff' : '#000')}
+          ]}>Are you experiencing issues with LUX mobile app, we would love to hear about your experience. Contact our support here luxappbiz@gmail.com or on our website.</Text>
         </View>
         <Button onPress={handleSupportButtonPress} mode="contained">Support Website</Button>
       </View>
       <View style={{ marginBottom: 16 }}>
         <View>
-          <Text style={styles.heading}>Delete Account</Text>
-          <Text style={styles.paragraph}>By clicking 'Delete Account', I agree to delete my account and remove all my personal information and data on LUX mobile app. I understand my user login will no longer work after confirming 'Delete Account'.</Text>
+          <Text style={[
+            styles.heading,
+            { color: (theme == 'dark' ? '#fff' : '#000')}
+          ]}>Delete Account</Text>
+          <Text style={[
+            styles.paragraph,,
+            { color: (theme == 'dark' ? '#fff' : '#000')}
+          ]}>By clicking 'Delete Account', I agree to delete my account and remove all my personal information and data on LUX mobile app. I understand my user login will no longer work after confirming 'Delete Account'.</Text>
         </View>
         <Button onPress={() => {
           setConfirmModalShow(true);

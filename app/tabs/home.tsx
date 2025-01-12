@@ -274,13 +274,13 @@ export default function HomeTab({navigation}:any) {
           }
         />
       )}
-      {loading && (
+      {/*loading && (
         <View style={styles.productsList}>
           {Array.from({ length: 5 }).map((_, index) => (
             <SkeletonLoader key={Math.random()} width="100%" height={64} style={styles.skeletonLoaderItem} />
           ))}
         </View>
-      )}
+      )*/}
     </View>
   );
 }
@@ -310,6 +310,7 @@ const styles = StyleSheet.create({
   },
   productsList: {
     marginHorizontal: 8,
+    marginBottom: 96,
   },
   resultsText: {
     fontSize: 12,
