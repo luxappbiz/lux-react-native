@@ -219,7 +219,11 @@ export default function RegisterScreen({navigation}:Props) {
               Login
             </Button>
           </View>
-          <Text style={{ textAlign: 'center', marginVertical: 16 }}>2024 &copy; LUX App</Text>
+          <Text style={{ 
+            textAlign: 'center', 
+            marginVertical: 16,
+            color: (theme == 'dark' ? '#fff' : '#000'),
+          }}>2024 &copy; LUX App</Text>
         </View>
       </ImageBackground>
     </KeyboardAvoidingView>
