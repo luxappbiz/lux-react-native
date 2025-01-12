@@ -179,9 +179,21 @@ export default function RegisterScreen({navigation}:Props) {
             </View>
           </View>
           <View style={{ flexDirection: 'row', paddingHorizontal: 16, }}>
-            <Text>By signing up, you agree to our </Text>
-            <Pressable onPress={() => {handleExternalLinkPress('https://luxapp.biz/terms')}}><Text style={styles.link}>Terms</Text></Pressable>
-            <Text> and </Text><Pressable  onPress={() => {handleExternalLinkPress('https://luxapp.biz/privacy-policy')}}><Text style={styles.link}>Privacy Policy</Text></Pressable><Text>.</Text>
+            <Text style={{ color: (theme == 'dark' ? '#fff' : '#000') }}>By signing up, you agree to our </Text>
+            <Pressable onPress={() => {handleExternalLinkPress('https://luxapp.biz/terms')}}>
+              <Text style={[
+                styles.link,
+                { color: (theme == 'dark' ? '#fff' : '#000') }
+              ]}>Terms</Text>
+            </Pressable>
+            <Text style={{ color: (theme == 'dark' ? '#fff' : '#000') }}> and </Text>
+            <Pressable  onPress={() => {handleExternalLinkPress('https://luxapp.biz/privacy-policy')}}>
+              <Text style={[
+                styles.link,
+                { color: (theme == 'dark' ? '#fff' : '#000') }
+              ]}>Privacy Policy</Text>
+            </Pressable>
+            <Text style={{ color: (theme == 'dark' ? '#fff' : '#000') }}>.</Text>
           </View>
           <View style={{
               margin: 16,
