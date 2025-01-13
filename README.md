@@ -42,6 +42,13 @@ This command will move the starter code to the **app-example** directory and cre
 npm run start
 ```
 
+### IOS Development
+To fix the issue with app not connecting with iphone and or simulator
+
+```bash
+expo start --ios --tunnel
+```
+
 `.env` file setup
 
 ```
