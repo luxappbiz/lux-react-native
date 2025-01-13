@@ -51,13 +51,13 @@ export default function RegisterScreen({navigation}:Props) {
     // is Form Valid
     let temp_form_valid = true
     // to do email validation
-    if (email != null) {
+    if (email == null) {
       temp_form_valid = false;
     }
-    if (password != null) {
+    if (password == null) {
       temp_form_valid = false;
     }
-    if (confirmPassword != null) {
+    if (confirmPassword == null) {
       temp_form_valid = false;
     }
     if (!isEmailValid(email)) {
