@@ -51,7 +51,16 @@ export default function RegisterScreen({navigation}:Props) {
     // is Form Valid
     let temp_form_valid = true
     // to do email validation
-    if (email === '' || !isEmailValid(email)) {
+    if (email != null) {
+      temp_form_valid = false;
+    }
+    if (password != null) {
+      temp_form_valid = false;
+    }
+    if (confirmPassword != null) {
+      temp_form_valid = false;
+    }
+    if (!isEmailValid(email)) {
       temp_form_valid = false;
     }
     if (password !== confirmPassword) {
@@ -67,7 +76,7 @@ export default function RegisterScreen({navigation}:Props) {
   }
 
   const onRegister = () => {
-    if (!email || !password) {
+    if (!email || !password || !password.trim()) {
       alert('Email address & password required.');
       return;
     }
@@ -127,7 +136,7 @@ export default function RegisterScreen({navigation}:Props) {
             <View style={{ marginBottom: 16 }}>
               <TextInput
                 onChangeText={(value) => {
-                  const formatted_value = value.toLowerCase().replace(/\s/g, '');
+                  const formatted_value = value.toLowerCase().replace(/\s/g, '').trim();
                   setEmail(formatted_value); 
                 }}
                 value={email}
@@ -140,7 +149,10 @@ export default function RegisterScreen({navigation}:Props) {
               )}
             </View>
             <TextInput
-              onChangeText={setPassword}
+              onChangeText={(value) => {
+                const formatted_value = value.trim().replace(/\s/g, '');
+                setPassword(formatted_value); 
+              }}
               secureTextEntry={!passwordVisible}
               value={password}
               label='Password'
@@ -159,7 +171,10 @@ export default function RegisterScreen({navigation}:Props) {
             />
             <View style={{ marginBottom: 16 }}>
               <TextInput
-                onChangeText={setConfirmPassword}
+                onChangeText={(value) => {
+                  const formatted_value = value.trim().replace(/\s/g, '');
+                  setConfirmPassword(formatted_value); 
+                }}
                 secureTextEntry={!confirmPasswordVisible}
                 value={confirmPassword}
                 label='Confirm Password'
