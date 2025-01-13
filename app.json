@@ -17,14 +17,16 @@
     "ios": {
       "bundleIdentifier": "biz.luxapp",
       "buildNumber": "0.0.24",
-      "supportsTablet": true
+      "supportsTablet": true,
+      "userInterfaceStyle": "automatic"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "package": "biz.luxapp"
+      "package": "biz.luxapp",
+      "userInterfaceStyle": "automatic"
     },
     "web": {
       "bundler": "metro",
