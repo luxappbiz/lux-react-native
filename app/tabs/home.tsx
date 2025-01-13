@@ -1,7 +1,7 @@
 import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, useColorScheme, View } from 'react-native';
 import { UserContext } from '../context/user-context';
-import { ActivityIndicator, IconButton, Text } from 'react-native-paper';
+import { ActivityIndicator, Button, IconButton, Text } from 'react-native-paper';
 import axios from 'axios';
 import ProductCard from '@/components/ProductCard';
 import Search from '@/components/Search';
@@ -179,7 +179,7 @@ export default function HomeTab({navigation}:any) {
   }
 
   const fetchNextPage = () => {
-    if (hasNextPage.current == null) {
+    if (hasNextPage.current == null || loading) {
       return;
     }
     currentPage.current = currentPage.current+1
@@ -206,28 +206,28 @@ export default function HomeTab({navigation}:any) {
           <ProductListSortFilters order={order} categories={categories} onSort={handleSort}/>
           */}
         </View>
-        {/*
           <View style={styles.filterButtonsContainer}>
-            <Button mode="text"
+            <Button
               onPress={() => {
                 handleSort();
               }}
               icon={order === 'asc' ? 'sort-descending' : 'sort-ascending'}
               style={styles.priceButton}
+              mode="contained"
             >
               <Text style={{ margin: 0 }}>$</Text>
             </Button>
-            <Button mode="text"
+            <Button
               onPress={() => {
                 setSelectOptionsModalShow(true);
               }}
               icon="filter"
               style={styles.priceButton}
+              mode="contained"
             >
               <Text style={{ margin: 0 }}>&#9871;</Text>
             </Button>
           </View>
-        */}
       </View>
       <SelectOptionsModal
         text="Select Category" 
@@ -295,22 +295,23 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   searchContainer: {
-    flex: 7,
+    flex: 1,
   },
   filterButtonsContainer: {
-    flex: 5,
     flexDirection: "row",
     gap: 4,
   },
   priceButton: {
-    backgroundColor: "#ffffff",
-    borderColor: '#d8d8d8',
-    borderWidth: 1,
     borderRadius: 20,
+    minHeight: 40,
+    justifyContent: 'center',
+    alignItems: 'center'
+
   },
   productsList: {
     marginHorizontal: 8,
-    marginBottom: 96,
+    flex:1
+    // marginBottom: 96,
   },
   resultsText: {
     fontSize: 12,
