@@ -51,7 +51,16 @@ export default function RegisterScreen({navigation}:Props) {
     // is Form Valid
     let temp_form_valid = true
     // to do email validation
-    if (email === '' || !isEmailValid(email)) {
+    if (email == null) {
+      temp_form_valid = false;
+    }
+    if (password == null) {
+      temp_form_valid = false;
+    }
+    if (confirmPassword == null) {
+      temp_form_valid = false;
+    }
+    if (!isEmailValid(email)) {
       temp_form_valid = false;
     }
     if (password !== confirmPassword) {
@@ -67,7 +76,7 @@ export default function RegisterScreen({navigation}:Props) {
   }
 
   const onRegister = () => {
-    if (!email || !password) {
+    if (!email || !password || !password.trim()) {
       alert('Email address & password required.');
       return;
     }
@@ -127,7 +136,7 @@ export default function RegisterScreen({navigation}:Props) {
             <View style={{ marginBottom: 16 }}>
               <TextInput
                 onChangeText={(value) => {
-                  const formatted_value = value.toLowerCase().replace(/\s/g, '');
+                  const formatted_value = value.toLowerCase().replace(/\s/g, '').trim();
                   setEmail(formatted_value); 
                 }}
                 value={email}
@@ -140,7 +149,10 @@ export default function RegisterScreen({navigation}:Props) {
               )}
             </View>
             <TextInput
-              onChangeText={setPassword}
+              onChangeText={(value) => {
+                const formatted_value = value.trim().replace(/\s/g, '');
+                setPassword(formatted_value); 
+              }}
               secureTextEntry={!passwordVisible}
               value={password}
               label='Password'
@@ -159,7 +171,10 @@ export default function RegisterScreen({navigation}:Props) {
             />
             <View style={{ marginBottom: 16 }}>
               <TextInput
-                onChangeText={setConfirmPassword}
+                onChangeText={(value) => {
+                  const formatted_value = value.trim().replace(/\s/g, '');
+                  setConfirmPassword(formatted_value); 
+                }}
                 secureTextEntry={!confirmPasswordVisible}
                 value={confirmPassword}
                 label='Confirm Password'
@@ -179,9 +194,21 @@ export default function RegisterScreen({navigation}:Props) {
             </View>
           </View>
           <View style={{ flexDirection: 'row', paddingHorizontal: 16, }}>
-            <Text>By signing up, you agree to our </Text>
-            <Pressable onPress={() => {handleExternalLinkPress('https://luxapp.biz/terms')}}><Text style={styles.link}>Terms</Text></Pressable>
-            <Text> and </Text><Pressable  onPress={() => {handleExternalLinkPress('https://luxapp.biz/privacy-policy')}}><Text style={styles.link}>Privacy Policy</Text></Pressable><Text>.</Text>
+            <Text style={{ color: (theme == 'dark' ? '#fff' : '#000') }}>By signing up, you agree to our </Text>
+            <Pressable onPress={() => {handleExternalLinkPress('https://luxapp.biz/terms')}}>
+              <Text style={[
+                styles.link,
+                { color: (theme == 'dark' ? '#fff' : '#000') }
+              ]}>Terms</Text>
+            </Pressable>
+            <Text style={{ color: (theme == 'dark' ? '#fff' : '#000') }}> and </Text>
+            <Pressable  onPress={() => {handleExternalLinkPress('https://luxapp.biz/privacy-policy')}}>
+              <Text style={[
+                styles.link,
+                { color: (theme == 'dark' ? '#fff' : '#000') }
+              ]}>Privacy Policy</Text>
+            </Pressable>
+            <Text style={{ color: (theme == 'dark' ? '#fff' : '#000') }}>.</Text>
           </View>
           <View style={{
               margin: 16,
@@ -194,7 +221,11 @@ export default function RegisterScreen({navigation}:Props) {
               Register
             </Button>
           </View>
-          <Text style={{ textAlign: 'center', marginBottom: 16 }}>or</Text>
+          <Text style={[
+              (theme == 'dark' ? ThemeStyles.textWhite : ThemeStyles.textBlack),
+              { textAlign: 'center', marginBottom: 16 }
+            ]}
+          >or</Text>
           <View
             style={{
               marginHorizontal: 16,
@@ -207,7 +238,11 @@ export default function RegisterScreen({navigation}:Props) {
               Login
             </Button>
           </View>
-          <Text style={{ textAlign: 'center', marginVertical: 16 }}>2024 &copy; LUX App</Text>
+          <Text style={{ 
+            textAlign: 'center', 
+            marginVertical: 16,
+            color: (theme == 'dark' ? '#fff' : '#000'),
+          }}>2024 &copy; LUX App</Text>
         </View>
       </ImageBackground>
     </KeyboardAvoidingView>

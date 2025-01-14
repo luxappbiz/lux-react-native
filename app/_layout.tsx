@@ -17,12 +17,13 @@ import UserProvider from './providers/user-provider';
 import { Routes } from './Routes';
 
 import { MenuProvider } from 'react-native-popup-menu';
+import { Appearance } from 'react-native';
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync()
 export default function RootLayout() {
   const [loggedIn, setLoggedIn] = useState(false)
-  const colorScheme = useColorScheme();
+  const colorScheme = Appearance.getColorScheme();
   const [loaded] = useFonts({
     SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
   });

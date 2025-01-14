@@ -1,8 +1,9 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { View, TextInput, StyleSheet, Text, Pressable } from 'react-native';
+import { useCallback, useState } from 'react';
+import { useColorScheme, View, TextInput, StyleSheet, Text, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 const Search = ({ onSearch , searchText, setSearchText }) => {
+  const theme = useColorScheme();
 
   const clearSearch = useCallback(() => {
     setSearchText(null)
@@ -10,7 +11,10 @@ const Search = ({ onSearch , searchText, setSearchText }) => {
   }, []);
 
   return (
-    <View style={styles.container}>
+    <View style={[
+      styles.container,
+      { backgroundColor: (theme == 'dark' ? '#000' : '#fff') },
+    ]}>
       <View style={styles.searchContainer}>
         {searchText && (
           <Pressable onPress={clearSearch}>
@@ -21,6 +25,7 @@ const Search = ({ onSearch , searchText, setSearchText }) => {
           style={[
             styles.searchInput,
             { paddingLeft: (searchText ? 4 : 28) },
+            { color: (theme == 'dark' ? '#fff' : '#000') },
           ]}
           placeholder="Search..."
           value={searchText}
