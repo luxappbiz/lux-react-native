@@ -8,7 +8,7 @@ import { useNavigation } from 'expo-router';
 
 export default function SettingsDrawer({}:any) {
   const theme = useColorScheme();
-  const version = "0.0.27";
+  const version = "0.0.28";
   const RootNavigation = useNavigation();
   const { userToken, isUserLoading, setUser, setUserToken, setUserApplicationPassword } = useContext(UserContext);
 
