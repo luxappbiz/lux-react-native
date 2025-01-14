@@ -221,7 +221,11 @@ export default function RegisterScreen({navigation}:Props) {
               Register
             </Button>
           </View>
-          <Text style={{ textAlign: 'center', marginBottom: 16 }}>or</Text>
+          <Text style={[
+              (theme == 'dark' ? ThemeStyles.textWhite : ThemeStyles.textBlack),
+              { textAlign: 'center', marginBottom: 16 }
+            ]}
+          >or</Text>
           <View
             style={{
               marginHorizontal: 16,

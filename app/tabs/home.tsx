@@ -212,8 +212,12 @@ export default function HomeTab({navigation}:any) {
                 handleSort();
               }}
               icon={order === 'asc' ? 'sort-descending' : 'sort-ascending'}
-              style={styles.priceButton}
-              mode="contained"
+              style={[
+                styles.priceButton,
+                { backgroundColor: (theme == 'dark' ? '#000' : '#fff') },
+                { borderColor: (theme == 'dark' ? '#fff' : '#000') },
+              ]}
+              mode="outlined"
             >
               <Text style={{ margin: 0 }}>$</Text>
             </Button>
@@ -222,8 +226,12 @@ export default function HomeTab({navigation}:any) {
                 setSelectOptionsModalShow(true);
               }}
               icon="filter"
-              style={styles.priceButton}
-              mode="contained"
+              style={[
+                styles.priceButton,
+                { backgroundColor: (theme == 'dark' ? '#000' : '#fff') },
+                { borderColor: (theme == 'dark' ? '#fff' : '#000') },
+              ]}
+              mode="outlined"
             >
               <Text style={{ margin: 0 }}>&#9871;</Text>
             </Button>

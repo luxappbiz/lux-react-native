@@ -16,13 +16,12 @@ import HomeTab from '../tabs/home';
 import MessagesTab from '../tabs/messages';
 import { useNavigation } from 'expo-router';
 
-type Props = NativeStackScreenProps<RootStackParamList, 'Home'>
+type Props = NativeStackScreenProps<RootStackParamList, 'Home'>;
 
-const Tab = createBottomTabNavigator()
-const Drawer = createDrawerNavigator()
+const Tab = createBottomTabNavigator();
+const Drawer = createDrawerNavigator();
 
 export default function HomeScreen({ navigation }: Props) {
-  
   return (
     <Drawer.Navigator
       drawerContent={(props) => <SettingsDrawer {...props} />}
@@ -33,13 +32,12 @@ export default function HomeScreen({ navigation }: Props) {
         {(props) => <TabNavigator {...props} />}
       </Drawer.Screen>
     </Drawer.Navigator>
-  )
+  );
 }
 
 function TabNavigator({ navigation } : any) {
   const colorScheme = useColorScheme();
   const mainNavigation = useNavigation();
-
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
