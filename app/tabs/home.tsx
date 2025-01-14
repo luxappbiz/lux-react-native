@@ -38,10 +38,10 @@ export default function HomeTab({navigation}:any) {
   }, []);
 
   useEffect(() => {
-    if (_userContext.user && _userContext.user.user_login && !_userContext.userApplicationPassword) {
+    if (_userContext.user && _userContext.user.user_login && _userContext.userApplicationPassword) {
       getProducts();
     }
-  }, [_userContext]);
+  }, [_userContext, _userContext.user]);
 
   useEffect(() => {
     if (refreshing) {
@@ -86,6 +86,7 @@ export default function HomeTab({navigation}:any) {
     }
     api_url += '&page='+currentPage.current;
     api_url += '&per_page=4';
+    
     axios.get(api_url, {
       headers: {
         'Authorization': 'Basic ' + btoa(_userContext.user.user_login+":"+_userContext.userApplicationPassword)
