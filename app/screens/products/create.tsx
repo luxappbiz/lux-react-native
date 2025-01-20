@@ -85,7 +85,7 @@ export default function CreateProductScreen({route, navigation}:Props) {
       setPrice('');
       setCategory(16);
       setThumbnail({})
-      alert('Product Created 🎉');
+      alert('Product Submitted for Review 🎉');
       navigation.replace('Home')
     }).catch((err) => {
       console.log("err.response");
@@ -249,7 +249,7 @@ export default function CreateProductScreen({route, navigation}:Props) {
           marginBottom: 56
         }}
       >
-        Create Product
+        Submit For Review
       </Button>
       <Dialog visible={galleryImageDialogueImageId != null} onDismiss={hideGalleryImageDialogue}>
         <Dialog.Content>

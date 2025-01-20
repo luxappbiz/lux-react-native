@@ -153,6 +153,12 @@ export const ProductCardStyles = {
   },
   price: {
     fontWeight: 'bold',
+  },
+  status: {
+    textTransform: 'uppercase',
+    fontWeight: 'bold',
+    marginBottom: 8,
+    color:'#fffff'
   }
 }
 

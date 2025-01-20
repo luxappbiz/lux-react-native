@@ -21,6 +21,11 @@ export default function ProfileProductCard ({ product }: any) {
         <ProductImageComponent url={product?.gallery_image_urls[0]}/>
       )}
       <View style={ProductCardStyles.cardBody}>
+        {product.status == 'pending' && <Text style={[
+            ProductCardStyles.status,
+            (theme == 'dark' ? { color: '#fff' } : { color: '#000' }),
+          ]}>Pending Review</Text>}
+
         {product.stock_status == 'outofstock' && (
           <Text style={[
             ProductCardStyles.soldOut,
