@@ -17,8 +17,11 @@ export default function ProductCard ({ product, onProductClick, onMoreOptionClic
   return (
     <View style={[
       ProductCardStyles.card,
-      (theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#ffffff' }),
-      (theme == 'dark' ? { borderColor: '#ffffff' } : { borderColor: '#888' }),
+      {
+        position: 'relative',
+        backgroundColor: (theme == 'dark' ? '#000' : '#fff'),
+        borderColor: (theme == 'dark' ? '#fff' : '#888'),
+      },
     ]}>
       <Pressable
         onPress={() => {
@@ -27,20 +30,16 @@ export default function ProductCard ({ product, onProductClick, onMoreOptionClic
           // refRBSheet?.current?.open()
         }}
       >
-      {(product.images && product?.images.length > 0) && (
-        <ProductImageComponent url={product?.images[0]}/>
-      )}
-      {(!(product.images && product?.images.length > 0) && (product.gallery_image_urls && product?.gallery_image_urls.length)) && (
-        <ProductImageComponent url={product?.gallery_image_urls[0]}/>
-      )}
+        {(product.images && product?.images.length > 0) && (
+          <ProductImageComponent url={product?.images[0]}/>
+        )}
+        {(!(product.images && product?.images.length > 0) && (product.gallery_image_urls && product?.gallery_image_urls.length)) && (
+          <ProductImageComponent url={product?.gallery_image_urls[0]}/>
+        )}
       </Pressable>
       <View style={ProductCardStyles.cardBody}>
         <Pressable
-          style={
-            {
-              flex:3
-            }
-          }
+          style={{ flex: 3 }}
           onPress={() => {
             console.log('on Product click')
             onProductClick(product.id);
@@ -50,22 +49,24 @@ export default function ProductCard ({ product, onProductClick, onMoreOptionClic
         {product.stock_status == 'outofstock' && (
           <Text style={[
             ProductCardStyles.soldOut,
-            (theme == 'dark' ? { color: '#fff' } : { color: '#000' }),
+            { color: (theme == 'dark' ? '#fff' : '#000') },
           ]}>Sold</Text>
         )}
         <Text style={[
           ProductCardStyles.cardTitle,
-          (theme == 'dark' ? { color: '#fff' } : { color: '#000' }),
+          { color: (theme == 'dark' ? '#fff' : '#000') },
         ]}>{product.name}</Text>
         <Text style={[
           ProductCardStyles.price,
-          (theme == 'dark' ? { color: '#fff' } : { color: '#000' }),
+          { color: (theme == 'dark' ? '#fff' : '#000') },
         ]}>{formatCurrency(product.price)}</Text>
         </Pressable>
+      </View>
+      <View style={styles.moreOptionsContainer}>
         <IconButton
           icon="dots-vertical" 
           size={20}
-          onPress={()=>{
+          onPress={() => {
             onMoreOptionClick(product.id)
           }}
         />
@@ -73,3 +74,11 @@ export default function ProductCard ({ product, onProductClick, onMoreOptionClic
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  moreOptionsContainer: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+  },
+});

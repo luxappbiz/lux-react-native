@@ -1,6 +1,6 @@
 
 import { useContext, useEffect, useState } from 'react';
-import { useColorScheme, StyleSheet, Image, ImageBackground, ImageStyle, Pressable, Text, TextStyle, View, Linking, Dimensions, KeyboardAvoidingView, Platform } from 'react-native';
+import { useColorScheme, StyleSheet, Image, ImageBackground, ImageStyle, Pressable, Text, TextStyle, View, Linking, Dimensions, KeyboardAvoidingView, Platform, Alert } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '@/constants/RootStackParamList';
 import * as Font from 'expo-font';
@@ -46,7 +46,7 @@ export default function LoginScreen({navigation}:Props) {
 
   const onLogin = () => {
     if (!login || !password) {
-      alert('Please enter Username or Email Address & Password.');
+      Alert.alert('⚠️ Error', 'Username or email address & password are required.');
       return;
     }
     setLoading(true);
@@ -57,7 +57,7 @@ export default function LoginScreen({navigation}:Props) {
       setLoading(false);
       let _data = res.data
       if (!_data.success) {
-        alert(_data.error);
+        Alert.alert('⚠️ Error', _data.error);
         return;
       }
       await setUser(_data.user);
@@ -66,7 +66,7 @@ export default function LoginScreen({navigation}:Props) {
       // navigation.replace('Home');
     }).catch((err) => {
       setLoading(false);
-      alert('Error! Please check your internet connection & try again.');
+      Alert.alert('⚠️ Error', 'Check your internet connection & try again.');
       console.log(err);
     })
   }

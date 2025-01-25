@@ -6,7 +6,6 @@ import { ProductCardStyles } from '@/constants/RootStyles';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import axios from 'axios';
 
-
 import { ActivityIndicator, SegmentedButtons, Button, Text, IconButton, TextInput } from 'react-native-paper';
 
 import ProfileProductCard from '@/components/ProfileProductCard';
@@ -29,6 +28,7 @@ export default function ProfileTab({navigation}:any) {
   const [updatingProfile, setUpdatingProfile] = useState(false);
   const [confirmModalShow, setConfirmModalShow] = useState(false);
   const [productIDToDelete, setProductIDToDelete] = useState(null);
+  const [inReviewCount, setInReviewCount] = useState(0);
   const [soldCount, setSoldCount] = useState(0);
   const [listingStatus, setListingStatus] = useState('all');
 
@@ -65,12 +65,17 @@ export default function ProfileTab({navigation}:any) {
           });
         }
         if (res.data.products.length > 0) {
+          let in_review_count = 0;
           let sold_count = 0;
           res.data.products.forEach((product) => {
+            if (product.status == 'pending') {
+              in_review_count++;              
+            }
             if (product.stock_status == 'outofstock') {
-              sold_count++;              
+              sold_count++;
             }
           });
+          setInReviewCount(in_review_count);
           setSoldCount(sold_count);
         }
       }
@@ -148,13 +153,22 @@ export default function ProfileTab({navigation}:any) {
             </View>
             {(userProfile && userProfile.products.length > 0) && (
               <View style={styles.sellerTabs}>
-                <Button mode="outlined" buttonColor="#fff" onPress={() => {
+                <Button mode="outlined" buttonColor={theme == 'dark' ? '#000' : '#fff'} onPress={() => {
                   setListingStatus('all');
                 }} style={{ flex: 1, borderRadius: 4 }} 
                   disabled={listingStatus == 'all'}>
                   <View>
                     <Text style={styles.sellerTabValue}>{userProfile?.products ? userProfile.products.length : 0}</Text>
                     <Text style={styles.sellerTabLabel}>All</Text>
+                  </View>
+                </Button>
+                <Button mode="outlined" buttonColor={theme == 'dark' ? '#000' : '#fff'} onPress={() => {
+                  setListingStatus('review');
+                }} style={{ flex: 1, borderRadius: 4 }} 
+                  disabled={listingStatus == 'review'}>
+                  <View>
+                    <Text style={styles.sellerTabValue}>{userProfile ? inReviewCount : 0}</Text>
+                    <Text style={styles.sellerTabLabel}>In Review</Text>
                   </View>
                 </Button>
                 {/*
@@ -169,7 +183,7 @@ export default function ProfileTab({navigation}:any) {
                   </View>
                 </Button>
                 */}
-                <Button mode="outlined" buttonColor="#fff" onPress={() => {
+                <Button mode="outlined" buttonColor={theme == 'dark' ? '#000' : '#fff'} onPress={() => {
                   setListingStatus('sold');
                 }} 
                   style={{ flex: 1, borderRadius: 4 }}
@@ -193,13 +207,18 @@ export default function ProfileTab({navigation}:any) {
               if (listingStatus == 'sold' && product.stock_status != 'outofstock') {
                 return null;
               }
+              if (listingStatus == 'review' && product.status != 'pending') {
+                return null;
+              }
               if (listingStatus != 'all') {
               }
               return (
                 <View style={[
                   styles.productItem,
-                  (theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#ffffff' }),
-                  (theme == 'dark' ? { borderColor: '#ffffff' } : { borderColor: '#000000' }),
+                  {
+                    backgroundColor: (theme == 'dark' ? '#000' : '#fff'),
+                    borderColor: (theme == 'dark' ? '#fff' : '#000'),
+                  }
                 ]} key={i}>
                   <ProfileProductCard product={product} />
                   <View style={styles.productButtons}>
@@ -207,7 +226,7 @@ export default function ProfileTab({navigation}:any) {
                         navigation.navigate('SingleProductScreen', {id: parseInt(product.id)});
                       }}
                       icon="eye" mode="outlined"
-                      style={(theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#f2f2f2' })}
+                      style={{ backgroundColor: (theme == 'dark' ? '#000' : '#f2f2f2') }}
                     >
                       View
                     </Button>
@@ -215,7 +234,7 @@ export default function ProfileTab({navigation}:any) {
                         navigation.navigate('EditProductScreen', {id: parseInt(product.id)});
                       }}
                       icon="pencil" mode="outlined"
-                      style={(theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#f2f2f2' })}
+                      style={{ backgroundColor: (theme == 'dark' ? '#000' : '#f2f2f2') }}
                     >
                       Edit
                     </Button>
@@ -224,7 +243,7 @@ export default function ProfileTab({navigation}:any) {
                         setConfirmModalShow(true);
                       }}
                       icon="delete" mode="outlined"
-                      style={(theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#f2f2f2' })}
+                      style={{ backgroundColor: (theme == 'dark' ? '#000' : '#f2f2f2') }}
                     >
                       Delete
                     </Button>

@@ -98,12 +98,12 @@ function TabNavigator({ navigation } : any) {
         }}
       />
       <Tab.Screen
-        name="Profile"
-        component={ProfileTab}
+        name="Messages"
+        component={MessagesTab}
         options={{
-          tabBarLabel: 'Profile',
+          tabBarLabel: 'Messages',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="person" color={color} size={size} />
+            <Ionicons name="chatbubbles" color={color} size={size} />
           ),
           headerLeft: () => (
             <IconButton
@@ -117,12 +117,12 @@ function TabNavigator({ navigation } : any) {
         }}
       />
       <Tab.Screen
-        name="Messages"
-        component={MessagesTab}
+        name="Profile"
+        component={ProfileTab}
         options={{
-          tabBarLabel: 'Messages',
+          tabBarLabel: 'Profile',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="chatbubbles" color={color} size={size} />
+            <Ionicons name="person" color={color} size={size} />
           ),
           headerLeft: () => (
             <IconButton

@@ -12,6 +12,7 @@ const ProductImageComponent = ({url}) => {
 
 export default function ProfileProductCard ({ product }: any) {
   const theme = useColorScheme();
+  const text_color = (theme == 'dark' ? '#fff' : '#000');
   return (
     <View>
       {(product.images && product?.images.length) && (
@@ -21,24 +22,25 @@ export default function ProfileProductCard ({ product }: any) {
         <ProductImageComponent url={product?.gallery_image_urls[0]}/>
       )}
       <View style={ProductCardStyles.cardBody}>
-        {product.status == 'pending' && <Text style={[
+        {product.status == 'pending' && (
+          <Text style={[
             ProductCardStyles.status,
-            (theme == 'dark' ? { color: '#fff' } : { color: '#000' }),
-          ]}>Pending Review</Text>}
-
+            { color: text_color },
+          ]}>In Review</Text>
+        )}
         {product.stock_status == 'outofstock' && (
           <Text style={[
             ProductCardStyles.soldOut,
-            (theme == 'dark' ? { color: '#fff' } : { color: '#000' }),
+            { color: text_color },
           ]}>Sold</Text>
         )}
         <Text style={[
           ProductCardStyles.cardTitle,
-          (theme == 'dark' ? { color: '#fff' } : { color: '#000' }),
+          { color: text_color },
         ]}>{product.title}</Text>
         <Text style={[
           ProductCardStyles.price,
-          (theme == 'dark' ? { color: '#fff' } : { color: '#000' }),
+          { color: text_color },
         ]}>{formatCurrency(product.price)}</Text>
       </View>
     </View>

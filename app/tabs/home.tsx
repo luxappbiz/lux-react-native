@@ -1,5 +1,5 @@
 import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { FlatList, Pressable, RefreshControl, StyleSheet, useColorScheme, View } from 'react-native';
+import { FlatList, Pressable, RefreshControl, StyleSheet, useColorScheme, View, Alert } from 'react-native';
 import { UserContext } from '../context/user-context';
 import { ActivityIndicator, Button, IconButton, List, Menu, Text } from 'react-native-paper';
 import axios from 'axios';
@@ -111,7 +111,7 @@ export default function HomeTab({navigation}:any) {
         stopLoading();
       }
     }).catch((err) => {
-      alert('Error unable to load products.');
+      Alert.alert('Error', 'Failed to fetch products.');
       stopLoading();
     })
     // .finally(()=>{
@@ -170,18 +170,20 @@ export default function HomeTab({navigation}:any) {
   const renderItem = ({item}) => {
     const product = item;
     return (
-      <ProductCard 
-        product={product} 
-        key={product.id} 
-        style={ListingProductCardStyles} 
-        onProductClick={onProductClick}
-        showMoreOptions
-        onMoreOptionClick={(productId)=>{
-          console.log('onMoreOptionClick')
-          setSelectedProductForBottomSheet(productId)
-          refRBSheet?.current?.open()
-        }}
-      />
+      <View style={{ marginBottom: 8 }}>
+        <ProductCard 
+          product={product} 
+          key={product.id} 
+          style={ListingProductCardStyles} 
+          onProductClick={onProductClick}
+          showMoreOptions
+          onMoreOptionClick={(productId)=>{
+            console.log('onMoreOptionClick')
+            setSelectedProductForBottomSheet(productId)
+            refRBSheet?.current?.open()
+          }}
+        />
+      </View>
     );
   }
 
@@ -326,7 +328,7 @@ export default function HomeTab({navigation}:any) {
                 title="Report"
                 left={() => <List.Icon icon="flag" />}
                 onPress={()=>{
-                  alert('TODO: Report Abuse')
+                  Alert.alert('TODO', 'Report Abuse')
                 }}
               />
             </List.Section>
@@ -357,12 +359,11 @@ const styles = StyleSheet.create({
     minHeight: 40,
     justifyContent: 'center',
     alignItems: 'center'
-
   },
   productsList: {
     marginHorizontal: 8,
-    flex:1
-    // marginBottom: 96,
+    flex: 1,
+    marginBottom: 96,
   },
   resultsText: {
     fontSize: 12,
