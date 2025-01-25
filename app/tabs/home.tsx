@@ -1,13 +1,14 @@
 import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, useColorScheme, View } from 'react-native';
 import { UserContext } from '../context/user-context';
-import { ActivityIndicator, Button, IconButton, Text } from 'react-native-paper';
+import { ActivityIndicator, Button, IconButton, List, Menu, Text } from 'react-native-paper';
 import axios from 'axios';
 import ProductCard from '@/components/ProductCard';
 import Search from '@/components/Search';
 import SkeletonLoader from '@/components/SkeletonLoader';
 import SelectOptionsModal from '@/components/SelectOptionsModal';
 import { ProductCardStyles } from '@/constants/RootStyles';
+import RBSheet from 'react-native-raw-bottom-sheet';
 
 export default function HomeTab({navigation}:any) {
   const theme = useColorScheme();
@@ -23,6 +24,8 @@ export default function HomeTab({navigation}:any) {
   const hasNextPage = useRef(false);
   const currentPage = useRef(1);
   const [isFirstPageReceived, setIsFirstPageReceived] = useState(false);
+  const refRBSheet = useRef();
+  const [selectedProductForBottomSheet, setSelectedProductForBottomSheet] = useState()
 
   // To do: Get categories from '/wp-json/wc/v3/products/categories'
   const categories = [
@@ -167,15 +170,18 @@ export default function HomeTab({navigation}:any) {
   const renderItem = ({item}) => {
     const product = item;
     return (
-      <Pressable 
+      <ProductCard 
+        product={product} 
+        key={product.id} 
         style={ListingProductCardStyles} 
-        onPress={() => {
-          onProductClick(product.id);
+        onProductClick={onProductClick}
+        showMoreOptions
+        onMoreOptionClick={(productId)=>{
+          console.log('onMoreOptionClick')
+          setSelectedProductForBottomSheet(productId)
+          refRBSheet?.current?.open()
         }}
-        key={product.id}
-      >
-        <ProductCard product={product} />
-      </Pressable>
+      />
     );
   }
 
@@ -290,6 +296,42 @@ export default function HomeTab({navigation}:any) {
           ))}
         </View>
       )*/}
+      <RBSheet
+        ref={refRBSheet}
+        useNativeDriver={false}
+        customStyles={{
+          wrapper: {
+            backgroundColor: 'transparent',
+          },
+          draggableIcon: {
+            backgroundColor: '#000',
+          },
+        }}
+        customModalProps={{
+          animationType: 'slide',
+          statusBarTranslucent: true,
+        }}
+        height={100}
+        customAvoidingViewProps={{
+          enabled: false,
+        }}>
+          <View 
+            style = {{
+              backgroundColor: (theme == 'dark' ? '#000000' : '#ffffff'),
+              flex: 1,
+              paddingHorizontal: 12
+            }}>
+            <List.Section>
+              <List.Item
+                title="Report"
+                left={() => <List.Icon icon="flag" />}
+                onPress={()=>{
+                  alert('TODO: Report Abuse')
+                }}
+              />
+            </List.Section>
+          </View>
+      </RBSheet>
     </View>
   );
 }

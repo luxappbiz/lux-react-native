@@ -140,6 +140,8 @@ export const ProductCardStyles = {
     // flex: '1 1 auto',
     padding: 16,
     borderRadius: 4,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
   },
   soldOut: {
     textTransform: 'uppercase',
@@ -158,7 +160,6 @@ export const ProductCardStyles = {
     textTransform: 'uppercase',
     fontWeight: 'bold',
     marginBottom: 8,
-    color:'#fffff'
   }
 }
 
