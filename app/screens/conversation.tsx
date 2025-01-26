@@ -233,6 +233,15 @@ export default function ConversationScreen({route, navigation }) {
     }
   }
 
+  function onBlockPersonClick() {
+    refRBSheet?.current?.close()
+    setTimeout(() => {
+      setConfirmModalShow(true); // To do: Why isnt this working??
+      Alert.alert('Test', 'onBlockPersonClick');
+      console.log('confirmModalShow', confirmModalShow)
+    }, 2500)
+  }
+
   const handleBlockUser = async () => {
     let api_url = process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v1/sellers/${_userContext.user.ID}/blocked`;
     const res = await axios.put(api_url,
@@ -337,6 +346,17 @@ export default function ConversationScreen({route, navigation }) {
         editMessage={editMessage} 
         setEditMessage={setEditMessage}
       />
+      <ConfirmModal 
+        text="Are you sure you want to block this person? Blocking prevents all messaging between you and them."
+        visible={confirmModalShow} 
+        onConfirm={async () => {
+          setConfirmModalShow(false);
+          await handleBlockUser();
+        }}
+        onCancel={() => {
+          setConfirmModalShow(false);
+        }}
+      />
       <RBSheet
         ref={refRBSheet}
         useNativeDriver={false}
@@ -367,25 +387,11 @@ export default function ConversationScreen({route, navigation }) {
               <List.Item
                 title={`Block ${route.params.conversation ? route.params.conversation?.name : 'Person'}`}
                 left={() => <List.Icon icon="account-cancel" />}
-                onPress={() => {
-                  console.log('click')
-                  setConfirmModalShow(true);
-                }}
+                onPress={onBlockPersonClick}
               />
             </List.Section>
           </View>
       </RBSheet>
-      <ConfirmModal 
-        text="Are you sure you want to block this person? Blocking prevents all messaging between you and them."
-        visible={confirmModalShow} 
-        onConfirm={async () => {
-          setConfirmModalShow(false);
-          await handleBlockUser();
-        }}
-        onCancel={() => {
-          setConfirmModalShow(false);
-        }}
-      />
     </Animated.View>
   );
 }
