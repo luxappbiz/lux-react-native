@@ -87,12 +87,11 @@ export default function HomeTab({navigation}:any) {
     if (searchStr) {
       api_url += '&search=' + searchStr;
     }
-    api_url += '&page='+currentPage.current;
+    api_url += '&page=' + currentPage.current;
     api_url += '&per_page=4';
-    
     axios.get(api_url, {
       headers: {
-        'Authorization': 'Basic ' + btoa(_userContext.user.user_login+":"+_userContext.userApplicationPassword)
+        'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword)
       }
     }).then((res) => {
       const temp_products = res.data;
@@ -111,7 +110,8 @@ export default function HomeTab({navigation}:any) {
         stopLoading();
       }
     }).catch((err) => {
-      Alert.alert('Error', 'Failed to fetch products.');
+      // To Do: Investigate this alert was appearing even though it eventually succeeds in fetching
+      // Alert.alert('Error', 'Failed to fetch products.');
       stopLoading();
     })
     // .finally(()=>{
@@ -197,15 +197,15 @@ export default function HomeTab({navigation}:any) {
   
   return (
     <View style={[
-      (theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#f2f2f2' }),
       {
-        minHeight:"100%",
-        flex:1
+        backgroundColor: (theme == 'dark' ? '#000' : '#f2f2f2'),
+        minHeight: "100%",
+        flex: 1
       }
     ]}>
       <View
         style={[
-          (theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#f2f2f2' }),
+          { backgroundColor: (theme == 'dark' ? '#000' : '#f2f2f2') },
           styles.productsFiltersContainer
         ]}
       >

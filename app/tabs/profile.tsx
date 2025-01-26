@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useState, useLayoutEffect, useContext, useRef } from 'react';
-import { StyleSheet, ScrollView, Pressable, View, useColorScheme, KeyboardAvoidingView, Platform, Keyboard, Animated } from 'react-native';
+import { StyleSheet, ScrollView, Pressable, View, useColorScheme, KeyboardAvoidingView, Platform, Keyboard, Animated, Alert, Image } from 'react-native';
 import { UserContext } from '../context/user-context';
 import { RootStackParamList } from '@/constants/RootStackParamList';
 import { ProductCardStyles } from '@/constants/RootStyles';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import axios from 'axios';
-
 import { ActivityIndicator, SegmentedButtons, Button, Text, IconButton, TextInput } from 'react-native-paper';
 
 import ProfileProductCard from '@/components/ProfileProductCard';
@@ -14,7 +13,6 @@ import ConfirmModal from '@/components/ConfirmModal';
 import { RefreshControl } from 'react-native-gesture-handler';
 
 import { ThemeStyles } from '@/constants/Theme';
-import React from 'react';
 
 export default function ProfileTab({navigation}:any) {
   const theme = useColorScheme();
@@ -42,7 +40,7 @@ export default function ProfileTab({navigation}:any) {
     navigationOptions();
   }, []);
 
-  useEffect(()=>{
+  useEffect(() => {
     setSellerName(user?.display_name)
   }, [user])
 
@@ -59,10 +57,9 @@ export default function ProfileTab({navigation}:any) {
     }).then((res) => {
       if (res.data) {
         setUserProfile(res.data);
-        if (res.data.mpp_avatar) {
-          setAvatarURL({
-            uri: res.data.mpp_avatar.full
-          });
+        if (res.data.mpp_avatar && !res.data.mpp_avatar.error_data) {
+          console.log(res.data);
+          setAvatarURL(res.data.mpp_avatar.full);
         }
         if (res.data.products.length > 0) {
           let in_review_count = 0;
@@ -81,7 +78,7 @@ export default function ProfileTab({navigation}:any) {
       }
     }).catch(err => {
       console.log(err);
-      alert('Error, unable to load user information.');
+      Alert.alert('Error', 'Failed to fetch user data.');
     }).finally(() => {
       setLoading(false);
     });
@@ -141,6 +138,13 @@ export default function ProfileTab({navigation}:any) {
         {(!loading && user) && (
           <View>
             <View style={styles.sellerInfo}>
+              {avatarURL && (
+                <Image
+                  style={styles.profileImage}
+                  source={{ uri: avatarURL }}
+                  resizeMode="cover"
+                />
+              )}
               <Text 
                 style={[
                   styles.sellerName,
@@ -275,11 +279,18 @@ const styles = StyleSheet.create({
   // },
   sellerInfo: {
     flex: 1,
+    flexDirection: 'row',
     alignItems: "center",
     justifyContent: "center",
+    columnGap: 16,
     padding: 8,
     marginVertical: 16,
     marginHorizontal: 8,
+  },
+  profileImage: {
+    height: 96,
+    width: 96,
+    borderRadius: '50%',
   },
   sellerName: {
     textAlign: "center",
