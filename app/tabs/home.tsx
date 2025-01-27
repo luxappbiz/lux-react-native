@@ -1,7 +1,7 @@
 import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, useColorScheme, View, Alert } from 'react-native';
 import { UserContext } from '../context/user-context';
-import { ActivityIndicator, Button, IconButton, List, Menu, Text } from 'react-native-paper';
+import { ActivityIndicator, Button, Card, Dialog, IconButton, List, Menu, Modal, RadioButton, Text } from 'react-native-paper';
 import axios from 'axios';
 import ProductCard from '@/components/ProductCard';
 import Search from '@/components/Search';
@@ -26,6 +26,9 @@ export default function HomeTab({navigation}:any) {
   const [isFirstPageReceived, setIsFirstPageReceived] = useState(false);
   const refRBSheet = useRef();
   const [selectedProductForBottomSheet, setSelectedProductForBottomSheet] = useState()
+  const [reportModalVisible, setReportModalVisible] = useState(false)
+  const [reportModalSelectedValue, setReportModalSelectedValue] = useState('')
+  const [reportModalSubmitting, setReportModalSubmitting] = useState(false)
 
   // To do: Get categories from '/wp-json/wc/v3/products/categories'
   const categories = [
@@ -178,7 +181,6 @@ export default function HomeTab({navigation}:any) {
           onProductClick={onProductClick}
           showMoreOptions
           onMoreOptionClick={(productId)=>{
-            console.log('onMoreOptionClick')
             setSelectedProductForBottomSheet(productId)
             refRBSheet?.current?.open()
           }}
@@ -194,6 +196,35 @@ export default function HomeTab({navigation}:any) {
     currentPage.current = currentPage.current+1
     getProducts();
   };
+
+  const reportProduct = () => {
+    setReportModalSubmitting(true)
+    console.log({
+      product_id:selectedProductForBottomSheet,
+      report_reason:reportModalSelectedValue
+    })
+    axios({
+      url:process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/lux/v1/report-product/',
+      method:'POST',
+      data:{
+        product_id:selectedProductForBottomSheet,
+        report_reason:reportModalSelectedValue
+      },
+      headers : {
+        "Content-Type": "multipart/form-data",
+        'Authorization': 'Basic ' + btoa(_userContext.user.user_login+":"+_userContext.userApplicationPassword)
+      },
+    }).then((res) => {
+      alert('Product Reported');
+      setReportModalVisible(false)
+      setReportModalSelectedValue('')
+    }).catch((err) => {
+      console.log(err.response.data)
+      alert('Error, unable to report product. Please check your internet and try again.');
+    }).finally(() => {
+      setReportModalSubmitting(false)
+    });
+  }
   
   return (
     <View style={[
@@ -328,12 +359,44 @@ export default function HomeTab({navigation}:any) {
                 title="Report"
                 left={() => <List.Icon icon="flag" />}
                 onPress={()=>{
-                  Alert.alert('TODO', 'Report Abuse')
+                  refRBSheet?.current?.close()
+                  setReportModalVisible(true)
                 }}
               />
             </List.Section>
           </View>
       </RBSheet>
+      <Dialog 
+        visible={reportModalVisible}
+        onDismiss={()=>{
+          setReportModalVisible(false)
+        }}>
+        <Dialog.Title>Report</Dialog.Title>
+        <Dialog.Content>
+          <RadioButton.Group onValueChange={value => setReportModalSelectedValue(value)} value={reportModalSelectedValue}>
+            <RadioButton.Item label="Sexual content" value="sexual-content" />
+            <RadioButton.Item label="Violent or repulsive content" value="violent-or-repulsive-content" />
+            <RadioButton.Item label="Hateful or abusive content" value="hateful-or-abusive-content" />
+            <RadioButton.Item label="Misinformation" value="misinformation" />
+            <RadioButton.Item label="Child abuse" value="child-abuse" />
+            <RadioButton.Item label="Promotes terrorism" value="promotes-terrorism" />
+            <RadioButton.Item label="Spam or misleading" value="spam-or-misleading" />
+            <RadioButton.Item label="Duplicate" value="duplicate" />
+          </RadioButton.Group>
+        </Dialog.Content>
+        <Dialog.Actions>
+          <Button
+            disabled={reportModalSubmitting}
+            onPress={()=>{
+              setReportModalVisible(false)
+            }}>Cancel</Button>
+          <Button 
+            disabled={reportModalSubmitting}
+            onPress={()=>{
+              reportProduct()
+            }}>Ok</Button>
+        </Dialog.Actions>
+      </Dialog>
     </View>
   );
 }
