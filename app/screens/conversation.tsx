@@ -39,7 +39,7 @@ export default function ConversationScreen({route, navigation }) {
 
   useEffect(() => {
     if (conversationID == null) {
-      return
+      return;
     }
     getMessages(); // Get Messages & Mark Unread Messages as Read
   }, [conversationID]);
