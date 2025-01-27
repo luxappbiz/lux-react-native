@@ -1,12 +1,15 @@
 
-import React, { useState, useEffect, useContext, useCallback, useLayoutEffect, useRef } from 'react';
-import { useColorScheme, StyleSheet, ScrollView, View, Text, FlatList, Clipboard, KeyboardAvoidingView, Platform, Animated, Keyboard } from 'react-native';
-import { IconButton } from 'react-native-paper';
+import { useState, useLayoutEffect, useEffect, useContext, useCallback, useRef } from 'react';
+import { useColorScheme, StyleSheet, ScrollView, View, Text, FlatList, Clipboard, KeyboardAvoidingView, Platform, Animated, Keyboard, Alert } from 'react-native';
+import { IconButton, List } from 'react-native-paper';
 import axios from 'axios';
 import { UserContext } from '../context/user-context';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import RBSheet from 'react-native-raw-bottom-sheet';
 
 import Message from '@/components/messages/Message';
 import CreateMessage from '@/components/messages/CreateMessage';
+import ConfirmModal from '@/components/ConfirmModal';
 
 export default function ConversationScreen({route, navigation }) {
   const theme = useColorScheme();
@@ -22,6 +25,8 @@ export default function ConversationScreen({route, navigation }) {
   const [createMessageStr, setCreateMessageStr] = useState('');
   const [editMessage, setEditMessage] = useState(null);
   const keyboardHeight = useRef(new Animated.Value(0)).current;
+  const refRBSheet = useRef();
+  const [confirmModalShow, setConfirmModalShow] = useState(false);
 
   useEffect(() => {
     if (route.params.conversation_id == null) {
@@ -34,7 +39,7 @@ export default function ConversationScreen({route, navigation }) {
 
   useEffect(() => {
     if (conversationID == null) {
-      return
+      return;
     }
     getMessages(); // Get Messages & Mark Unread Messages as Read
   }, [conversationID]);
@@ -60,6 +65,17 @@ export default function ConversationScreen({route, navigation }) {
   useLayoutEffect(() => {
     navigation.setOptions({
       title: route.params.conversation ? route.params.conversation?.name : 'Conversation',
+      headerRight: () => (
+        <Ionicons 
+          name='ellipsis-vertical-outline' 
+          color={theme == 'dark' ? '#fff' : '#000'} 
+          onPress={() => {
+            refRBSheet?.current?.open()
+          }}
+          size={20}
+          style={{ marginRight: 16 }}
+        />
+      ),
       /*
       headerRight: () => {
         return (
@@ -96,7 +112,6 @@ export default function ConversationScreen({route, navigation }) {
           },          
         }
       );
-      // console.log('Create Conversation res', res.data);
       if (res.data.conversation_id) {
         setConversationID(res.data.conversation_id);
       } else {
@@ -212,8 +227,42 @@ export default function ConversationScreen({route, navigation }) {
       });
     } else if (selectedValue == 'copy') {
       Clipboard.setString(message_obj.message);
-      alert('Copied');
+      Alert.alert('Copied');
       setFocus(0);
+    }
+  }
+
+  function onBlockPersonClick() {
+    refRBSheet?.current?.close();
+    setTimeout(() => {
+      setConfirmModalShow(true);
+    }, 250)
+  }
+
+  const handleBlockUser = async () => {
+    let user_id_to_block = null
+    if (route.params.seller_user_id) {
+      user_id_to_block = route.params.seller_user_id
+    } else if (route.params.conversation.conversation_user_ids) {
+      user_id_to_block = route.params.conversation.conversation_user_ids[1]
+    } else {
+      return false;
+    }
+    let api_url = process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v1/sellers/${_userContext.user.ID}/blocked`;
+    const res = await axios.put(api_url,
+      {
+        'user_id_to_block': user_id_to_block,
+      },
+      {
+        headers: {
+          'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword),
+          'Content-Type': 'application/json',
+        },
+      }
+    );
+    console.log('handleBlockUser', res.data);
+    if (res.data.success) {
+      navigation.navigate('Messages')
     }
   }
 
@@ -232,7 +281,6 @@ export default function ConversationScreen({route, navigation }) {
         },200)
       }
     };
-
     const keyboardWillHide = (event) => {
       Animated.parallel([
         Animated.timing(keyboardHeight, {
@@ -242,10 +290,8 @@ export default function ConversationScreen({route, navigation }) {
         }),
       ]).start();
     };
-
     const keyboardWillShowSub = Keyboard.addListener('keyboardWillShow', keyboardWillShow);
     const keyboardWillHideSub = Keyboard.addListener('keyboardWillHide', keyboardWillHide);
-
     return () => {
       keyboardWillShowSub.remove();
       keyboardWillHideSub.remove();
@@ -254,13 +300,14 @@ export default function ConversationScreen({route, navigation }) {
 
   return (
     <Animated.View 
-    style={[
-      styles.container,
-      {
-        backgroundColor: (theme == 'dark' ? '#080808' :'#f2f2f2'),
-        paddingBottom: keyboardHeight
-      }
-    ]}>
+      style={[
+        styles.container,
+        {
+          backgroundColor: (theme == 'dark' ? '#080808' :'#f2f2f2'),
+          paddingBottom: keyboardHeight
+        }
+      ]}
+    >
       {loading && (
         <View style={styles.loadingContainer}>
           <Text style={{ color: (theme == 'dark' ? '#ffffff' : '#000000') }}>Loading....</Text>
@@ -306,6 +353,52 @@ export default function ConversationScreen({route, navigation }) {
         editMessage={editMessage} 
         setEditMessage={setEditMessage}
       />
+      <ConfirmModal 
+        text="Are you sure you want to block this person? Blocking prevents all messaging between you and them."
+        visible={confirmModalShow} 
+        onConfirm={async () => {
+          setConfirmModalShow(false);
+          await handleBlockUser();
+        }}
+        onCancel={() => {
+          setConfirmModalShow(false);
+        }}
+      />
+      <RBSheet
+        ref={refRBSheet}
+        useNativeDriver={false}
+        customStyles={{
+          wrapper: {
+            backgroundColor: 'transparent',
+          },
+          draggableIcon: {
+            backgroundColor: '#000',
+          },
+        }}
+        customModalProps={{
+          animationType: 'slide',
+          statusBarTranslucent: true,
+        }}
+        height={100}
+        customAvoidingViewProps={{
+          enabled: false,
+        }}
+      >
+        <View 
+          style={[
+            styles.rbContainer, 
+            { backgroundColor: (theme == 'dark' ? '#000' : '#fff') }
+          ]}
+        >
+          <List.Section>
+            <List.Item
+              title={`Block ${route.params.conversation ? route.params.conversation?.name : 'Person'}`}
+              left={() => <List.Icon icon="account-cancel" />}
+              onPress={onBlockPersonClick}
+            />
+          </List.Section>
+        </View>
+      </RBSheet>
     </Animated.View>
   );
 }
@@ -324,5 +417,9 @@ const styles = StyleSheet.create({
   },
   messagesList: {
     padding: 16,
+  },
+  rbContainer: {
+    flex: 1,
+    paddingHorizontal: 12,
   },
 });

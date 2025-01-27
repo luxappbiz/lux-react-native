@@ -21,9 +21,11 @@ export default function MessagesTab({ navigation }:any) {
   const [searchStr, setSearchStr] = useState(null);
   const [showSellers, setShowSellers] = useState(false);
   const [sellers, setSellers] = useState([]);
+  const [blocked, setBlocked] = useState([]);
 
   useEffect(() => {
     getConversations();
+    getBlocked();
   }, []);
 
   const onRefresh = useCallback(() => {
@@ -66,7 +68,7 @@ export default function MessagesTab({ navigation }:any) {
         'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword)
       },
     }).then((res) => {
-      console.log(res.data);
+      // console.log(res.data);
       setConversations(res.data.conversations);
       if (res.data.conversations.length == 0) {
         setShowSellers(true);
@@ -109,6 +111,23 @@ export default function MessagesTab({ navigation }:any) {
     navigation.navigate('ConversationScreen', {
       'coversation_id': null,
       'seller_user_id': seller_user_id,
+    });
+  }
+
+  const getBlocked = () => {
+    const time = new Date().getTime();
+    let api_url = process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v1/sellers/${_userContext.user.ID}/blocked?timestamp=` + time;
+    axios.get(api_url, {
+      headers: {
+        'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword),
+      }
+    }).then((res) => {
+      const blocked_str = res.data.blocked;
+      const blocked_ar_str = blocked_str.split(',');
+      const blocked_ar_number = blocked_ar_str.map(Number);
+      setBlocked(blocked_ar_number);
+    }).catch((err) => {
+      Alert.alert('Error', 'Failed to get blocked users.');
     });
   }
 
@@ -170,6 +189,10 @@ export default function MessagesTab({ navigation }:any) {
         {(!refreshing && !showSellers && conversations.length > 0) && (
           <View style={styles.conversationList}>
             {conversations.map((conversation, index) => {
+              // Skip Blocked User Conversations
+              if (blocked && blocked.length && blocked.indexOf(conversation.conversation_user_ids[1])) {
+                return null
+              }
               return (
                 <View key={index} style={{ marginBottom: 8 }}>
                   <ConversationItem conversation={conversation} navigation={navigation}/>

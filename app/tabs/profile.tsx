@@ -58,7 +58,6 @@ export default function ProfileTab({navigation}:any) {
       if (res.data) {
         setUserProfile(res.data);
         if (res.data.mpp_avatar && !res.data.mpp_avatar.error_data) {
-          console.log(res.data);
           setAvatarURL(res.data.mpp_avatar.full);
         }
         if (res.data.products.length > 0) {
@@ -77,7 +76,7 @@ export default function ProfileTab({navigation}:any) {
         }
       }
     }).catch(err => {
-      console.log(err);
+      console.error(err);
       Alert.alert('Error', 'Failed to fetch user data.');
     }).finally(() => {
       setLoading(false);
