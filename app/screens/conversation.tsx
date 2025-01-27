@@ -112,7 +112,6 @@ export default function ConversationScreen({route, navigation }) {
           },          
         }
       );
-      // console.log('Create Conversation res', res.data);
       if (res.data.conversation_id) {
         setConversationID(res.data.conversation_id);
       } else {
@@ -234,26 +233,37 @@ export default function ConversationScreen({route, navigation }) {
   }
 
   function onBlockPersonClick() {
-    refRBSheet?.current?.close()
+    refRBSheet?.current?.close();
     setTimeout(() => {
-      setConfirmModalShow(true); // To do: Why isnt this working??
-      Alert.alert('Test', 'onBlockPersonClick');
-      console.log('confirmModalShow', confirmModalShow)
-    }, 2500)
+      setConfirmModalShow(true);
+    }, 250)
   }
 
   const handleBlockUser = async () => {
+    let user_id_to_block = null
+    if (route.params.seller_user_id) {
+      user_id_to_block = route.params.seller_user_id
+    } else if (route.params.conversation.conversation_user_ids) {
+      user_id_to_block = route.params.conversation.conversation_user_ids[1]
+    } else {
+      return false;
+    }
     let api_url = process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v1/sellers/${_userContext.user.ID}/blocked`;
     const res = await axios.put(api_url,
       {
-        'user_id_to_block': route.params.seller_user_id,
+        'user_id_to_block': user_id_to_block,
       },
       {
         headers: {
-          'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword)
+          'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword),
+          'Content-Type': 'application/json',
         },
       }
     );
+    console.log('handleBlockUser', res.data);
+    if (res.data.success) {
+      navigation.navigate('Messages')
+    }
   }
 
   useEffect(() => {
@@ -271,7 +281,6 @@ export default function ConversationScreen({route, navigation }) {
         },200)
       }
     };
-
     const keyboardWillHide = (event) => {
       Animated.parallel([
         Animated.timing(keyboardHeight, {
@@ -281,10 +290,8 @@ export default function ConversationScreen({route, navigation }) {
         }),
       ]).start();
     };
-
     const keyboardWillShowSub = Keyboard.addListener('keyboardWillShow', keyboardWillShow);
     const keyboardWillHideSub = Keyboard.addListener('keyboardWillHide', keyboardWillHide);
-
     return () => {
       keyboardWillShowSub.remove();
       keyboardWillHideSub.remove();
@@ -375,22 +382,22 @@ export default function ConversationScreen({route, navigation }) {
         height={100}
         customAvoidingViewProps={{
           enabled: false,
-        }}>
-          <View 
-            style = {{
-              backgroundColor: (theme == 'dark' ? '#000' : '#fff'),
-              flex: 1,
-              paddingHorizontal: 12
-            }}
-          >
-            <List.Section>
-              <List.Item
-                title={`Block ${route.params.conversation ? route.params.conversation?.name : 'Person'}`}
-                left={() => <List.Icon icon="account-cancel" />}
-                onPress={onBlockPersonClick}
-              />
-            </List.Section>
-          </View>
+        }}
+      >
+        <View 
+          style={[
+            styles.rbContainer, 
+            { backgroundColor: (theme == 'dark' ? '#000' : '#fff') }
+          ]}
+        >
+          <List.Section>
+            <List.Item
+              title={`Block ${route.params.conversation ? route.params.conversation?.name : 'Person'}`}
+              left={() => <List.Icon icon="account-cancel" />}
+              onPress={onBlockPersonClick}
+            />
+          </List.Section>
+        </View>
       </RBSheet>
     </Animated.View>
   );
@@ -410,5 +417,9 @@ const styles = StyleSheet.create({
   },
   messagesList: {
     padding: 16,
+  },
+  rbContainer: {
+    flex: 1,
+    paddingHorizontal: 12,
   },
 });
