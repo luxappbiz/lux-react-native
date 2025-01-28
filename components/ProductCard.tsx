@@ -11,7 +11,7 @@ const ProductImageComponent = ({url}) => {
   />
 }
 
-export default function ProductCard ({ product, onProductClick, onMoreOptionClick }: any) {
+export default function ProductCard ({ product, onProductClick, onMoreOptionClick, currentUser }: any) {
   const theme = useColorScheme();
 
   return (
@@ -25,7 +25,6 @@ export default function ProductCard ({ product, onProductClick, onMoreOptionClic
     ]}>
       <Pressable
         onPress={() => {
-          console.log('on Product click')
           onProductClick(product.id);
           // refRBSheet?.current?.open()
         }}
@@ -62,15 +61,17 @@ export default function ProductCard ({ product, onProductClick, onMoreOptionClic
         ]}>{formatCurrency(product.price)}</Text>
         </Pressable>
       </View>
-      <View style={styles.moreOptionsContainer}>
-        <IconButton
-          icon="dots-vertical" 
-          size={20}
-          onPress={() => {
-            onMoreOptionClick(product.id)
-          }}
-        />
-      </View>
+      {product.author.id != currentUser.ID && (
+        <View style={styles.moreOptionsContainer}>
+          <IconButton
+            icon="dots-vertical" 
+            size={20}
+            onPress={() => {
+              onMoreOptionClick(product.id)
+            }}
+          />
+        </View>
+      )}
     </View>
   );
 };

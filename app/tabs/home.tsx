@@ -177,13 +177,13 @@ export default function HomeTab({navigation}:any) {
         <ProductCard 
           product={product} 
           key={product.id} 
-          style={ListingProductCardStyles} 
+          // style={ListingProductCardStyles} 
           onProductClick={onProductClick}
-          showMoreOptions
           onMoreOptionClick={(productId)=>{
             setSelectedProductForBottomSheet(productId)
             refRBSheet?.current?.open()
           }}
+          currentUser={_userContext.user}
         />
       </View>
     );
