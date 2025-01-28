@@ -2,7 +2,7 @@ import { RootStackParamList } from '@/constants/RootStackParamList';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import axios from 'axios';
 import { useCallback, useContext, useEffect, useState, useLayoutEffect } from 'react';
-import { StyleSheet, Pressable, View, useColorScheme, ScrollView } from 'react-native';
+import { StyleSheet, Pressable, View, useColorScheme, ScrollView, Alert } from 'react-native';
 import { Avatar, Button, Icon, IconButton, Text, TextInput, Card, Dialog } from 'react-native-paper';
 import * as ImagePicker from 'expo-image-picker';
 import { Image } from 'react-native';
@@ -106,7 +106,7 @@ export default function EditProductScreen({route, navigation}:Props) {
       }
       setGalleryImages(_galleryImages);
     }).catch(err => {
-      alert(err.message);
+      Alert.alert('Error', err.message);
     }).finally(() => {
       setLoading(false);
     });
@@ -114,7 +114,7 @@ export default function EditProductScreen({route, navigation}:Props) {
 
   const updateProductWithImage = async () => {
     if (!thumbnail || !name || !price) {
-      alert('Please select Image Enter Name & Price.');
+      Alert.alert('Error', 'Name, Price and Image are required.');
       return;
     }
     setCreatingProduct(true);
@@ -155,10 +155,10 @@ export default function EditProductScreen({route, navigation}:Props) {
         'Authorization': 'Basic ' + btoa(_userContext.user.user_login+":"+_userContext.userApplicationPassword)
       },
     }).then((res) => {
-      alert('Product Update');
+      Alert.alert('Success', 'Product updated.');
     }).catch((err) => {
       console.log(err.response.data)
-      alert('Error, unable to create product. Please check your internet and try again.');
+      Alert.alert('Error', 'Failed to update product. Check your internet connection and try again.');
     }).finally(() => {
       setCreatingProduct(false);
     });
@@ -171,7 +171,7 @@ export default function EditProductScreen({route, navigation}:Props) {
   const selectImage = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== 'granted') {
-      alert('Permission to access media library is required!');
+      Alert.alert('Permission Error', 'Mdia library access is required.');
       return;
     }
     const result = await ImagePicker.launchImageLibraryAsync({
@@ -187,7 +187,7 @@ export default function EditProductScreen({route, navigation}:Props) {
   const selectGalleryImage = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== 'granted') {
-      alert('Permission to access media library is required!');
+      Alert.alert('Permission Error', 'Mdia library access is required.');
       return;
     }
     const result = await ImagePicker.launchImageLibraryAsync({

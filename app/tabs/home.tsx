@@ -198,31 +198,35 @@ export default function HomeTab({navigation}:any) {
   };
 
   const reportProduct = () => {
-    setReportModalSubmitting(true)
-    console.log({
-      product_id:selectedProductForBottomSheet,
-      report_reason:reportModalSelectedValue
-    })
+    if (reportModalSelectedValue == '') {
+      setReportModalVisible(false);
+      return false;
+    }
+    setReportModalSubmitting(true);
+    // console.log({
+    //   product_id:selectedProductForBottomSheet,
+    //   report_reason:reportModalSelectedValue
+    // })
     axios({
-      url:process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/lux/v1/report-product/',
+      url: process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/lux/v1/report-product/',
       method:'POST',
       data:{
-        product_id:selectedProductForBottomSheet,
-        report_reason:reportModalSelectedValue
+        product_id: selectedProductForBottomSheet,
+        report_reason: reportModalSelectedValue
       },
       headers : {
         "Content-Type": "multipart/form-data",
         'Authorization': 'Basic ' + btoa(_userContext.user.user_login+":"+_userContext.userApplicationPassword)
       },
     }).then((res) => {
-      alert('Product Reported');
-      setReportModalVisible(false)
-      setReportModalSelectedValue('')
+      Alert.alert('Success', 'Product reported.');
+      setReportModalVisible(false);
+      setReportModalSelectedValue('');
     }).catch((err) => {
-      console.log(err.response.data)
-      alert('Error, unable to report product. Please check your internet and try again.');
+      // console.log(err.response.data)
+      Alert.alert('Error', 'Failed to report product. Check your internet connection and try again.');
     }).finally(() => {
-      setReportModalSubmitting(false)
+      setReportModalSubmitting(false);
     });
   }
   

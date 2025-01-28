@@ -49,10 +49,9 @@ export default function CreateProductScreen({route, navigation}:Props) {
   
   const createProductWithImage = async ()=>{
     if (!thumbnail || !name || !price) {
-      alert('Please select Image Enter Name & Price')
-      return
+      Alert.alert('Error', 'Name, Price and Image are required.');
+      return;
     }
-
     setCreatingProduct(true);
     const newProductFormData = new FormData() as any;
     newProductFormData.append("title", name);
@@ -85,12 +84,12 @@ export default function CreateProductScreen({route, navigation}:Props) {
       setPrice('');
       setCategory(16);
       setThumbnail({})
-      alert('Product Submitted for Review 🎉');
+      Alert.alert('Success 🎉', 'Product submitted for review.');
       navigation.replace('Home')
     }).catch((err) => {
       console.log("err.response");
       console.log(err.response.data);
-      alert('Error, unable to create product. Please check your internet and try again.');
+      Alert.alert('Error', 'Failed to create product. Check your internet connection and try again.');
     }).finally(()=>{
       setCreatingProduct(false);
     });
@@ -99,7 +98,7 @@ export default function CreateProductScreen({route, navigation}:Props) {
   const selectImage = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== 'granted') {
-      alert('Permission to access media library is required!');
+      Alert.alert('Permission Error', 'Mdia library access is required.');
       return;
     }
     const result = await ImagePicker.launchImageLibraryAsync({
@@ -115,7 +114,7 @@ export default function CreateProductScreen({route, navigation}:Props) {
   const selectGalleryImage = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== 'granted') {
-      alert('Permission to access media library is required!');
+      Alert.alert('Permission Error', 'Mdia library access is required.');
       return;
     }
     const result = await ImagePicker.launchImageLibraryAsync({
