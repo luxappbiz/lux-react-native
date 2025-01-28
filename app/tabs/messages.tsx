@@ -123,9 +123,11 @@ export default function MessagesTab({ navigation }:any) {
       }
     }).then((res) => {
       const blocked_str = res.data.blocked;
-      const blocked_ar_str = blocked_str.split(',');
-      const blocked_ar_number = blocked_ar_str.map(Number);
-      setBlocked(blocked_ar_number);
+      if (blocked_str) {
+        const blocked_ar_str = blocked_str.split(',');
+        const blocked_ar_number = blocked_ar_str.map(Number);
+        setBlocked(blocked_ar_number);        
+      }
     }).catch((err) => {
       Alert.alert('Error', 'Failed to get blocked users.');
     });
@@ -190,7 +192,7 @@ export default function MessagesTab({ navigation }:any) {
           <View style={styles.conversationList}>
             {conversations.map((conversation, index) => {
               // Skip Blocked User Conversations
-              if (blocked && blocked.length && blocked.indexOf(conversation.conversation_user_ids[1])) {
+              if (Array.isArray(blocked) && blocked.length > 0 && blocked.includes(conversation.conversation_user_ids[1])) {
                 return null
               }
               return (
