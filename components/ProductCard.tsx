@@ -61,7 +61,7 @@ export default function ProductCard ({ product, onProductClick, onMoreOptionClic
         ]}>{formatCurrency(product.price)}</Text>
         </Pressable>
       </View>
-      {product.author.id != currentUser.ID && (
+      {currentUser && product.author.id != currentUser.ID && (
         <View style={styles.moreOptionsContainer}>
           <IconButton
             icon="dots-vertical" 
