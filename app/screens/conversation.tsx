@@ -43,7 +43,7 @@ export default function ConversationScreen({route, navigation }) {
       return;
     }
     getMessages(); // Get Messages & Mark Unread Messages as Read
-  }, [conversationID]);
+  }, [conversationID, paged]);
 
   /*
    * todo: fix this - doesnt really work
@@ -62,13 +62,6 @@ export default function ConversationScreen({route, navigation }) {
       setFocus(0);
     }
   }, [editMessage]);
-
-  useEffect(() => {
-    if (conversationID == null) {
-      return;
-    }
-    getMessages();
-  }, [paged]);
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -137,7 +130,7 @@ export default function ConversationScreen({route, navigation }) {
     const time = new Date().getTime();
     let api_url = process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v1/conversations/${conversationID}/messages?timestamp=${time}`;
     if (paged) {
-      api_url += '&paged=' + paged;
+      api_url += '&page=' + paged;
     }
     console.log('getMessages', api_url); // test
     axios.get(api_url, {
@@ -148,7 +141,8 @@ export default function ConversationScreen({route, navigation }) {
       if (res.data.messages) {
         const temp_messages = res.data.messages.reverse();
         if (paged) {
-          setMessages(prevItems => [...temp_messages, ...prevItems]);
+          const _prevItems = [...temp_messages, ...messages]
+          setMessages(_prevItems);
         } else {
           setMessages(temp_messages);
         }
