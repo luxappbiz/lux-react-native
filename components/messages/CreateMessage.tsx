@@ -62,7 +62,7 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'column',
     padding: 8,
-    paddingBottom: 24,
+    paddingBottom: 28,
     borderTopWidth: 1,
     borderTopColor: '#ccc'
   },

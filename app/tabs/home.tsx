@@ -378,12 +378,12 @@ export default function HomeTab({navigation}:any) {
         <Dialog.Title>Report</Dialog.Title>
         <Dialog.Content>
           <RadioButton.Group onValueChange={value => setReportModalSelectedValue(value)} value={reportModalSelectedValue}>
-            <RadioButton.Item label="Sexual content" value="sexual-content" />
+            {/*<RadioButton.Item label="Sexual content" value="sexual-content" />*/}
             <RadioButton.Item label="Violent or repulsive content" value="violent-or-repulsive-content" />
             <RadioButton.Item label="Hateful or abusive content" value="hateful-or-abusive-content" />
             <RadioButton.Item label="Misinformation" value="misinformation" />
-            <RadioButton.Item label="Child abuse" value="child-abuse" />
-            <RadioButton.Item label="Promotes terrorism" value="promotes-terrorism" />
+            {/*<RadioButton.Item label="Child abuse" value="child-abuse" />*/}
+            {/*<RadioButton.Item label="Promotes terrorism" value="promotes-terrorism" />*/}
             <RadioButton.Item label="Spam or misleading" value="spam-or-misleading" />
             <RadioButton.Item label="Duplicate" value="duplicate" />
           </RadioButton.Group>
