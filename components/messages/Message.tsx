@@ -116,7 +116,7 @@ export default function Message ({ data, message, currentUserID, focus, setFocus
 
   return (
     <View style={[
-      // (!showTimestamp ? styles.bubbleContainer : styles.bubbleContainerTimestamp), 
+      styles.bubbleContainer, 
       { alignItems: isCurrentUser ? 'flex-end' : 'flex-start' },
       (reactions.length > 0 ? styles.bubbleHasReaction : styles.bubbleNoReaction),
     ]}>
@@ -128,7 +128,10 @@ export default function Message ({ data, message, currentUserID, focus, setFocus
         focus !== 0 && (focus === data.id ? styles.bubbleFocused : styles.bubbleNotFocused),
         isCurrentUser ? styles.currentUserBubble : styles.otherUserBubble,
       ]} onLongPress={handleLongPress}>
-        <Text style={textStyle}>{message}</Text>
+        <Text style={[
+          { fontSize: 18 },
+          textStyle
+        ]}>{message}</Text>
         {reactions.length > 0 && (
           <View style={styles.reactions}>
             {reactions.map((reaction, i) => (

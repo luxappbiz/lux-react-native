@@ -18,6 +18,7 @@ export default function ConversationScreen({route, navigation }) {
   const [conversationID, setConversationID] = useState(null);
   const [sending, setSending] = useState(false);
   const [messages, setMessages] = useState([]);
+  const [paged, setPaged] = useState(0);
   const [showTimestamp, setShowTimestamp] = useState(false);
   const flatListRef = useRef(null);
   const [errorMsg, setErrorMsg] = useState('');
@@ -61,6 +62,13 @@ export default function ConversationScreen({route, navigation }) {
       setFocus(0);
     }
   }, [editMessage]);
+
+  useEffect(() => {
+    if (conversationID == null) {
+      return;
+    }
+    getMessages();
+  }, [paged]);
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -127,13 +135,24 @@ export default function ConversationScreen({route, navigation }) {
 
   const getMessages = () => {
     const time = new Date().getTime();
-    let api_url = process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v1/conversations/${conversationID}/messages?timestamp=` + time;
+    let api_url = process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v1/conversations/${conversationID}/messages?timestamp=${time}`;
+    if (paged) {
+      api_url += '&paged=' + paged;
+    }
+    console.log('getMessages', api_url); // test
     axios.get(api_url, {
       headers: {
         'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword)
       },
     }).then((res) => {
-      setMessages(res.data.messages);
+      if (res.data.messages) {
+        const temp_messages = res.data.messages.reverse();
+        if (paged) {
+          setMessages(prevItems => [...temp_messages, ...prevItems]);
+        } else {
+          setMessages(temp_messages);
+        }
+      }
       setErrorMsg('');
     }).catch((err) => {
       setErrorMsg('Error failed to get messages.');
@@ -298,6 +317,18 @@ export default function ConversationScreen({route, navigation }) {
     };
   }, [keyboardHeight]);
 
+  const text_color = (theme == 'dark' ? '#fff' : '#000');
+
+  const onScrollMessages = (event) => {
+    if (event.nativeEvent.contentOffset.y === 0) {
+      if (paged == 0) {
+        setPaged(2);
+      } else {
+        setPaged(count => count + 1);
+      }
+    }
+  };
+
   return (
     <Animated.View 
       style={[
@@ -310,12 +341,12 @@ export default function ConversationScreen({route, navigation }) {
     >
       {loading && (
         <View style={styles.loadingContainer}>
-          <Text style={{ color: (theme == 'dark' ? '#ffffff' : '#000000') }}>Loading....</Text>
+          <Text style={{ color: text_color }}>Loading....</Text>
         </View>
       )}
       {(!loading && messages && messages.length == 0) && (
         <View style={styles.loadingContainer}>
-          <Text style={{ color: (theme == 'dark' ? '#ffffff' : '#000000') }}>No messages yet...</Text>
+          <Text style={{ color: text_color }}>No messages yet...</Text>
         </View>
       )}
       {(!loading && messages && messages.length > 0) && (
@@ -337,13 +368,18 @@ export default function ConversationScreen({route, navigation }) {
               />
             );
           }}
-          keyExtractor={item => item.id.toString()}
+          keyExtractor={item => item.id.toString() + (Math.floor(Math.random() * 1000) + 1)}
           contentContainerStyle={styles.messagesList}
           // inverted // Show newest messages at the bottom
           style={styles.messagesContainerList}
           // onScroll={handleScroll}
-          onContentSizeChange={() => flatListRef?.current?.scrollToEnd({animated: true})}
-          onLayout={() => flatListRef?.current?.scrollToEnd({animated: true})}       
+          onContentSizeChange={() => 
+            flatListRef?.current?.scrollToEnd({animated: true})
+          }
+          onLayout={() => 
+            flatListRef?.current?.scrollToEnd({animated: true})
+          }
+          onScroll={onScrollMessages}
         />
       )}
       <CreateMessage 
