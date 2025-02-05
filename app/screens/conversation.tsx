@@ -1,6 +1,6 @@
 
-import { useState, useLayoutEffect, useEffect, useContext, useCallback, useRef } from 'react';
-import { useColorScheme, StyleSheet, ScrollView, View, Text, FlatList, Clipboard, KeyboardAvoidingView, Platform, Animated, Keyboard, Alert } from 'react-native';
+import { useState, useLayoutEffect, useEffect, useContext, useCallback, useRef, createRef } from 'react';
+import { useColorScheme, StyleSheet, ScrollView, View, Text, FlatList, Clipboard, KeyboardAvoidingView, Platform, Animated, Keyboard, Alert, InteractionManager } from 'react-native';
 import { IconButton, List } from 'react-native-paper';
 import axios from 'axios';
 import { UserContext } from '../context/user-context';
@@ -133,6 +133,9 @@ export default function ConversationScreen({route, navigation }) {
           setMessages(_prevItems);
         } else {
           setMessages(temp_messages);
+          setTimeout(() => {
+            flatListRef.current?.scrollToEnd({ animated: true });
+          }, 100); 
         }
       }
       setErrorMsg('');

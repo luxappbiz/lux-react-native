@@ -46,6 +46,7 @@ const CreateMessage = ({ handleCreate, sending, defaultMessageStr, editMessage =
           onChangeText={setMessage}
           placeholder="Start typing..."
           multiline={true}
+          autoFocus
         />
         <Button 
           onPress={handleSendMessage} 
