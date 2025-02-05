@@ -45,18 +45,6 @@ export default function ConversationScreen({route, navigation }) {
     getMessages(); // Get Messages & Mark Unread Messages as Read
   }, [conversationID, paged]);
 
-  /*
-   * todo: fix this - doesnt really work
-  useEffect(() => {
-    // Scroll to the end of the list when the component mounts
-    if (flatListRef.current) {
-      setTimeout(()=>{
-        flatListRef.current.scrollToEnd({ animated: true }); // this kinda works, not perfect
-      }, 100)
-    }
-  }, [messages]);
-  */
-
   useEffect(() => {
     if (editMessage == null) {
       setFocus(0);
@@ -130,7 +118,7 @@ export default function ConversationScreen({route, navigation }) {
     const time = new Date().getTime();
     let api_url = process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v1/conversations/${conversationID}/messages?timestamp=${time}`;
     if (paged) {
-      api_url += '&page=' + paged;
+      api_url += '&paged=' + paged;
     }
     console.log('getMessages', api_url); // test
     axios.get(api_url, {
@@ -141,7 +129,7 @@ export default function ConversationScreen({route, navigation }) {
       if (res.data.messages) {
         const temp_messages = res.data.messages.reverse();
         if (paged) {
-          const _prevItems = [...temp_messages, ...messages]
+          const _prevItems = [...temp_messages, ...messages];
           setMessages(_prevItems);
         } else {
           setMessages(temp_messages);
@@ -364,15 +352,15 @@ export default function ConversationScreen({route, navigation }) {
           }}
           keyExtractor={item => item.id.toString() + (Math.floor(Math.random() * 1000) + 1)}
           contentContainerStyle={styles.messagesList}
-          // inverted // Show newest messages at the bottom
           style={styles.messagesContainerList}
-          // onScroll={handleScroll}
+          /*
           onContentSizeChange={() => 
             flatListRef?.current?.scrollToEnd({animated: true})
           }
           onLayout={() => 
             flatListRef?.current?.scrollToEnd({animated: true})
           }
+          */
           onScroll={onScrollMessages}
         />
       )}
