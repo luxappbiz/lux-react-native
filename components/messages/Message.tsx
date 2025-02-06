@@ -8,19 +8,14 @@ import MessageEmojis from '@/components/messages/MessageEmojis';
 
 // import { convertDateTimeTo12HourTime } from '@/constants/Utilities';
 
-export default function Message ({ data, message, currentUserID, 
-  focus, setFocus, 
-  onSelectOption, onShowOptions }) {
+export default function Message ({ data, message, currentUserID, emojis, focus, setFocus, setFocusedMessage, onShowOptions }) {
   const theme = useColorScheme();
   const _userContext = useContext(UserContext);
-  // const [showOptions, setShowOptions] = useState(false);
   // const [showEmojis, setShowEmojis] = useState(false);
   const [reactions, setReactions] = useState([]);
   const [myReaction, setMyReaction] = useState(null);
   const isCurrentUser = data.user_id == currentUserID;
   const textStyle = isCurrentUser ? styles.currentUserText : styles.otherUserText;
-
-  const emojis = ['❤️', '👍', '👎', '😂', '😀', '😍', '😢', '👋', '🙏', '‼️', '💯', '️‍🔥'];
 
   useEffect(() => {
     try {
@@ -39,6 +34,7 @@ export default function Message ({ data, message, currentUserID,
 
   const handleLongPress = () => {
     setFocus(data.id);
+    setFocusedMessage(data);
     // setShowEmojis(true);
     // setShowOptions(true);
     onShowOptions();
@@ -49,6 +45,7 @@ export default function Message ({ data, message, currentUserID,
     setShowEmojis(false);
     // setShowOptions(false);
     setFocus(0);
+    setFocusedMessage(null);
   };
   */
 
@@ -101,18 +98,6 @@ export default function Message ({ data, message, currentUserID,
     }
   }
 
-  /*
-  const selectOption = (value: string) => {
-    onSelectOption(data, value);
-    if (value == 'edit') {
-      setShowEmojis(false);
-      setShowOptions(false);
-    } else if (value == 'delete') {
-      resetFocus();
-    }
-  }
-  */
-
   return (
     <View style={[
       styles.bubbleContainer, 
@@ -154,13 +139,6 @@ export default function Message ({ data, message, currentUserID,
           ]}>{convertDateTimeTo12HourTime(data.updated_at)}</Text>
         </View>
       )*/}
-      {/*{(showOptions && (focus != 0 && focus == data.id)) && (
-        <MessageOptions 
-          show={showOptions} 
-          options={options}
-          onSelect={selectOption}
-        />
-      )}*/}
     </View>
   );
 };

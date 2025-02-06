@@ -20,9 +20,10 @@ export default function ConversationScreen({route, navigation }) {
   const [messages, setMessages] = useState([]);
   const [paged, setPaged] = useState(0);
   const [showTimestamp, setShowTimestamp] = useState(false);
-  const flatListRef = useRef(null);
+  const refMessagesList = useRef(null);
   const [errorMsg, setErrorMsg] = useState('');
-  const [focus, setFocus] = useState(0);
+  const [focus, setFocus] = useState(0); // to do, replace this with focusedMessage
+  const [focusedMessage, setFocusedMessage] = useState(null); // to do, this should replace focus, setFocus
   const [createMessageStr, setCreateMessageStr] = useState('');
   const [editMessage, setEditMessage] = useState(null);
   const keyboardHeight = useRef(new Animated.Value(0)).current;
@@ -31,10 +32,10 @@ export default function ConversationScreen({route, navigation }) {
   const [bottomSheetView, setBottomSheetView] = useState('conversation_options');
   const messageEmojis = ['❤️', '👍', '👎', '😂', '😀', '😍', '😢', '👋', '🙏', '‼️', '💯', '️‍🔥'];
   const [messageOptions, setMessageOptions] = useState([
-      { id: '1', label: 'Edit', value: 'edit' },
-      { id: '2', label: 'Delete', value: 'delete' },
-      { id: '3', label: 'Copy', value: 'copy' },
-      { id: '4', label: 'Mark Unread', value: 'mark_unread' },
+      { id: '1', label: 'Edit', value: 'edit', icon: 'pencil-outline' },
+      { id: '2', label: 'Copy', value: 'copy', icon: 'copy-outline' },
+      { id: '3', label: 'Mark Unread', value: 'mark_unread', icon: 'mail-unread-outline' },
+      { id: '4', label: 'Delete', value: 'delete', icon: 'trash-outline' },
     ]);
 
   useEffect(() => {
@@ -129,7 +130,6 @@ export default function ConversationScreen({route, navigation }) {
     if (paged) {
       api_url += '&paged=' + paged;
     }
-    console.log('getMessages', api_url); // test
     axios.get(api_url, {
       headers: {
         'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword)
@@ -143,7 +143,7 @@ export default function ConversationScreen({route, navigation }) {
         } else {
           setMessages(temp_messages);
           setTimeout(() => {
-            flatListRef.current?.scrollToEnd({ animated: true });
+            refMessagesList.current?.scrollToEnd({ animated: true });
           }, 100); 
         }
       }
@@ -203,7 +203,7 @@ export default function ConversationScreen({route, navigation }) {
           "reactions": null,
           "updated_at": currentDateTime,
           "created_at": currentDateTime,
-        }
+        };
         setMessages((prevItems) => [...prevItems, new_message]);
       } else {
         console.error(res.data.error);
@@ -221,6 +221,12 @@ export default function ConversationScreen({route, navigation }) {
     if (selectedValue == 'edit') {
       setCreateMessageStr(message_obj.message);
       setEditMessage(message_obj);
+    } else if (selectedValue == 'copy') {
+      Clipboard.setString(message_obj.message);
+      Alert.alert('Copied', 'Copied message.');
+      resetFocusedMessage();
+    } else if (selectedValue == 'mark_unread') {
+      Alert.alert('To do', 'Mark Unread');
     } else if (selectedValue == 'delete') {
       await axios.delete(process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v1/conversations/${message_obj.conversation_id}/messages/${message_obj.id}`,
         {
@@ -231,29 +237,33 @@ export default function ConversationScreen({route, navigation }) {
       ).then((res) => {
         const new_messages = messages.filter(message => parseInt(message.id) != parseInt(message_obj.id));
         setMessages(new_messages);
+        resetFocusedMessage();
       }).catch((err) => {
         console.error(err);
+        resetFocusedMessage();
       });
-    } else if (selectedValue == 'copy') {
-      Clipboard.setString(message_obj.message);
-      Alert.alert('Copied');
-      // setFocus(0);
     }
+  }
+
+  function resetFocusedMessage() {
+    setFocus(0);
+    setFocusedMessage(null);
+    refRBSheet?.current?.close();
   }
 
   function onBlockPersonClick() {
     refRBSheet?.current?.close();
     setTimeout(() => {
       setConfirmModalShow(true);
-    }, 250)
+    }, 250);
   }
 
   const handleBlockUser = async () => {
-    let user_id_to_block = null
+    let user_id_to_block = null;
     if (route.params.seller_user_id) {
-      user_id_to_block = route.params.seller_user_id
+      user_id_to_block = route.params.seller_user_id;
     } else if (route.params.conversation.conversation_user_ids) {
-      user_id_to_block = route.params.conversation.conversation_user_ids[1]
+      user_id_to_block = route.params.conversation.conversation_user_ids[1];
     } else {
       return false;
     }
@@ -269,9 +279,8 @@ export default function ConversationScreen({route, navigation }) {
         },
       }
     );
-    console.log('handleBlockUser', res.data);
     if (res.data.success) {
-      navigation.navigate('Messages')
+      navigation.navigate('Messages');
     }
   }
 
@@ -284,9 +293,9 @@ export default function ConversationScreen({route, navigation }) {
           useNativeDriver: false, // Cannot use native driver for layout animations
         }),
       ]).start();
-      if (flatListRef.current) {
+      if (refMessagesList.current) {
         setTimeout(()=>{
-          flatListRef.current.scrollToEnd({ animated: true }); // this kinda works, not perfect
+          refMessagesList.current.scrollToEnd({ animated: true }); // this kinda works, not perfect
         },200)
       }
     };
@@ -307,8 +316,6 @@ export default function ConversationScreen({route, navigation }) {
     };
   }, [keyboardHeight]);
 
-  const text_color = (theme == 'dark' ? '#fff' : '#000');
-
   const onScrollMessages = (event) => {
     if (event.nativeEvent.contentOffset.y === 0) {
       if (paged == 0) {
@@ -319,21 +326,18 @@ export default function ConversationScreen({route, navigation }) {
     }
   };
 
-  const handleShowOptions = () => {
+  const handleShowBottomSheetMessageOptions = () => {
     setBottomSheetView('message_options');
     setMessageOptions([
-      { id: '1', label: 'Edit', value: 'edit' },
-      { id: '2', label: 'Delete', value: 'delete' },
-      { id: '3', label: 'Copy', value: 'copy' },
-      { id: '4', label: 'Mark Unread', value: 'mark_unread' },
+      { id: '1', label: 'Edit', value: 'edit', icon: 'pencil-outline' },
+      { id: '2', label: 'Copy', value: 'copy', icon: 'copy-outline' },
+      { id: '3', label: 'Mark Unread', value: 'mark_unread', icon: 'mail-unread-outline' },
+      { id: '4', label: 'Delete', value: 'delete', icon: 'trash-outline' },
     ]);
     refRBSheet?.current?.open();
   };
 
-  // const [sheetHeight, setSheetHeight] = useState(0);
-  // const onContentSizeChange = (contentWidth, contentHeight) => {
-  //   setSheetHeight(contentHeight);
-  // };
+  const text_color = (theme == 'dark' ? '#fff' : '#000');
 
   return (
     <Animated.View 
@@ -357,7 +361,7 @@ export default function ConversationScreen({route, navigation }) {
       )}
       {(!loading && messages && messages.length > 0) && (
         <FlatList
-          ref={flatListRef}
+          ref={refMessagesList}
           data={messages}
           renderItem={({ item }) => {
             if (item.deleted_at) {
@@ -368,10 +372,11 @@ export default function ConversationScreen({route, navigation }) {
                 data={item}
                 message={item.message} 
                 currentUserID={_userContext.user.ID}
+                emojis={messageEmojis}
                 focus={focus}
                 setFocus={setFocus}
-                onSelectOption={messageSelectOption}
-                onShowOptions={handleShowOptions}
+                setFocusedMessage={setFocusedMessage}
+                onShowOptions={handleShowBottomSheetMessageOptions}
               />
             );
           }}
@@ -380,10 +385,10 @@ export default function ConversationScreen({route, navigation }) {
           style={styles.messagesContainerList}
           /*
           onContentSizeChange={() => 
-            flatListRef?.current?.scrollToEnd({animated: true})
+            refMessagesList?.current?.scrollToEnd({animated: true})
           }
           onLayout={() => 
-            flatListRef?.current?.scrollToEnd({animated: true})
+            refMessagesList?.current?.scrollToEnd({animated: true})
           }
           */
           onScroll={onScrollMessages}
@@ -407,7 +412,6 @@ export default function ConversationScreen({route, navigation }) {
           setConfirmModalShow(false);
         }}
       />
-
       <RBSheet
         ref={refRBSheet}
         closeOnDragDown={true}
@@ -424,10 +428,10 @@ export default function ConversationScreen({route, navigation }) {
             borderTopRightRadius: 16,
           },
         }}
-        // height={sheetHeight + 50}
-        height={248}
+        height={256}
         onClose={() => {
           setFocus(0);
+          setFocusedMessage(null);
         }}
       >
         <View 
@@ -455,9 +459,10 @@ export default function ConversationScreen({route, navigation }) {
                       styles.emojiItem,
                       // (myEmoji != null && myEmoji == item ? styles.emojiItemDisabled : styles.emojiItemNotDisabled),
                     ]} 
-                    // onPress={() => {
+                    onPress={() => {
+                      alert('To do: Set Message Emoji');
                     //   onHandleSelect(item);
-                    // }} 
+                    }} 
                     // disabled={myEmoji == item}
                   >
                     <Text>{item}</Text>
@@ -468,11 +473,28 @@ export default function ConversationScreen({route, navigation }) {
               />
               <FlatList
                 data={messageOptions}
-                renderItem={({ item }) => (
-                  <Pressable style={styles.sheetMessageOption}>
-                    <Text style={{ color: '#fff' }}>{item.label}</Text>
-                  </Pressable>
-                )}
+                renderItem={({ item }) => {
+                  if (focusedMessage == null) {
+                    return null;
+                  }
+                  const isCurrentUser = (focusedMessage.user_id == _userContext.user.ID);
+                  if (isCurrentUser && item.value == 'mark_unread') {
+                    return null;
+                  }
+                  if (!isCurrentUser && (item.value == 'edit' || item.value == 'delete')) {
+                    return null;
+                  }
+                  return (
+                    <Pressable style={styles.sheetMessageOption}
+                      onPress={() => {
+                        messageSelectOption(focusedMessage, item.value);
+                      }}
+                    >
+                      <Ionicons name={item.icon} style={{ fontSize: 16, color: '#fff' }}/>
+                      <Text style={{ color: '#fff' }}>{item.label}</Text>
+                    </Pressable>
+                  );
+                }}
                 contentContainerStyle={styles.sheetMessageList}
               />
             </View>
@@ -521,6 +543,8 @@ const styles = StyleSheet.create({
     rowGap: 8,
   },
   sheetMessageOption: {
+    flexDirection: 'row',
+    columnGap: 8,
     padding: 8,
     backgroundColor: 'rgba(255, 255, 255, 0.125)',
     borderRadius: 32,
