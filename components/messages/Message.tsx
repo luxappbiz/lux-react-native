@@ -8,7 +8,7 @@ import MessageEmojis from '@/components/messages/MessageEmojis';
 
 // import { convertDateTimeTo12HourTime } from '@/constants/Utilities';
 
-export default function Message ({ data, message, currentUserID, emojis, focusedMessage, setFocusedMessage }) {
+export default function Message ({ data, message, currentUserID, emojis, focusedMessage, setFocusedMessage, setShowOptions }) {
   const theme = useColorScheme();
   const _userContext = useContext(UserContext);
   // const [showEmojis, setShowEmojis] = useState(false);
@@ -36,7 +36,7 @@ export default function Message ({ data, message, currentUserID, emojis, focused
     // setFocus(data.id);
     setFocusedMessage(data);
     // setShowEmojis(true);
-    // setShowOptions(true);
+    setShowOptions(true);
   };
 
   /*

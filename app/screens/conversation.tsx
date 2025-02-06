@@ -58,9 +58,7 @@ export default function ConversationScreen({route, navigation }) {
   }, [conversationID, paged]);
 
   useEffect(() => {
-    if (editMessage == null) {
-      setFocusedMessage(null);
-    }
+    setFocusedMessage(editMessage)
   }, [editMessage]);
 
   useEffect(() => {
@@ -331,14 +329,6 @@ export default function ConversationScreen({route, navigation }) {
 
   const handleShowBottomSheetMessageOptions = () => {
     setBottomSheetView('message_options');
-    /*
-    setMessageOptions([
-      { id: '1', label: 'Edit', value: 'edit', icon: 'pencil-outline' },
-      { id: '2', label: 'Copy', value: 'copy', icon: 'copy-outline' },
-      { id: '3', label: 'Mark Unread', value: 'mark_unread', icon: 'mail-unread-outline' },
-      { id: '4', label: 'Delete', value: 'delete', icon: 'trash-outline' },
-    ]);
-    */
     refRBSheet?.current?.open();
   };
 
@@ -439,6 +429,7 @@ export default function ConversationScreen({route, navigation }) {
                 // setFocus={setFocus}
                 focusedMessage={focusedMessage}
                 setFocusedMessage={setFocusedMessage}
+                setShowOptions={handleShowBottomSheetMessageOptions}
               />
             );
           }}
