@@ -8,7 +8,7 @@ import MessageEmojis from '@/components/messages/MessageEmojis';
 
 // import { convertDateTimeTo12HourTime } from '@/constants/Utilities';
 
-export default function Message ({ data, message, currentUserID, emojis, focus, setFocus, setFocusedMessage, onShowOptions }) {
+export default function Message ({ data, message, currentUserID, emojis, focusedMessage, setFocusedMessage, onShowOptions }) {
   const theme = useColorScheme();
   const _userContext = useContext(UserContext);
   // const [showEmojis, setShowEmojis] = useState(false);
@@ -33,7 +33,7 @@ export default function Message ({ data, message, currentUserID, emojis, focus, 
   }, [reactions]);
 
   const handleLongPress = () => {
-    setFocus(data.id);
+    // setFocus(data.id);
     setFocusedMessage(data);
     // setShowEmojis(true);
     // setShowOptions(true);
@@ -109,7 +109,7 @@ export default function Message ({ data, message, currentUserID, emojis, focus, 
       )*/}
       <Pressable style={[
         styles.bubble,
-        focus !== 0 && (focus === data.id ? styles.bubbleFocused : styles.bubbleNotFocused),
+        focusedMessage !== null && (focusedMessage.id === data.id ? styles.bubbleFocused : styles.bubbleNotFocused),
         isCurrentUser ? styles.currentUserBubble : styles.otherUserBubble,
       ]} onLongPress={handleLongPress}>
         <Text style={[

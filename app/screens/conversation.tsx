@@ -31,12 +31,14 @@ export default function ConversationScreen({route, navigation }) {
   const [confirmModalShow, setConfirmModalShow] = useState(false);
   const [bottomSheetView, setBottomSheetView] = useState('conversation_options');
   const messageEmojis = ['❤️', '👍', '👎', '😂', '😀', '😍', '😢', '👋', '🙏', '‼️', '💯', '️‍🔥'];
-  const [messageOptions, setMessageOptions] = useState([
-      { id: '1', label: 'Edit', value: 'edit', icon: 'pencil-outline' },
-      { id: '2', label: 'Copy', value: 'copy', icon: 'copy-outline' },
-      { id: '3', label: 'Mark Unread', value: 'mark_unread', icon: 'mail-unread-outline' },
-      { id: '4', label: 'Delete', value: 'delete', icon: 'trash-outline' },
-    ]);
+  const messageOptions = [
+    { id: '1', label: 'Edit', value: 'edit', icon: 'pencil-outline' },
+    { id: '2', label: 'Copy', value: 'copy', icon: 'copy-outline' },
+    { id: '3', label: 'Mark Unread', value: 'mark_unread', icon: 'mail-unread-outline' },
+    { id: '4', label: 'Delete', value: 'delete', icon: 'trash-outline' },
+  ];
+  const [focusedMessageReactions, setFocusedMessageReactions] = useState([]);
+  const [myFocusedMessageReaction, setMyFocusedMessageReaction] = useState(null);
 
   useEffect(() => {
     if (route.params.conversation_id == null) {
@@ -56,9 +58,25 @@ export default function ConversationScreen({route, navigation }) {
 
   useEffect(() => {
     if (editMessage == null) {
-      setFocus(0);
+      setFocusedMessage(null);
     }
   }, [editMessage]);
+
+  useEffect(() => {
+    if (focusedMessage == null || focusedMessage.reactions == null) {
+      return;
+    }
+    try {
+      setFocusedMessageReactions(JSON.parse(focusedMessage.reactions.trim().replace(/\\"/g, '"')));
+    } catch (err) {
+      console.error('Failed to parse JSON:', err);
+    }
+  }, [focusedMessage]);
+
+  useEffect(() => {
+    const temp_my_reaction = focusedMessageReactions.find(reaction => reaction.user_id == _userContext.user.ID);
+    setMyFocusedMessageReaction(temp_my_reaction ? temp_my_reaction.emoji : null);
+  }, [focusedMessageReactions]);
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -75,27 +93,8 @@ export default function ConversationScreen({route, navigation }) {
           style={{ marginRight: 16 }}
         />
       ),
-      /*
-      headerRight: () => {
-        return (
-          <IconButton
-            icon={!showTimestamp ? 'eye' : 'eye-off'}
-            color="white"
-            onPress={() => {
-              if (!showTimestamp) {
-                setShowTimestamp(true);
-              } else {
-                setShowTimestamp(false);
-              }
-            }}
-          />
-        );
-      },
-      */
     });
-  }, [navigation, 
-    // showTimestamp
-  ]);
+  }, [navigation]);
 
   const createConversation = async () => {
     try {
@@ -328,12 +327,14 @@ export default function ConversationScreen({route, navigation }) {
 
   const handleShowBottomSheetMessageOptions = () => {
     setBottomSheetView('message_options');
+    /*
     setMessageOptions([
       { id: '1', label: 'Edit', value: 'edit', icon: 'pencil-outline' },
       { id: '2', label: 'Copy', value: 'copy', icon: 'copy-outline' },
       { id: '3', label: 'Mark Unread', value: 'mark_unread', icon: 'mail-unread-outline' },
       { id: '4', label: 'Delete', value: 'delete', icon: 'trash-outline' },
     ]);
+    */
     refRBSheet?.current?.open();
   };
 
@@ -373,8 +374,9 @@ export default function ConversationScreen({route, navigation }) {
                 message={item.message} 
                 currentUserID={_userContext.user.ID}
                 emojis={messageEmojis}
-                focus={focus}
-                setFocus={setFocus}
+                // focus={focus}
+                // setFocus={setFocus}
+                focusedMessage={focusedMessage}
                 setFocusedMessage={setFocusedMessage}
                 onShowOptions={handleShowBottomSheetMessageOptions}
               />
@@ -430,7 +432,6 @@ export default function ConversationScreen({route, navigation }) {
         }}
         height={256}
         onClose={() => {
-          setFocus(0);
           setFocusedMessage(null);
         }}
       >
@@ -457,7 +458,7 @@ export default function ConversationScreen({route, navigation }) {
                 renderItem={({ item }) => (
                   <Pressable style={[
                       styles.emojiItem,
-                      // (myEmoji != null && myEmoji == item ? styles.emojiItemDisabled : styles.emojiItemNotDisabled),
+                      (myFocusedMessageReaction != null && myFocusedMessageReaction == item ? styles.emojiItemDisabled : styles.emojiItemNotDisabled),
                     ]} 
                     onPress={() => {
                       alert('To do: Set Message Emoji');
