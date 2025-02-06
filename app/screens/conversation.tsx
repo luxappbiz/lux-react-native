@@ -72,7 +72,6 @@ export default function ConversationScreen({route, navigation }) {
     } catch (err) {
       console.error('Failed to parse JSON:', err);
     }
-    handleShowBottomSheetMessageOptions()
   }, [focusedMessage]);
 
   useEffect(() => {
@@ -247,8 +246,6 @@ export default function ConversationScreen({route, navigation }) {
   }
 
   function resetFocusedMessage() {
-    setFocus(0);
-    setFocusedMessage(null);
     refRBSheet?.current?.close();
   }
 
@@ -384,7 +381,7 @@ export default function ConversationScreen({route, navigation }) {
       }).catch((err) => {
         console.error(err);
       }).finally(()=>{
-        setFocusedMessage(null)
+        resetFocusedMessage();
       });
     } catch (err) {
       console.error(`On PUT Message ${message_obj.id}:`, err);
