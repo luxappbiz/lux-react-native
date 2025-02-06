@@ -39,6 +39,7 @@ export default function ConversationScreen({route, navigation }) {
   ];
   const [focusedMessageReactions, setFocusedMessageReactions] = useState([]);
   const [myFocusedMessageReaction, setMyFocusedMessageReaction] = useState(null);
+  const text_color = (theme == 'dark' ? '#fff' : '#000');
 
   useEffect(() => {
     if (route.params.conversation_id == null) {
@@ -63,14 +64,17 @@ export default function ConversationScreen({route, navigation }) {
   }, [editMessage]);
 
   useEffect(() => {
-    if (focusedMessage == null || focusedMessage.reactions == null) {
+    if (focusedMessage == null) {
       return;
     }
     try {
-      setFocusedMessageReactions(JSON.parse(focusedMessage.reactions.trim().replace(/\\"/g, '"')));
+      if (focusedMessage.reactions) {
+        setFocusedMessageReactions(JSON.parse(focusedMessage.reactions.trim().replace(/\\"/g, '"')));
+      }
     } catch (err) {
       console.error('Failed to parse JSON:', err);
     }
+    handleShowBottomSheetMessageOptions()
   }, [focusedMessage]);
 
   useEffect(() => {
@@ -338,7 +342,64 @@ export default function ConversationScreen({route, navigation }) {
     refRBSheet?.current?.open();
   };
 
-  const text_color = (theme == 'dark' ? '#fff' : '#000');
+
+  const onEmojiSelect = async (this_emoji: string) => { 
+    let new_reactions = [] as any
+    const currentUserID = _userContext.user.ID
+    const message_obj = focusedMessage
+    const reactions = focusedMessageReactions
+    if (reactions.length == 0) {
+      new_reactions = [
+        {"user_id": currentUserID, "emoji": this_emoji},
+      ];
+    } else if (reactions.length > 0) {
+      let user_has_existing_reaction = false;
+      // Update existing user reaction if exists
+      reactions.map((reaction) => {
+        if (reaction.user_id == currentUserID) {
+          reaction.emoji = this_emoji;
+          user_has_existing_reaction = true;
+        }
+      });
+      if (user_has_existing_reaction) {
+        new_reactions = reactions
+      } else {
+        new_reactions = [
+          ...reactions,
+          {"user_id": currentUserID, "emoji": this_emoji},
+        ];
+      }
+    }
+    const api_url = process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v1/conversations/${message_obj.conversation_id}/messages/${message_obj.id}`;
+    try {
+      axios.put(api_url,
+        {
+          "message": message_obj.message,
+          "reactions": JSON.stringify(new_reactions),
+        },
+        {
+          headers: {
+            'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword)
+          },
+        }
+      ).then((res) => {
+        let temp_messages = [...messages]
+        for (let i = 0; i < temp_messages.length; i++) {
+          const temp_message = temp_messages[i];
+          if (temp_message.id == message_obj.id) {
+            temp_messages[i].reactions = JSON.stringify(new_reactions)
+          }
+        }
+        setMessages(temp_messages)
+      }).catch((err) => {
+        console.error(err);
+      }).finally(()=>{
+        setFocusedMessage(null)
+      });
+    } catch (err) {
+      console.error(`On PUT Message ${message_obj.id}:`, err);
+    }
+  }
 
   return (
     <Animated.View 
@@ -378,7 +439,6 @@ export default function ConversationScreen({route, navigation }) {
                 // setFocus={setFocus}
                 focusedMessage={focusedMessage}
                 setFocusedMessage={setFocusedMessage}
-                onShowOptions={handleShowBottomSheetMessageOptions}
               />
             );
           }}
@@ -460,10 +520,11 @@ export default function ConversationScreen({route, navigation }) {
                       styles.emojiItem,
                       (myFocusedMessageReaction != null && myFocusedMessageReaction == item ? styles.emojiItemDisabled : styles.emojiItemNotDisabled),
                     ]} 
-                    onPress={() => {
-                      alert('To do: Set Message Emoji');
-                    //   onHandleSelect(item);
-                    }} 
+                    onPress={async () => {
+                      await onEmojiSelect(item)
+                      console.log(item)
+                      // onHandleSelect(item);
+                    }}
                     // disabled={myEmoji == item}
                   >
                     <Text>{item}</Text>

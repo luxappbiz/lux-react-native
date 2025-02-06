@@ -8,7 +8,7 @@ import MessageEmojis from '@/components/messages/MessageEmojis';
 
 // import { convertDateTimeTo12HourTime } from '@/constants/Utilities';
 
-export default function Message ({ data, message, currentUserID, emojis, focusedMessage, setFocusedMessage, onShowOptions }) {
+export default function Message ({ data, message, currentUserID, emojis, focusedMessage, setFocusedMessage }) {
   const theme = useColorScheme();
   const _userContext = useContext(UserContext);
   // const [showEmojis, setShowEmojis] = useState(false);
@@ -37,7 +37,6 @@ export default function Message ({ data, message, currentUserID, emojis, focused
     setFocusedMessage(data);
     // setShowEmojis(true);
     // setShowOptions(true);
-    onShowOptions();
   };
 
   /*
@@ -48,55 +47,6 @@ export default function Message ({ data, message, currentUserID, emojis, focused
     setFocusedMessage(null);
   };
   */
-
-  const onEmojiSelect = async (this_emoji: string) => {
-    let new_reactions = [];
-    if (reactions.length == 0) {
-      new_reactions = [
-        {"user_id": currentUserID, "emoji": this_emoji},
-      ];
-    } else if (reactions.length > 0) {
-      let user_has_existing_reaction = false;
-      // Update existing user reaction if exists
-      reactions.map((reaction) => {
-        if (reaction.user_id == currentUserID) {
-          reaction.emoji = this_emoji;
-          user_has_existing_reaction = true;
-        }
-      });
-      if (user_has_existing_reaction) {
-        new_reactions = reactions
-      } else {
-        new_reactions = [
-          ...reactions,
-          {"user_id": currentUserID, "emoji": this_emoji},
-        ];
-      }
-    }
-    const api_url = process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v1/conversations/${data.conversation_id}/messages/${data.id}`;
-    try {
-      axios.put(api_url,
-        {
-          "message": message,
-          "reactions": JSON.stringify(new_reactions),
-        },
-        {
-          headers: {
-            'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword)
-          },
-        }
-      ).then((res) => {
-        setReactions(new_reactions);
-        // setMyReaction(this_emoji);
-        // resetFocus();
-      }).catch((err) => {
-        console.error(err);
-        // resetFocus();
-      });
-    } catch (err) {
-      console.error(`On PUT Message ${data.id}:`, err);
-    }
-  }
 
   return (
     <View style={[
