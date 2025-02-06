@@ -552,8 +552,8 @@ export default function ConversationScreen({route, navigation }) {
                         messageSelectOption(focusedMessage, item.value);
                       }}
                     >
-                      <Ionicons name={item.icon} style={{ fontSize: 16, color: '#fff' }}/>
-                      <Text style={{ color: '#fff' }}>{item.label}</Text>
+                      <Ionicons name={item.icon} style={{ fontSize: 16, color: text_color }}/>
+                      <Text style={{ color: text_color }}>{item.label}</Text>
                     </Pressable>
                   );
                 }}
