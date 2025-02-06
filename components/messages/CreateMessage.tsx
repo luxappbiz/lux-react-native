@@ -25,13 +25,13 @@ const CreateMessage = ({ handleCreate, sending, defaultMessageStr, editMessage =
   return (
     <View style={[
       styles.container,
-      theme === 'dark' ? {backgroundColor: '#000000'} : {backgroundColor: '#ffffff'},
+      { backgroundColor: (theme === 'dark' ? '#000' : '#fff') },
     ]}>
       {(editMessage && (editMessage != null)) && (
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
           <View style={{ flexDirection: 'column' }}>
-            <Text style={{ color: '#007AFF' }}>Editing Message {editMessage.id}</Text>
-            <Text>{editMessage.message}</Text>
+            <Text style={{ color: '#007AFF' }}>Editing Message</Text>
+            <Text style={{ color: '#007AFF' }}>{editMessage.message}</Text>
           </View>
           <Ionicons name="close-outline" style={{ fontSize: 16, color: '#007AFF' }} onPress={onCancelEditMessage}/>
         </View>
@@ -40,7 +40,7 @@ const CreateMessage = ({ handleCreate, sending, defaultMessageStr, editMessage =
         <TextInput
           style={[
             styles.input,
-            { color: (theme === 'dark' ? '#ffffff' : '#000000') },
+            { color: (theme === 'dark' ? '#fff' : '#000') },
           ]}
           value={message}
           onChangeText={setMessage}
@@ -51,7 +51,7 @@ const CreateMessage = ({ handleCreate, sending, defaultMessageStr, editMessage =
         <Button 
           onPress={handleSendMessage} 
           disabled={(!message.trim().length) || sending} 
-          style={{ color: (theme === 'dark' ? '#ffffff' : '#000000') }}
+          style={{ color: (theme === 'dark' ? '#fff' : '#000') }}
           mode="outlined"
         >{sending ? 'Sending' : 'Send'}</Button>
       </View>

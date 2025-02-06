@@ -4,29 +4,18 @@ import axios from 'axios';
 import { UserContext } from '../../app/context/user-context';
 
 import MessageEmojis from '@/components/messages/MessageEmojis';
-import MessageOptions from '@/components/messages/MessageOptions';
+// import MessageOptions from '@/components/messages/MessageOptions';
 
 // import { convertDateTimeTo12HourTime } from '@/constants/Utilities';
 
-export default function Message ({ data, message, currentUserID, focus, setFocus, onSelectOption }) {
+export default function Message ({ data, message, currentUserID, emojis, focusedMessage, setFocusedMessage, setShowOptions }) {
   const theme = useColorScheme();
   const _userContext = useContext(UserContext);
-  const [showOptions, setShowOptions] = useState(false);
-  const [showEmojis, setShowEmojis] = useState(false);
+  // const [showEmojis, setShowEmojis] = useState(false);
   const [reactions, setReactions] = useState([]);
   const [myReaction, setMyReaction] = useState(null);
   const isCurrentUser = data.user_id == currentUserID;
   const textStyle = isCurrentUser ? styles.currentUserText : styles.otherUserText;
-
-  const emojis = ['❤️', '👍', '👎', '😂', '😀', '😍', '😢', '👋', '🙏', '‼️', '💯', '️‍🔥'];
-  const options = isCurrentUser ? [
-    // { id: '1', label: 'Edit', value: 'edit' },
-    { id: '2', label: 'Delete', value: 'delete' },
-    { id: '3', label: 'Copy', value: 'copy' },
-  ] : [
-    { id: '3', label: 'Copy', value: 'copy' },
-    // { id: '4', label: 'Mark Unread', value: 'mark_unread' },
-  ];
 
   useEffect(() => {
     try {
@@ -44,75 +33,20 @@ export default function Message ({ data, message, currentUserID, focus, setFocus
   }, [reactions]);
 
   const handleLongPress = () => {
-    setFocus(data.id);
-    setShowEmojis(true);
+    // setFocus(data.id);
+    setFocusedMessage(data);
+    // setShowEmojis(true);
     setShowOptions(true);
   };
 
+  /*
   const resetFocus = () => {
     setShowEmojis(false);
-    setShowOptions(false);
+    // setShowOptions(false);
     setFocus(0);
+    setFocusedMessage(null);
   };
-
-  const onEmojiSelect = async (this_emoji: string) => {
-    let new_reactions = [];
-    if (reactions.length == 0) {
-      new_reactions = [
-        {"user_id": currentUserID, "emoji": this_emoji},
-      ];
-    } else if (reactions.length > 0) {
-      let user_has_existing_reaction = false;
-      // Update existing user reaction if exists
-      reactions.map((reaction) => {
-        if (reaction.user_id == currentUserID) {
-          reaction.emoji = this_emoji;
-          user_has_existing_reaction = true;
-        }
-      });
-      if (user_has_existing_reaction) {
-        new_reactions = reactions
-      } else {
-        new_reactions = [
-          ...reactions,
-          {"user_id": currentUserID, "emoji": this_emoji},
-        ];
-      }
-    }
-    const api_url = process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v1/conversations/${data.conversation_id}/messages/${data.id}`;
-    try {
-      axios.put(api_url,
-        {
-          "message": message,
-          "reactions": JSON.stringify(new_reactions),
-        },
-        {
-          headers: {
-            'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword)
-          },
-        }
-      ).then((res) => {
-        setReactions(new_reactions);
-        // setMyReaction(this_emoji);
-        resetFocus();
-      }).catch((err) => {
-        console.error(err);
-        resetFocus();
-      });
-    } catch (err) {
-      console.error(`On PUT Message ${data.id}:`, err);
-    }
-  }
-
-  const selectOption = (value: string) => {
-    onSelectOption(data, value);
-    if (value == 'edit') {
-      setShowEmojis(false);
-      setShowOptions(false);
-    } else if (value == 'delete') {
-      resetFocus();
-    }
-  }
+  */
 
   return (
     <View style={[
@@ -120,12 +54,12 @@ export default function Message ({ data, message, currentUserID, focus, setFocus
       { alignItems: isCurrentUser ? 'flex-end' : 'flex-start' },
       (reactions.length > 0 ? styles.bubbleHasReaction : styles.bubbleNoReaction),
     ]}>
-      {(showEmojis && (focus != 0 && focus == data.id)) && (
+      {/*(showEmojis && (focus != 0 && focus == data.id)) && (
         <MessageEmojis showEmojis={showEmojis} emojis={emojis} handleSelect={onEmojiSelect} myEmoji={myReaction}/>
-      )}
+      )*/}
       <Pressable style={[
         styles.bubble,
-        focus !== 0 && (focus === data.id ? styles.bubbleFocused : styles.bubbleNotFocused),
+        focusedMessage !== null && (focusedMessage.id === data.id ? styles.bubbleFocused : styles.bubbleNotFocused),
         isCurrentUser ? styles.currentUserBubble : styles.otherUserBubble,
       ]} onLongPress={handleLongPress}>
         <Text style={[
@@ -155,13 +89,6 @@ export default function Message ({ data, message, currentUserID, focus, setFocus
           ]}>{convertDateTimeTo12HourTime(data.updated_at)}</Text>
         </View>
       )*/}
-      {(showOptions && (focus != 0 && focus == data.id)) && (
-        <MessageOptions 
-          show={showOptions} 
-          options={options}
-          onSelect={selectOption}
-        />
-      )}
     </View>
   );
 };
