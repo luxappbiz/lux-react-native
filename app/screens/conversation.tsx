@@ -1,6 +1,6 @@
 
 import { useState, useLayoutEffect, useEffect, useContext, useCallback, useRef, createRef } from 'react';
-import { useColorScheme, StyleSheet, ScrollView, View, Text, FlatList, Clipboard, KeyboardAvoidingView, Platform, Animated, Keyboard, Alert, InteractionManager } from 'react-native';
+import { useColorScheme, StyleSheet, ScrollView, View, Text, FlatList, Clipboard, KeyboardAvoidingView, Platform, Animated, Keyboard, Alert, InteractionManager, Pressable } from 'react-native';
 import { IconButton, List } from 'react-native-paper';
 import axios from 'axios';
 import { UserContext } from '../context/user-context';
@@ -28,6 +28,14 @@ export default function ConversationScreen({route, navigation }) {
   const keyboardHeight = useRef(new Animated.Value(0)).current;
   const refRBSheet = useRef();
   const [confirmModalShow, setConfirmModalShow] = useState(false);
+  const [bottomSheetView, setBottomSheetView] = useState('conversation_options');
+  const messageEmojis = ['❤️', '👍', '👎', '😂', '😀', '😍', '😢', '👋', '🙏', '‼️', '💯', '️‍🔥'];
+  const [messageOptions, setMessageOptions] = useState([
+      { id: '1', label: 'Edit', value: 'edit' },
+      { id: '2', label: 'Delete', value: 'delete' },
+      { id: '3', label: 'Copy', value: 'copy' },
+      { id: '4', label: 'Mark Unread', value: 'mark_unread' },
+    ]);
 
   useEffect(() => {
     if (route.params.conversation_id == null) {
@@ -59,7 +67,8 @@ export default function ConversationScreen({route, navigation }) {
           name='ellipsis-vertical-outline' 
           color={theme == 'dark' ? '#fff' : '#000'} 
           onPress={() => {
-            refRBSheet?.current?.open()
+            setBottomSheetView('conversation_options');
+            refRBSheet?.current?.open();
           }}
           size={20}
           style={{ marginRight: 16 }}
@@ -208,10 +217,6 @@ export default function ConversationScreen({route, navigation }) {
     }
   }, [conversationID]);
 
-  // const handleScroll = () => {
-  //   setFocus(0);
-  // }
-
   const messageSelectOption = async (message_obj: any, selectedValue: any) => {
     if (selectedValue == 'edit') {
       setCreateMessageStr(message_obj.message);
@@ -232,7 +237,7 @@ export default function ConversationScreen({route, navigation }) {
     } else if (selectedValue == 'copy') {
       Clipboard.setString(message_obj.message);
       Alert.alert('Copied');
-      setFocus(0);
+      // setFocus(0);
     }
   }
 
@@ -314,6 +319,22 @@ export default function ConversationScreen({route, navigation }) {
     }
   };
 
+  const handleShowOptions = () => {
+    setBottomSheetView('message_options');
+    setMessageOptions([
+      { id: '1', label: 'Edit', value: 'edit' },
+      { id: '2', label: 'Delete', value: 'delete' },
+      { id: '3', label: 'Copy', value: 'copy' },
+      { id: '4', label: 'Mark Unread', value: 'mark_unread' },
+    ]);
+    refRBSheet?.current?.open();
+  };
+
+  // const [sheetHeight, setSheetHeight] = useState(0);
+  // const onContentSizeChange = (contentWidth, contentHeight) => {
+  //   setSheetHeight(contentHeight);
+  // };
+
   return (
     <Animated.View 
       style={[
@@ -350,6 +371,7 @@ export default function ConversationScreen({route, navigation }) {
                 focus={focus}
                 setFocus={setFocus}
                 onSelectOption={messageSelectOption}
+                onShowOptions={handleShowOptions}
               />
             );
           }}
@@ -385,39 +407,76 @@ export default function ConversationScreen({route, navigation }) {
           setConfirmModalShow(false);
         }}
       />
+
       <RBSheet
         ref={refRBSheet}
-        useNativeDriver={false}
+        closeOnDragDown={true}
+        closeOnPressMask={true}
         customStyles={{
           wrapper: {
-            backgroundColor: 'transparent',
+            backgroundColor: "transparent",
           },
           draggableIcon: {
-            backgroundColor: '#000',
+            backgroundColor: "#000",
+          },
+          container: {
+            borderTopLeftRadius: 16,
+            borderTopRightRadius: 16,
           },
         }}
-        customModalProps={{
-          animationType: 'slide',
-          statusBarTranslucent: true,
-        }}
-        height={100}
-        customAvoidingViewProps={{
-          enabled: false,
+        // height={sheetHeight + 50}
+        height={248}
+        onClose={() => {
+          setFocus(0);
         }}
       >
         <View 
           style={[
             styles.rbContainer, 
-            { backgroundColor: (theme == 'dark' ? '#000' : '#fff') }
+            { backgroundColor: (theme == 'dark' ? '#333' : '#fff') }
           ]}
         >
-          <List.Section>
-            <List.Item
-              title={`Block ${route.params.conversation ? route.params.conversation?.name : 'Person'}`}
-              left={() => <List.Icon icon="account-cancel" />}
-              onPress={onBlockPersonClick}
-            />
-          </List.Section>
+          {bottomSheetView == 'conversation_options' && (
+            <List.Section>
+              <List.Item
+                title={`Block ${route.params.conversation ? route.params.conversation?.name : 'Person'}`}
+                left={() => <List.Icon icon="account-cancel" />}
+                onPress={onBlockPersonClick}
+              />
+            </List.Section>
+          )}
+          {bottomSheetView == 'message_options' && (
+            <View style={{ flex: 1 }}>
+              <FlatList
+                horizontal
+                data={messageEmojis}
+                renderItem={({ item }) => (
+                  <Pressable style={[
+                      styles.emojiItem,
+                      // (myEmoji != null && myEmoji == item ? styles.emojiItemDisabled : styles.emojiItemNotDisabled),
+                    ]} 
+                    // onPress={() => {
+                    //   onHandleSelect(item);
+                    // }} 
+                    // disabled={myEmoji == item}
+                  >
+                    <Text>{item}</Text>
+                  </Pressable>
+                )}
+                keyExtractor={(item, index) => index.toString()}
+                contentContainerStyle={styles.emojisList}
+              />
+              <FlatList
+                data={messageOptions}
+                renderItem={({ item }) => (
+                  <Pressable style={styles.sheetMessageOption}>
+                    <Text style={{ color: '#fff' }}>{item.label}</Text>
+                  </Pressable>
+                )}
+                contentContainerStyle={styles.sheetMessageList}
+              />
+            </View>
+          )}
         </View>
       </RBSheet>
     </Animated.View>
@@ -441,6 +500,29 @@ const styles = StyleSheet.create({
   },
   rbContainer: {
     flex: 1,
-    paddingHorizontal: 12,
+    padding: 16,
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
+  },
+  emojisList: {
+    flexDirection: 'row',
+    columnGap: 8,
+    height: 28,
+  },
+  emojiItem: {
+    padding: 6,
+    backgroundColor: 'rgba(255, 255, 255, 0.125)',
+    borderRadius: 32,
+  },
+  emojiItemDisabled: {
+    opacity: 0.5,
+  },
+  sheetMessageList: {
+    rowGap: 8,
+  },
+  sheetMessageOption: {
+    padding: 8,
+    backgroundColor: 'rgba(255, 255, 255, 0.125)',
+    borderRadius: 32,
   },
 });
