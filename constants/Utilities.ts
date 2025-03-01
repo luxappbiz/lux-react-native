@@ -1,3 +1,11 @@
+
+export const breakpoints = {
+  sm: 576,
+  md: 768,
+  lg: 992,
+  xl: 1200
+};
+
 export function formatCurrency(number: any, currencySymbol = '$', decimalPlaces = 2) {
   number = parseInt(number)
   // Convert the number to a string to handle formatting

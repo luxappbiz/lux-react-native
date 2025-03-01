@@ -7,18 +7,16 @@ import * as Font from 'expo-font';
 import { Button, TextInput } from 'react-native-paper';
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-
-// import { Button } from "@react-native-material/core";
-
 import { PageDarkStyle, PageLightStyle, ROOT_FONT_FAMILY } from '@/constants/RootStyles';
 import { ThemeStyles } from '@/constants/Theme';
 import { UserContext } from '../context/user-context';
+import { breakpoints } from '@/constants/Utilities';
 
 import ExternalWebLink from '@/components/ExternalWebLink';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Register'>;
 
-const { height } = Dimensions.get('window');
+const { height, width } = Dimensions.get('window');
 
 export default function RegisterScreen({navigation}:Props) {
   const theme = useColorScheme();
@@ -121,6 +119,7 @@ export default function RegisterScreen({navigation}:Props) {
         <View
           style={[
             (theme == 'dark' ? PageDarkStyle : PageLightStyle),
+            (theme == 'dark' ? styles.containerDark : styles.containerLight),
             styles.container,
           ]}>
           <Text style={(theme == 'dark' ? HeadingStyle : HeadingStyleDark)}>LUX</Text>
@@ -279,6 +278,12 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: 'center',
+  },
+  containerDark: {
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+  },
+  containerLight: {
+    backgroundColor: 'rgba(255, 255, 255, 0.5)',
   },
   logo: {
     width: "100%",
