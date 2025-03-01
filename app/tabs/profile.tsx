@@ -1,18 +1,19 @@
 import { useCallback, useEffect, useState, useLayoutEffect, useContext, useRef } from 'react';
-import { StyleSheet, ScrollView, Pressable, View, useColorScheme, KeyboardAvoidingView, Platform, Keyboard, Animated, Alert, Image } from 'react-native';
+import { StyleSheet, ScrollView, Pressable, View, useColorScheme, KeyboardAvoidingView, Platform, Keyboard, Animated, Alert, Image, Dimensions } from 'react-native';
 import { UserContext } from '../context/user-context';
 import { RootStackParamList } from '@/constants/RootStackParamList';
 import { ProductCardStyles } from '@/constants/RootStyles';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import axios from 'axios';
 import { ActivityIndicator, SegmentedButtons, Button, Text, IconButton, TextInput } from 'react-native-paper';
-
 import ProfileProductCard from '@/components/ProfileProductCard';
 import SkeletonLoader from '@/components/SkeletonLoader';
 import ConfirmModal from '@/components/ConfirmModal';
 import { RefreshControl } from 'react-native-gesture-handler';
-
 import { ThemeStyles } from '@/constants/Theme';
+import { breakpoints } from '@/constants/Utilities';
+
+const { width } = Dimensions.get('window');
 
 export default function ProfileTab({navigation}:any) {
   const theme = useColorScheme();
@@ -118,11 +119,11 @@ export default function ProfileTab({navigation}:any) {
         (theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#f2f2f2' }),
         {
           minHeight: "100%",
-          flex:1
+          flex: 1
         }
       ]}>
       <ScrollView 
-        style={styles.productsList}
+        style={styles.container}
         // refreshControl={
         //   <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         // }
@@ -206,54 +207,68 @@ export default function ProfileTab({navigation}:any) {
                 }}>Create Product</Button>
               </View>
             )}
-            {(userProfile && userProfile.products) ? userProfile.products.map((product:any, i:any) => {
-              if (listingStatus == 'sold' && product.stock_status != 'outofstock') {
-                return null;
-              }
-              if (listingStatus == 'review' && product.status != 'pending') {
-                return null;
-              }
-              if (listingStatus != 'all') {
-              }
-              return (
-                <View style={[
-                  styles.productItem,
-                  {
-                    backgroundColor: (theme == 'dark' ? '#000' : '#fff'),
-                    borderColor: (theme == 'dark' ? '#fff' : '#000'),
+            {(userProfile && userProfile.products) && (
+              <View style={styles.productsList}>
+                {(userProfile.products.map((product:any, i:any) => {
+                  if (listingStatus == 'sold' && product.stock_status != 'outofstock') {
+                    return null;
                   }
-                ]} key={i}>
-                  <ProfileProductCard product={product} />
-                  <View style={styles.productButtons}>
-                    <Button onPress={() => {
-                        navigation.navigate('SingleProductScreen', {id: parseInt(product.id)});
+                  if (listingStatus == 'review' && product.status != 'pending') {
+                    return null;
+                  }
+                  if (listingStatus != 'all') {
+                  }
+                  return (
+                    <View
+                      style={{
+                        width: (width >= breakpoints.md ? '33.33%' : '100%'),
+                        paddingHorizontal: (width >= breakpoints.md ? 8 : 0),
                       }}
-                      icon="eye" mode="outlined"
-                      style={{ backgroundColor: (theme == 'dark' ? '#000' : '#f2f2f2') }}
                     >
-                      View
-                    </Button>
-                    <Button onPress={() => {
-                        navigation.navigate('EditProductScreen', {id: parseInt(product.id)});
-                      }}
-                      icon="pencil" mode="outlined"
-                      style={{ backgroundColor: (theme == 'dark' ? '#000' : '#f2f2f2') }}
-                    >
-                      Edit
-                    </Button>
-                    <Button onPress={() => {
-                        setProductIDToDelete(parseInt(product.id));
-                        setConfirmModalShow(true);
-                      }}
-                      icon="delete" mode="outlined"
-                      style={{ backgroundColor: (theme == 'dark' ? '#000' : '#f2f2f2') }}
-                    >
-                      Delete
-                    </Button>
-                  </View>
-                </View>
-              )
-            }) : <></>}
+                      <View 
+                        style={[
+                          styles.productItem,
+                          {
+                            backgroundColor: (theme == 'dark' ? '#000' : '#fff'),
+                            borderColor: (theme == 'dark' ? '#fff' : '#000'),
+                          }
+                        ]} 
+                        key={i}
+                      >
+                        <ProfileProductCard product={product} />
+                        <View style={styles.productButtons}>
+                          <Button onPress={() => {
+                              navigation.navigate('SingleProductScreen', {id: parseInt(product.id)});
+                            }}
+                            icon="eye" mode="outlined"
+                            style={{ backgroundColor: (theme == 'dark' ? '#000' : '#f2f2f2') }}
+                          >
+                            View
+                          </Button>
+                          <Button onPress={() => {
+                              navigation.navigate('EditProductScreen', {id: parseInt(product.id)});
+                            }}
+                            icon="pencil" mode="outlined"
+                            style={{ backgroundColor: (theme == 'dark' ? '#000' : '#f2f2f2') }}
+                          >
+                            Edit
+                          </Button>
+                          <Button onPress={() => {
+                              setProductIDToDelete(parseInt(product.id));
+                              setConfirmModalShow(true);
+                            }}
+                            icon="delete" mode="outlined"
+                            style={{ backgroundColor: (theme == 'dark' ? '#000' : '#f2f2f2') }}
+                          >
+                            Delete
+                          </Button>
+                        </View>
+                      </View>
+                    </View>
+                  );
+                }))}
+              </View>
+            )}
           </View>
         )}
       </ScrollView>
@@ -273,9 +288,11 @@ export default function ProfileTab({navigation}:any) {
 }
 
 const styles = StyleSheet.create({
-  // sellerContainer: {
-  //   backgroundColor: "#ffffff",
-  // },
+  container: {
+    marginTop: 8,
+    marginHorizontal: 8,
+    marginBottom: 96,
+  },
   sellerInfo: {
     flex: 1,
     flexDirection: 'row',
@@ -321,13 +338,11 @@ const styles = StyleSheet.create({
     color: "gray",
   },
   productsList: {
-    marginTop: 8,
-    marginHorizontal: 8,
-    marginBottom: 96,
+    flexDirection: 'row',
+    rowGap: 16,
   },
   productItem: {
     ...ProductCardStyles.card,
-    marginBottom: 16,
   },
   productButtons: {
     flexDirection: 'row',

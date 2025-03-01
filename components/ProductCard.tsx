@@ -18,6 +18,7 @@ export default function ProductCard ({ product, onProductClick, onMoreOptionClic
     <View style={[
       ProductCardStyles.card,
       {
+        width: '100%',
         position: 'relative',
         backgroundColor: (theme == 'dark' ? '#000' : '#fff'),
         borderColor: (theme == 'dark' ? '#fff' : '#888'),

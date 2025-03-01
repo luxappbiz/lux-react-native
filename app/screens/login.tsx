@@ -28,11 +28,6 @@ export default function LoginScreen({navigation}:Props) {
   const { userToken, setUser, setUserToken, setUserApplicationPassword } = useContext(UserContext);
 
   useEffect(() => {
-    // console.log({userToken})
-    // if (userToken) {
-    //   navigation.replace('Home');
-    //   return;
-    // }
     async function loadFonts() {
       await Font.loadAsync({
         'PlayfairDisplay-Regular': require('@/assets/fonts/PlayfairDisplay-Regular.ttf'),

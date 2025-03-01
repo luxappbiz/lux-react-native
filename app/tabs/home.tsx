@@ -1,14 +1,16 @@
 import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { FlatList, Pressable, RefreshControl, StyleSheet, useColorScheme, View, Alert } from 'react-native';
+import { FlatList, Pressable, RefreshControl, StyleSheet, useColorScheme, View, Alert, Dimensions } from 'react-native';
 import { UserContext } from '../context/user-context';
 import { ActivityIndicator, Button, Card, Dialog, IconButton, List, Menu, Modal, RadioButton, Text } from 'react-native-paper';
 import axios from 'axios';
+import RBSheet from 'react-native-raw-bottom-sheet';
 import ProductCard from '@/components/ProductCard';
 import Search from '@/components/Search';
 import SkeletonLoader from '@/components/SkeletonLoader';
 import SelectOptionsModal from '@/components/SelectOptionsModal';
-import { ProductCardStyles } from '@/constants/RootStyles';
-import RBSheet from 'react-native-raw-bottom-sheet';
+import { breakpoints } from '@/constants/Utilities';
+
+const { width } = Dimensions.get('window');
 
 export default function HomeTab({navigation}:any) {
   const theme = useColorScheme();
@@ -91,7 +93,11 @@ export default function HomeTab({navigation}:any) {
       api_url += '&search=' + searchStr;
     }
     api_url += '&page=' + currentPage.current;
-    api_url += '&per_page=4';
+    if (width >= breakpoints.md) {
+      api_url += '&per_page=12';
+    } else {
+      api_url += '&per_page=4';
+    }
     axios.get(api_url, {
       headers: {
         'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword)
@@ -149,10 +155,6 @@ export default function HomeTab({navigation}:any) {
     navigation.navigate('SingleProductScreen', {id: parseInt(productId)})
   }
 
-  const ListingProductCardStyles = {
-    marginBottom: 16,
-  }
-
   const products_count = (!loading && products.length) ? products.length : 0;
   let results_text = 'Showing ' + products_count + ' results';
   if (category !== 0) {
@@ -173,11 +175,10 @@ export default function HomeTab({navigation}:any) {
   const renderItem = ({item}) => {
     const product = item;
     return (
-      <View style={{ marginBottom: 8 }}>
+      <View style={{ flex: 1, marginHorizontal: (width >= breakpoints.md ? 4 : 0) }}>
         <ProductCard 
           product={product} 
           key={product.id} 
-          // style={ListingProductCardStyles} 
           onProductClick={onProductClick}
           onMoreOptionClick={(productId)=>{
             setSelectedProductForBottomSheet(productId)
@@ -324,15 +325,14 @@ export default function HomeTab({navigation}:any) {
           refreshControl={
             <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
           }
+          numColumns={width >= breakpoints.md ? '3' : '1'}
+          contentContainerStyle={{ 
+            flexGrow: 1,
+            rowGap: 8,
+            columnGap: 16,
+          }}
         />
       )}
-      {/*loading && (
-        <View style={styles.productsList}>
-          {Array.from({ length: 5 }).map((_, index) => (
-            <SkeletonLoader key={Math.random()} width="100%" height={64} style={styles.skeletonLoaderItem} />
-          ))}
-        </View>
-      )*/}
       <RBSheet
         ref={refRBSheet}
         useNativeDriver={false}
@@ -428,8 +428,9 @@ const styles = StyleSheet.create({
     alignItems: 'center'
   },
   productsList: {
-    marginHorizontal: 8,
     flex: 1,
+    // width: '100%',
+    marginHorizontal: 8,
     marginBottom: 96,
   },
   resultsText: {
