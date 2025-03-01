@@ -1,12 +1,14 @@
 import { useCallback, useContext, useEffect, useState } from 'react';
-import { StyleSheet, Pressable, ScrollView, Text, View, useColorScheme } from 'react-native';
+import { StyleSheet, Pressable, ScrollView, Text, View, useColorScheme, Dimensions } from 'react-native';
 import { RefreshControl } from 'react-native-gesture-handler';
 import { Button } from 'react-native-paper';
-
 import ProductCardFavorite from '@/components/ProductCardFavorite';
 import SkeletonLoader from '@/components/SkeletonLoader';
 import { ProductCardStyles, ProductsListingStyles } from '@/constants/RootStyles';
 import { FavoriteContext } from '../context/favorite-context';
+import { breakpoints } from '@/constants/Utilities';
+
+const { width } = Dimensions.get('window');
 
 export default function FavoritesTab({navigation}:any) {
   const theme = useColorScheme();
@@ -20,7 +22,7 @@ export default function FavoritesTab({navigation}:any) {
       <ScrollView
         style={[
           // (theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#f2f2f2' }),
-          styles.productsList,
+          styles.scrollContainer,
         ]}
       >
         {loadingFavorite && (
@@ -35,36 +37,51 @@ export default function FavoritesTab({navigation}:any) {
             <Text style={{ color: (theme == 'dark' ? '#ffffff' : '#000000') }}>No favorites yet...</Text>
           </View>
         )}
-        {(!loadingFavorite && favorites) && Array.from(Object.entries(favorites)).map((entry) => {
-          const [key, product]:any = entry;
-          return (
-            <View key={key} style={[
-              styles.productItem,
-              (theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#ffffff' }),
-              (theme == 'dark' ? { borderColor: '#ffffff' } : { borderColor: '#000000' }),
-            ]}>
-              <ProductCardFavorite product={product}/>
-              <View style={styles.productButtons}>
-                <Button onPress={() => {
-                    navigation.navigate('SingleProductScreen', {id: parseInt(product.id)});
+        {(!loadingFavorite && favorites.length) && (
+          <View style={styles.productsList}>
+            {(Array.from(Object.entries(favorites)).map((entry) => {
+              const [key, product]:any = entry;
+              return (
+                <View
+                  style={{
+                    width: (width >= breakpoints.md ? '33.33%' : '100%'),
+                    paddingHorizontal: (width >= breakpoints.md ? 8 : 0),
                   }}
-                  icon="eye" mode="outlined"
-                  style={(theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#f2f2f2' })}
                 >
-                  View
-                </Button>
-                <Button onPress={() => {
-                    removeFavorite(product.id); 
-                  }}
-                  icon="close" mode="outlined"
-                  style={(theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#f2f2f2' })}
-                >
-                  Remove Favorite
-                </Button>
-              </View>
-            </View>
-          );
-        })}
+                  <View key={key} style={[
+                    styles.productItem,
+                    {
+                      backgroundColor: (theme == 'dark' ? '#000'  : '#fff'),
+                      borderColor: (theme == 'dark' ? '#fff' : '#000'),
+                    },
+                  ]}>
+                    <ProductCardFavorite product={product}/>
+                    <View style={styles.productButtons}>
+                      <Button onPress={() => {
+                          navigation.navigate('SingleProductScreen', {
+                            id: parseInt(product.id)
+                          });
+                        }}
+                        icon="eye" mode="outlined"
+                        style={{ backgroundColor: (theme == 'dark' ? '#000' : '#f2f2f2')}}
+                      >
+                        View
+                      </Button>
+                      <Button onPress={() => {
+                          removeFavorite(product.id); 
+                        }}
+                        icon="close" mode="outlined"
+                        style={{ backgroundColor: (theme == 'dark' ? '#000' : '#f2f2f2')}}
+                      >
+                        Remove Favorite
+                      </Button>
+                    </View>
+                  </View>
+                </View>
+              );
+            }))}
+          </View>
+        )}
       </ScrollView>
     </View>
   );
@@ -79,10 +96,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  productsList: {
+  scrollContainer: {
     marginTop: 8,
     marginHorizontal: 8,
     paddingBottom: 96,
+  },
+  productsList: {
+    flexDirection: 'row',
+    rowGap: 16,
   },
   productItem: {
     ...ProductCardStyles.card,
