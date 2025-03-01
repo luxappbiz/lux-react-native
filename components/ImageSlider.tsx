@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, FlatList, Image, StyleSheet, Dimensions } from 'react-native';
+import { breakpoints } from '@/constants/Utilities';
 
 // Get screen width for image sizing
 const { width } = Dimensions.get('window');
@@ -32,7 +33,7 @@ const styles = StyleSheet.create({
   image: {
     width: width - 32, // Full width of the screen
     padding: 16,
-    height: 256, // Adjust height as needed
+    height: (width >= breakpoints.md ? 512 : 256), // Adjust height as needed
     borderRadius: 4,
     margin: 16,
   },

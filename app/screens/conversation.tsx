@@ -30,7 +30,11 @@ export default function ConversationScreen({route, navigation }) {
   const refRBSheet = useRef();
   const [confirmModalShow, setConfirmModalShow] = useState(false);
   const [bottomSheetView, setBottomSheetView] = useState('conversation_options');
-  const messageEmojis = ['❤️', '👍', '👎', '😂', '😀', '😍', '😢', '👋', '🙏', '‼️', '💯', '️‍🔥'];
+  const messageEmojis = [
+    '❤️', '👍', '👎', '👊', '🙌', '👏', '👋', '🙏', '🤝',
+    '😂', '😀', '😍', '🥳', '😢', '😭', '😠', '🤔', '😎',
+    '‼️', '💯', '️‍🔥', '🌟',
+  ];
   const messageOptions = [
     { id: '1', label: 'Edit', value: 'edit', icon: 'pencil-outline' },
     { id: '2', label: 'Copy', value: 'copy', icon: 'copy-outline' },
@@ -589,14 +593,15 @@ const styles = StyleSheet.create({
   emojiItemDisabled: {
     opacity: 0.5,
   },
-  sheetMessageList: {
-    rowGap: 8,
-  },
+  // sheetMessageList: {
+  //   rowGap: 8,
+  // },
   sheetMessageOption: {
     flexDirection: 'row',
     columnGap: 8,
     padding: 8,
     backgroundColor: 'rgba(255, 255, 255, 0.125)',
     borderRadius: 32,
+    marginBottom: 8,
   },
 });

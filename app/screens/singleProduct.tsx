@@ -11,21 +11,22 @@ import { SingleProductStyles } from '@/constants/RootStyles';
 import { formatCurrency } from '@/constants/Utilities';
 import { ThemeStyles } from '@/constants/Theme';
 import { FavoriteContext } from '../context/favorite-context';
+import Loading from '@/components/Loading';
 import ImageSlider from '@/components/ImageSlider';
-import SkeletonLoader from '@/components/SkeletonLoader';
 import SellerItem from '@/components/SellerItem';
+import { breakpoints } from '@/constants/Utilities';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'SingleProductScreen'>;
 
+const { width } = useWindowDimensions();
+
 export const SingleProductScreen = ({route, navigation}:Props) => {
-  const {loadingFavorite, favorites, refreshingFavorite, error, getFavorites, removeFavorite, onFavoriteRefresh, addFavorite} = useContext(FavoriteContext);
+  const {favorites, addFavorite, removeFavorite} = useContext(FavoriteContext);
   const theme = useColorScheme();
   const [loading, setLoading] = useState(true);
   const [product, setProduct] = useState({}) as any;
   const [favorited, setFavorited] = useState(false);
   const [userID, setUserID] = useState();
-
-  const { width } = useWindowDimensions();
 
   const product_id = route.params?.id;
 
@@ -108,99 +109,116 @@ export const SingleProductScreen = ({route, navigation}:Props) => {
     }
   }
 
+  if (loading) {
+    return (
+      <View>
+        <Loading/>
+      </View>
+    );
+  }
+
+  const text_color = (theme == 'dark' ? '#fff' : '#000');
+  const htmlStyles = {
+    p: {
+      color: text_color,
+    },
+  };
+
   return (
-    <View style={{ flex: 1 }}>
-      {!loading ? (
-        <>
-          <ScrollView>
-            {(product.images && product?.images.length) && (
-              <ImageSlider images={product.images} />
-            )}
-            <View 
-              style={[
-                styles.content,
-                (theme == 'dark' ? ThemeStyles.textWhite : ThemeStyles.textBlack),
-              ]}
-            >
-              {(product.categories && product?.categories.length) && (
-                <Text style={styles.category}>{product?.categories[0].name}</Text>
-              )}
-              <Text style={styles.title}>{product.name}</Text>
-              {(product.author.id != userID) ? (
-                <View style={[
-                  styles.sellerInfo,
-                  { border: (theme == 'dark' ? '#fff' : '#d8d8d8')},
-                ]}>
-                  <Image 
-                    source={{ uri: product.author.image_url }}
-                    resizeMode='contain' style={styles.sellerImage}
-                  />
-                  <View style={styles.sellerInfoConainer}>
-                    <Pressable style={styles.sellerNameConainer} onPress={() => {
-                      console.log('Navigate to sellersScreen');
-                    }}>
-                      <Text style={{ fontSize: 10 }}>Listed by</Text>
-                      <Text style={{ textTransform: 'capitalize' }}>{product.author.name}</Text>
-                    </Pressable>
-                    <Pressable style={{ padding: 8 }} onPress={() => {
-                      navigation.navigate('ConversationScreen', {'coversation_id': null, 'seller_user_id': parseInt(product.author.id)});
-                    }}>
-                      <Ionicons name="chatbubbles-outline" size={24} color="#888" />
-                    </Pressable>
-                  </View>
-                </View>
-              ) : (
-                <View style={styles.sellerInfo}>
-                  <Image 
-                    source={{ uri: product.author.image_url }}
-                    resizeMode='contain' style={styles.sellerImage}
-                  />
-                  <View style={styles.sellerInfoConainer}>
-                    <View style={styles.sellerNameConainer}>
-                      <Text style={{ fontSize: 10 }}>Listed by</Text>
-                      <Text>You</Text>
-                    </View>
-                  </View>
-                </View>
-              )}
-              <Text style={SingleProductStyles.price}>{formatCurrency(product.price)}</Text>
-              {product.description && (
-                <RenderHTML 
-                  contentWidth={width}
-                  source={{ html: product.description }}
-                  style={[
-                    (theme == 'dark' ? ThemeStyles.textWhite : ThemeStyles.textBlack),
-                  ]}
-                />
-              )}
+    <View style={{ flex: 1, backgroundColor: (theme == 'dark' ? '#000' : '#fff') }}>
+      <ScrollView>
+        {(product.images && product?.images.length) && (
+          <ImageSlider images={product.images} />
+        )}
+        <View 
+          style={[
+            styles.content,
+            (theme == 'dark' ? ThemeStyles.textWhite : ThemeStyles.textBlack),
+          ]}
+        >
+          {(product.categories && product?.categories.length) && (
+            <Text style={[
+              styles.category,
+              { color: text_color }
+            ]}>{product?.categories[0].name}</Text>
+          )}
+          <Text style={[
+            styles.title,
+            { color: text_color }
+          ]}>{product.name}</Text>
+          {(product.author.id != userID) ? (
+            <View style={[
+              styles.sellerInfo,
+              { border: (theme == 'dark' ? '#fff' : '#d8d8d8')},
+            ]}>
+              <Image 
+                source={{ uri: product.author.image_url }}
+                resizeMode='contain' style={styles.sellerImage}
+              />
+              <View style={styles.sellerInfoConainer}>
+                <Pressable style={styles.sellerNameConainer} onPress={() => {
+                  console.log('Navigate to sellersScreen');
+                }}>
+                  <Text style={{ color: text_color, fontSize: 10 }}>Listed by</Text>
+                  <Text style={{ color: text_color, textTransform: 'capitalize' }}>{product.author.name}</Text>
+                </Pressable>
+                <Pressable style={{ flexDirection: 'row', columnGap: 8, padding: 8 }} onPress={() => {
+                  navigation.navigate('ConversationScreen', {
+                    'coversation_id': null, 'seller_user_id': parseInt(product.author.id)
+                  });
+                }}>
+                  <Ionicons name="chatbubbles-outline" size={24} color={text_color}/>
+                  {width >= breakpoints.md && (
+                    <Text style={{ color: text_color }}>Message</Text>
+                  )}
+                </Pressable>
+              </View>
             </View>
-          </ScrollView>
-          {(product.author.id != userID) && (
-            <View 
-              style={[
-                styles.toolbar,
-                (theme == 'dark' ? {backgroundColor: '#121212'} : {backgroundColor: '#ffffff'}),
-              ]}
-            >
-              <View style={styles.buttonContainer}>
-                <Button onPress={() => {
-                    navigation.navigate('ConversationScreen', {'coversation_id': null, 'seller_user_id': parseInt(product.author.id)});
-                  }}
-                  icon="mail" mode="contained"
-                >
-                  Contact Seller
-                </Button>
+          ) : (
+            <View style={styles.sellerInfo}>
+              <Image 
+                source={{ uri: product.author.image_url }}
+                resizeMode='contain' style={styles.sellerImage}
+              />
+              <View style={styles.sellerInfoConainer}>
+                <View style={styles.sellerNameConainer}>
+                  <Text style={{ fontSize: 10, color: text_color }}>Listed by</Text>
+                  <Text style={{ fontSize: 10, color: text_color }}>You</Text>
+                </View>
               </View>
             </View>
           )}
-        </>
-      ) : (
-        <View style={{ margin: 8 }}>
-          <SkeletonLoader width="100%" height={128} style={{ marginBottom: 16 }} />
-          <SkeletonLoader width="100%" height={64} style={{ marginBottom: 16 }} />
-          <SkeletonLoader width="100%" height={32} style={{ marginBottom: 16 }} />
-          <SkeletonLoader width="100%" height={32} style={{ marginBottom: 16 }} />
-          <SkeletonLoader width="100%" height={32} style={{ marginBottom: 16 }} />
+          <Text style={[
+            SingleProductStyles.price,
+            { color: text_color }
+          ]}>{formatCurrency(product.price)}</Text>
+          {product.description && (
+            <RenderHTML 
+              contentWidth={width}
+              source={{ html: product.description }}
+              tagsStyles={htmlStyles}
+            />
+          )}
+        </View>
+      </ScrollView>
+      {(product.author.id != userID) && (
+        <View 
+          style={[
+            styles.toolbar,
+            { backgroundColor: (theme == 'dark' ? '#121212' : '#fff') },
+          ]}
+        >
+          <View style={styles.buttonContainer}>
+            <Button onPress={() => {
+                navigation.navigate('ConversationScreen', {
+                  'coversation_id': null, 'seller_user_id': parseInt(product.author.id)
+                });
+              }}
+              icon="mail" mode="contained"
+            >
+              Contact Seller
+            </Button>
+          </View>
         </View>
       )}
     </View>
@@ -239,6 +257,8 @@ const styles = StyleSheet.create({
   sellerImage: {
     height: 40,
     width: 40,
+    backgroundColor: '#fff',
+    borderRadius: '50%',
   },
   sellerNameContainer: {
     flexDirection: 'row',
