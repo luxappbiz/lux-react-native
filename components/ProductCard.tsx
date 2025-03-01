@@ -21,7 +21,7 @@ export default function ProductCard ({ product, onProductClick, onMoreOptionClic
         width: '100%',
         position: 'relative',
         backgroundColor: (theme == 'dark' ? '#000' : '#fff'),
-        borderColor: (theme == 'dark' ? '#fff' : '#888'),
+        borderColor: (theme == 'dark' ? 'silver' : '#888'),
       },
     ]}>
       <Pressable

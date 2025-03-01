@@ -1,6 +1,9 @@
 import { useCallback, useState } from 'react';
-import { useColorScheme, View, TextInput, StyleSheet, Text, Pressable } from 'react-native';
+import { useColorScheme, View, TextInput, StyleSheet, Text, Pressable, Dimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { breakpoints } from '@/constants/Utilities';
+
+const { width } = Dimensions.get('window');
 
 const Search = ({ onSearch , searchText, setSearchText }) => {
   const theme = useColorScheme();
@@ -24,8 +27,10 @@ const Search = ({ onSearch , searchText, setSearchText }) => {
         <TextInput
           style={[
             styles.searchInput,
-            { paddingLeft: (searchText ? 4 : 28) },
-            { color: (theme == 'dark' ? '#fff' : '#000') },
+            {
+              paddingLeft: (searchText ? 4 : 28),
+              color: (theme == 'dark' ? '#fff' : '#000'),
+            },
           ]}
           placeholder="Search..."
           value={searchText}
@@ -36,6 +41,9 @@ const Search = ({ onSearch , searchText, setSearchText }) => {
       </View>
       <Pressable onPress={onSearch} style={styles.searchButton}>
         <Ionicons name="search" size={16} color="#fff" style={styles.searchIcon} />
+        {width >= breakpoints.md && (
+          <Text style={{ color: '#fff', marginLeft: 4 }}>Search</Text>
+        )}
       </Pressable>
     </View>
   );
@@ -57,24 +65,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  searchIcon: {
-    marginRight: 8,
-  },
   searchInput: {
     flex: 1,
+    paddingVertical: 8
   },
   searchButton: {
-    flex: 1,
     flexDirection: 'row',
-    backgroundColor: '#000000',
+    backgroundColor: '#000',
     padding: 8,
     borderRadius: 25,
     marginLeft: 8,
   },
-  // searchButtonText: {
-  //   color: '#fff',
-  //   fontWeight: 'bold',
-  // }
 });
 
 export default Search;

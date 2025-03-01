@@ -6,7 +6,7 @@ import axios from 'axios';
 import RBSheet from 'react-native-raw-bottom-sheet';
 import ProductCard from '@/components/ProductCard';
 import Search from '@/components/Search';
-import SkeletonLoader from '@/components/SkeletonLoader';
+import Loading from '@/components/Loading';
 import SelectOptionsModal from '@/components/SelectOptionsModal';
 import { breakpoints } from '@/constants/Utilities';
 
@@ -230,7 +230,15 @@ export default function HomeTab({navigation}:any) {
       setReportModalSubmitting(false);
     });
   }
-  
+
+  if (loading) {
+    return (
+      <View>
+        <Loading />
+      </View>
+    );
+  }
+
   return (
     <View style={[
       {
@@ -437,7 +445,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     marginBottom: 8,
   },
-  skeletonLoaderItem: {
-    marginBottom: 16,
-  },
+  // skeletonLoaderItem: {
+  //   marginBottom: 16,
+  // },
 });
