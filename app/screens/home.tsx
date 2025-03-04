@@ -1,7 +1,7 @@
 import { RootStackParamList } from '@/constants/RootStackParamList'
 import { createNativeStackNavigator, type NativeStackScreenProps } from '@react-navigation/native-stack'
 import { useState } from 'react'
-import { useColorScheme } from 'react-native'
+import { useColorScheme, View, Text, StyleSheet } from 'react-native'
 import { IconButton } from 'react-native-paper'
 import { NavigationContainer } from '@react-navigation/native'
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
@@ -60,7 +60,7 @@ function TabNavigator({ navigation } : any) {
               onPress={() => {
                 navigation.openDrawer()
               }}
-              iconColor={colorScheme === 'dark' ? '#ffffff' : '#000000'}
+              iconColor={colorScheme === 'dark' ? '#fff' : '#000'}
             />
           ),
           headerRight: () => (
@@ -92,7 +92,7 @@ function TabNavigator({ navigation } : any) {
               onPress={() => {
                 navigation.openDrawer()
               }}
-              iconColor={colorScheme === 'dark' ? '#ffffff' : '#000000'}
+              iconColor={colorScheme === 'dark' ? '#fff' : '#000'}
             />
           ),
         }}
@@ -103,7 +103,14 @@ function TabNavigator({ navigation } : any) {
         options={{
           tabBarLabel: 'Messages',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="chatbubbles" color={color} size={size} />
+            <View style={{ position: 'relative' }}>
+              <Ionicons name={true ? 'chatbubbles' : 'chatbubbles-outline'} color={color} size={size} />
+              {true && (
+                <View style={styles.unreadMessages}>
+                  <Text style={styles.unreadMessagesText}>9</Text>
+                </View>
+              )}
+            </View>
           ),
           headerLeft: () => (
             <IconButton
@@ -111,7 +118,7 @@ function TabNavigator({ navigation } : any) {
               onPress={() => {
                 navigation.openDrawer()
               }}
-              iconColor={colorScheme === 'dark' ? '#ffffff' : '#000000'}
+              iconColor={colorScheme === 'dark' ? '#fff' : '#000'}
             />
           ),
         }}
@@ -130,7 +137,7 @@ function TabNavigator({ navigation } : any) {
               onPress={() => {
                 navigation.openDrawer()
               }}
-              iconColor={colorScheme === 'dark' ? '#ffffff' : '#000000'}
+              iconColor={colorScheme === 'dark' ? '#fff' : '#000'}
             />
           ),
         }}
@@ -138,3 +145,23 @@ function TabNavigator({ navigation } : any) {
     </Tab.Navigator>
   );
 }
+
+const styles = StyleSheet.create({
+  unreadMessages: {
+    position: 'absolute',
+    top: -2,
+    right: -12,
+    textAlign: 'center',
+    backgroundColor: '#007AFF',
+    padding: 4,
+    width: 20,
+    borderRadius: '50%',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  unreadMessagesText: {
+    color: '#fff',
+    fontSize: 10,
+  },
+});

@@ -210,6 +210,11 @@ const styles = StyleSheet.create({
   containerLight: {
     backgroundColor: 'rgba(255, 255, 255, 0.5)',
   },
+  innerContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    width: '100%',    
+  },
   innerContainerMd: {
     flex: 1,
     justifyContent: 'center',
