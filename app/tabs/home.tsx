@@ -239,6 +239,9 @@ export default function HomeTab({navigation}:any) {
     );
   }
 
+  const bg_color = (theme == 'dark' ? '#000' : '#fff');
+  const text_color = (theme == 'dark' ? '#fff' : '#000');
+
   return (
     <View style={[
       {
@@ -259,36 +262,36 @@ export default function HomeTab({navigation}:any) {
           <ProductListSortFilters order={order} categories={categories} onSort={handleSort}/>
           */}
         </View>
-          <View style={styles.filterButtonsContainer}>
-            <Button
-              onPress={() => {
-                handleSort();
-              }}
-              icon={order === 'asc' ? 'sort-descending' : 'sort-ascending'}
-              style={[
-                styles.priceButton,
-                { backgroundColor: (theme == 'dark' ? '#000' : '#fff') },
-                { borderColor: (theme == 'dark' ? '#fff' : '#000') },
-              ]}
-              mode="outlined"
-            >
-              <Text style={{ margin: 0 }}>$</Text>
-            </Button>
-            <Button
-              onPress={() => {
-                setSelectOptionsModalShow(true);
-              }}
-              icon="filter"
-              style={[
-                styles.priceButton,
-                { backgroundColor: (theme == 'dark' ? '#000' : '#fff') },
-                { borderColor: (theme == 'dark' ? '#fff' : '#000') },
-              ]}
-              mode="outlined"
-            >
-              <Text style={{ margin: 0 }}>&#9871;</Text>
-            </Button>
-          </View>
+        <View style={styles.filterButtonsContainer}>
+          <Button
+            onPress={() => {
+              handleSort();
+            }}
+            icon={order === 'asc' ? 'sort-descending' : 'sort-ascending'}
+            style={[
+              styles.priceButton,
+              { backgroundColor: bg_color },
+              { borderColor: (theme == 'dark' ? '#fff' : '#000') },
+            ]}
+            mode="outlined"
+          >
+            <Text style={{ margin: 0 }}>$</Text>
+          </Button>
+          <Button
+            onPress={() => {
+              setSelectOptionsModalShow(true);
+            }}
+            icon="filter"
+            style={[
+              styles.priceButton,
+              { backgroundColor: bg_color },
+              { borderColor: (theme == 'dark' ? '#fff' : '#000') },
+            ]}
+            mode="outlined"
+          >
+            <Text style={{ margin: 0 }}>&#9871;</Text>
+          </Button>
+        </View>
       </View>
       <SelectOptionsModal
         text="Select Category" 
@@ -305,15 +308,19 @@ export default function HomeTab({navigation}:any) {
       />
       {(!loading && products.length === 0) && (
         <Text style={[
-          (theme == 'dark' ? { color: '#ffffff' } : { color: '#000000' }),
-          { marginHorizontal: 8 },
+          {
+            color: text_color,
+            marginHorizontal: 8
+          },
         ]}>No products found.</Text>
       )}
       {(!loading && products.length !== 0) && (
         <View style={{ marginHorizontal: 8 }}>
           <Text 
             style={[
-              (theme == 'dark' ? { color: '#ffffff' } : { color: '#000000' }),
+              {
+                color: text_color
+              },
               styles.resultsText
             ]}
           >{results_text}</Text>
@@ -327,7 +334,7 @@ export default function HomeTab({navigation}:any) {
           onEndReachedThreshold={0.8}
           ListFooterComponent={ListEndLoader} 
           style={[
-            (theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#f2f2f2' }),
+            { backgroundColor: (theme == 'dark' ? '#000' : '#f2f2f2') },
             styles.productsList,
           ]}
           refreshControl={
@@ -362,7 +369,7 @@ export default function HomeTab({navigation}:any) {
         }}>
           <View 
             style = {{
-              backgroundColor: (theme == 'dark' ? '#000000' : '#ffffff'),
+              backgroundColor: bg_color,
               flex: 1,
               paddingHorizontal: 12
             }}>
