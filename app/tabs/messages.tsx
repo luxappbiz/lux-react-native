@@ -1,5 +1,6 @@
 import { useEffect, useState, useContext, useCallback, useLayoutEffect } from 'react';
 import { useColorScheme, StyleSheet, Text, ScrollView, View, FlatList, Image, Pressable, KeyboardAvoidingView } from 'react-native';
+import { Alert, Platform } from 'react-native';
 import { IconButton } from 'react-native-paper';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
@@ -10,6 +11,17 @@ import { RefreshControl } from 'react-native-gesture-handler';
 import ConversationItem from '@/components/messages/ConversationItem';
 import Search from '@/components/Search';
 import SellerItem from '@/components/messages/SellerItem';
+import * as Notifications from 'expo-notifications';
+
+Notifications.setNotificationHandler({
+  handleNotification: async() => {
+    return {
+      shouldPlaySound: false,
+      shouldSetBadge: false,
+      shouldShowAlert: true,
+    };
+  }
+});
 
 export default function MessagesTab({ navigation }:any) {
   const theme = useColorScheme();
@@ -22,6 +34,36 @@ export default function MessagesTab({ navigation }:any) {
   const [showSellers, setShowSellers] = useState(false);
   const [sellers, setSellers] = useState([]);
   const [blocked, setBlocked] = useState([]);
+
+  // Push Notifications
+  useEffect(() => {
+    // Note, im getting this warning, may need to move Notifications elsewher
+      // ERROR  Warning: Do not call Hooks inside useEffect(...), useMemo(...), or other built-in Hooks. You can only call Hooks at the top level of your React function. For more information, see https://reactjs.org/link/rules-of-hooks
+    async function configurePushNotifications() {
+      console.log('configurePushNotifications');
+      const { status } = await Notifications.getPermissionsAsync();
+      let finalStatus = status;
+      if (finalStatus !== 'granted') {
+        // ask permission
+        const { status } = await Notifications.requestPermissionsAsync();
+        finalStatus = status;
+      }
+      if (finalStatus !== 'granted') {
+        Alert.alert('Permission Required', 'Push notifications need the appropriate permissions.');
+        return;
+      }
+      // else permission granted
+      const pushTokenData = await Notifications.getExpoPushTokenAsync();
+      console.log('pushTokenData', pushTokenData);
+      if (Platform.OS === 'android') {
+        Notifications.setNotificationChannelAsync('default', {
+          name: 'default',
+          importance: Notifications.AndroidImportance.DEFAULT
+        });
+      }
+    }
+    configurePushNotifications();
+  }, []);
 
   useEffect(() => {
     getConversations();
@@ -100,7 +142,7 @@ export default function MessagesTab({ navigation }:any) {
     }).then((res) => {
       setSellers(res.data.sellers);
     }).catch((err) => {
-      alert('Error failed to load members.');
+      Alert.alert('Error', 'Failed to load members.');
     }).finally(() => {
       // setLoading(false);
       setRefreshing(false);

@@ -14,56 +14,15 @@ import AccountSettingsScreen from './screens/accountSettings'
 import ConversationScreen from './screens/conversation';
 import EditProductScreen from './screens/products/edit'
 import { useContext, useEffect } from 'react';
-import { Alert, Platform } from 'react-native';
 import { UserContext } from './context/user-context'
 import FavoriteProvider from './providers/favourites-provider'
 import HomeScreen from './screens/home'
 import SupportScreen from './screens/support'
 import ProfileEditScreen from './screens/profileEdit'
-import * as Notifications from 'expo-notifications';
-
-Notifications.setNotificationHandler({
-  handleNotification: async() => {
-    return {
-      shouldPlaySound: false,
-      shouldSetBadge: false,
-      shouldShowAlert: true,
-    };
-  }
-});
 
 export const Routes = ({ colorScheme }: any) => {
   const Stack = createNativeStackNavigator<RootStackParamList>();
   const { userToken, isUserLoading } = useContext(UserContext);
-  // Push Notifications
-  useEffect(() => {
-    // Note, im getting this warning, may need to move Notifications elsewher
-      // ERROR  Warning: Do not call Hooks inside useEffect(...), useMemo(...), or other built-in Hooks. You can only call Hooks at the top level of your React function. For more information, see https://reactjs.org/link/rules-of-hooks
-    async function configurePushNotifications() {
-      console.log('configurePushNotifications');
-      const { status } = await Notifications.getPermissionsAsync();
-      let finalStatus = status;
-      if (finalStatus !== 'granted') {
-        // ask permission
-        const { status } = await Notifications.requestPermissionsAsync();
-        finalStatus = status;
-      }
-      if (finalStatus !== 'granted') {
-        Alert.alert('Permission Required', 'Push notifications need the appropriate permissions.');
-        return;
-      }
-      // else permission granted
-      const pushTokenData = await Notifications.getExpoPushTokenAsync();
-      console.log('pushTokenData', pushTokenData);
-      if (Platform.OS === 'android') {
-        Notifications.setNotificationChannelAsync('default', {
-          name: 'default',
-          importance: Notifications.AndroidImportance.DEFAULT
-        });
-      }
-    }
-    configurePushNotifications();
-  }, []);
   if (isUserLoading) {
     return;
   }
