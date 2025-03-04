@@ -1,13 +1,11 @@
 import 'react-native-reanimated'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
-
 import LoginScreen from './screens/login'
 import LostPasswordScreen from './screens/lostPassword'
 import RegisterScreen from './screens/register'
 import { RootStackParamList } from '@/constants/RootStackParamList'
 import { IconButton } from 'react-native-paper'
 import { SingleProductScreen } from './screens/singleProduct'
-
 import './gesture-handler'
 import CreateProductScreen from './screens/products/create'
 import SellerProfileScreen from './screens/sellerProfile'
@@ -15,18 +13,34 @@ import AccountSettingsScreen from './screens/accountSettings'
 // import ChatsScreen from './screens/chats';
 import ConversationScreen from './screens/conversation';
 import EditProductScreen from './screens/products/edit'
-import { useContext } from 'react'
+import { useContext, useEffect } from 'react';
 import { UserContext } from './context/user-context'
 import FavoriteProvider from './providers/favourites-provider'
 import HomeScreen from './screens/home'
 import SupportScreen from './screens/support'
 import ProfileEditScreen from './screens/profileEdit'
+import * as Notifications from 'expo-notifications';
+
+Notifications.setNotificationHandler({
+  handleNotification: async() => {
+    return {
+      shouldPlaySound: false,
+      shouldSetBadge: false,
+      shouldShowAlert: true,
+    };
+  }
+});
 
 export const Routes = ({ colorScheme }: any) => {
-  const Stack = createNativeStackNavigator<RootStackParamList>()
-  const { userToken, isUserLoading } = useContext(UserContext)
+  const Stack = createNativeStackNavigator<RootStackParamList>();
+  const { userToken, isUserLoading } = useContext(UserContext);
+  useEffect(() => {
+    Notifications.getExpoPushTokenAsync().then(pushToken => {
+      console.log('pushToken', pushToken);
+    });
+  }, []);
   if (isUserLoading) {
-    return
+    return;
   }
   if (userToken == null) {
     return (
@@ -49,7 +63,7 @@ export const Routes = ({ colorScheme }: any) => {
           options={{ headerShown: false }}
         />
       </RoutesContainer>
-    )
+    );
   }
 
   return (
@@ -133,7 +147,7 @@ export const Routes = ({ colorScheme }: any) => {
         }}
       />
     </RoutesContainer>
-  )
+  );
 }
 
 const RoutesContainer = ({ colorScheme, loggedIn, children }) => {
@@ -149,7 +163,7 @@ const RoutesContainer = ({ colorScheme, loggedIn, children }) => {
           {children}
         </Stack.Navigator>
       </FavoriteProvider>
-    )
+    );
   }
   return (
     <Stack.Navigator
@@ -159,5 +173,5 @@ const RoutesContainer = ({ colorScheme, loggedIn, children }) => {
       }}>
       {children}
     </Stack.Navigator>
-  )
+  );
 }
