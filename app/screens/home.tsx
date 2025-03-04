@@ -1,7 +1,7 @@
 import { RootStackParamList } from '@/constants/RootStackParamList'
 import { createNativeStackNavigator, type NativeStackScreenProps } from '@react-navigation/native-stack'
-import { useState } from 'react'
-import { useColorScheme } from 'react-native'
+import { useState, useContext } from 'react'
+import { useColorScheme, View, Text, StyleSheet } from 'react-native'
 import { IconButton } from 'react-native-paper'
 import { NavigationContainer } from '@react-navigation/native'
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
@@ -15,6 +15,7 @@ import SettingsDrawer from '@/components/SettingsDrawer';
 import HomeTab from '../tabs/home';
 import MessagesTab from '../tabs/messages';
 import { useNavigation } from 'expo-router';
+import { UserContext } from '../context/user-context';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Home'>;
 
@@ -38,6 +39,7 @@ export default function HomeScreen({ navigation }: Props) {
 function TabNavigator({ navigation } : any) {
   const colorScheme = useColorScheme();
   const mainNavigation = useNavigation();
+  const _userContext = useContext(UserContext);
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
@@ -50,17 +52,17 @@ function TabNavigator({ navigation } : any) {
       })}
     >
       <Tab.Screen
-        name="Home"
+        name="Explore"
         component={HomeTab}
         options={() => ({
-          headerTitle: 'Home',
+          headerTitle: 'Explore',
           headerLeft: () => (
             <IconButton
               icon="menu"
               onPress={() => {
                 navigation.openDrawer()
               }}
-              iconColor={colorScheme === 'dark' ? '#ffffff' : '#000000'}
+              iconColor={colorScheme === 'dark' ? '#fff' : '#000'}
             />
           ),
           headerRight: () => (
@@ -71,7 +73,7 @@ function TabNavigator({ navigation } : any) {
               }}
             />
           ),
-          tabBarLabel: 'Home',
+          tabBarLabel: 'Explore',
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="home" color={color} size={size} />
           ),
@@ -84,7 +86,7 @@ function TabNavigator({ navigation } : any) {
           headerTitle: 'Favorites',
           tabBarLabel: 'Favorites',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="heart" color={color} size={size} />
+            <Ionicons name="star" color={color} size={size} />
           ),
           headerLeft: () => (
             <IconButton
@@ -92,7 +94,7 @@ function TabNavigator({ navigation } : any) {
               onPress={() => {
                 navigation.openDrawer()
               }}
-              iconColor={colorScheme === 'dark' ? '#ffffff' : '#000000'}
+              iconColor={colorScheme === 'dark' ? '#fff' : '#000'}
             />
           ),
         }}
@@ -103,7 +105,16 @@ function TabNavigator({ navigation } : any) {
         options={{
           tabBarLabel: 'Messages',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="chatbubbles" color={color} size={size} />
+            <View style={{ position: 'relative' }}>
+              <Ionicons name={true ? 'chatbubbles' : 'chatbubbles-outline'} color={color} size={size} />
+              {_userContext?.user?.unread_messages_count > 0 && (
+                <View style={styles.unreadMessages}>
+                  <Text style={styles.unreadMessagesText}>
+                    {_userContext.user.unread_messages_count}
+                  </Text>
+                </View>
+              )}
+            </View>
           ),
           headerLeft: () => (
             <IconButton
@@ -111,7 +122,7 @@ function TabNavigator({ navigation } : any) {
               onPress={() => {
                 navigation.openDrawer()
               }}
-              iconColor={colorScheme === 'dark' ? '#ffffff' : '#000000'}
+              iconColor={colorScheme === 'dark' ? '#fff' : '#000'}
             />
           ),
         }}
@@ -130,7 +141,7 @@ function TabNavigator({ navigation } : any) {
               onPress={() => {
                 navigation.openDrawer()
               }}
-              iconColor={colorScheme === 'dark' ? '#ffffff' : '#000000'}
+              iconColor={colorScheme === 'dark' ? '#fff' : '#000'}
             />
           ),
         }}
@@ -138,3 +149,23 @@ function TabNavigator({ navigation } : any) {
     </Tab.Navigator>
   );
 }
+
+const styles = StyleSheet.create({
+  unreadMessages: {
+    position: 'absolute',
+    top: -10,
+    right: -12,
+    textAlign: 'center',
+    backgroundColor: '#007AFF',
+    padding: 4,
+    width: 20,
+    borderRadius: '50%',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  unreadMessagesText: {
+    color: '#fff',
+    fontSize: 10,
+  },
+});
