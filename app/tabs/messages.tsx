@@ -37,8 +37,6 @@ export default function MessagesTab({ navigation }:any) {
 
   // Push Notifications
   useEffect(() => {
-    // Note, im getting this warning, may need to move Notifications elsewher
-      // ERROR  Warning: Do not call Hooks inside useEffect(...), useMemo(...), or other built-in Hooks. You can only call Hooks at the top level of your React function. For more information, see https://reactjs.org/link/rules-of-hooks
     async function configurePushNotifications() {
       console.log('configurePushNotifications');
       const { status } = await Notifications.getPermissionsAsync();
