@@ -16,9 +16,9 @@ import * as Notifications from 'expo-notifications';
 Notifications.setNotificationHandler({
   handleNotification: async() => {
     return {
+      shouldShowAlert: true,
       shouldPlaySound: false,
       shouldSetBadge: false,
-      shouldShowAlert: true,
     };
   }
 });
@@ -37,7 +37,7 @@ export default function MessagesTab({ navigation }:any) {
 
   // Push Notifications
   useEffect(() => {
-    async function configurePushNotifications() {
+    const configurePushNotifications = async () => {
       console.log('configurePushNotifications');
       const { status } = await Notifications.getPermissionsAsync();
       let finalStatus = status;
@@ -51,12 +51,16 @@ export default function MessagesTab({ navigation }:any) {
         return;
       }
       // else permission granted
-      const pushTokenData = await Notifications.getExpoPushTokenAsync();
+      const pushTokenData = await Notifications.getExpoPushTokenAsync({
+        projectId: '5b7851b4-e5e2-44f7-a4fe-9691b2feb3c7' // Add your Expo project ID
+      });
       console.log('pushTokenData', pushTokenData);
       if (Platform.OS === 'android') {
         Notifications.setNotificationChannelAsync('default', {
           name: 'default',
-          importance: Notifications.AndroidImportance.DEFAULT
+          importance: Notifications.AndroidImportance.DEFAULT,
+          vibrationPattern: [0, 250, 250, 250],
+          lightColor: '#FF231F7C',
         });
       }
     }
