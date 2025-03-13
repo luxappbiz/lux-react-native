@@ -7,7 +7,7 @@ import RBSheet from 'react-native-raw-bottom-sheet';
 import ProductCard from '@/components/ProductCard';
 import Search from '@/components/Search';
 import Loading from '@/components/Loading';
-import SelectOptionsModal from '@/components/SelectOptionsModal';
+import SelectOptionsDialog from '@/components/SelectOptionsDialog';
 import { breakpoints } from '@/constants/Utilities';
 
 const { width } = Dimensions.get('window');
@@ -22,15 +22,15 @@ export default function HomeTab({navigation}:any) {
   const [orderBy, setOrderBy] = useState('');
   const [category, setCategory] = useState(0); // category id
   const [refreshing, setRefreshing] = useState(false);
-  const [selectOptionsModalShow, setSelectOptionsModalShow] = useState(false);
+  const [categoriesDialogShow, setCategoriesDialogShow] = useState(false);
   const hasNextPage = useRef(false);
   const currentPage = useRef(1);
   const [isFirstPageReceived, setIsFirstPageReceived] = useState(false);
   const refRBSheet = useRef();
-  const [selectedProductForBottomSheet, setSelectedProductForBottomSheet] = useState()
-  const [reportModalVisible, setReportModalVisible] = useState(false)
-  const [reportModalSelectedValue, setReportModalSelectedValue] = useState('')
-  const [reportModalSubmitting, setReportModalSubmitting] = useState(false)
+  const [selectedProductForBottomSheet, setSelectedProductForBottomSheet] = useState();
+  const [reportModalVisible, setReportModalVisible] = useState(false);
+  const [reportModalSelectedValue, setReportModalSelectedValue] = useState('');
+  const [reportModalSubmitting, setReportModalSubmitting] = useState(false);
 
   // To do: Get categories from '/wp-json/wc/v3/products/categories'
   const categories = [
@@ -279,7 +279,7 @@ export default function HomeTab({navigation}:any) {
           </Button>
           <Button
             onPress={() => {
-              setSelectOptionsModalShow(true);
+              setCategoriesDialogShow(true);
             }}
             icon="filter"
             style={[
@@ -293,19 +293,6 @@ export default function HomeTab({navigation}:any) {
           </Button>
         </View>
       </View>
-      <SelectOptionsModal
-        text="Select Category" 
-        visible={selectOptionsModalShow} 
-        options={categories}
-        defaultSelected={0}
-        onConfirm={async (value) => {
-          setSelectOptionsModalShow(false);
-          handleSelectCategory(value);
-        }}
-        onCancel={() => {
-          setSelectOptionsModalShow(false);
-        }}
-      />
       {(!loading && products.length === 0) && (
         <Text style={[
           {
@@ -416,6 +403,19 @@ export default function HomeTab({navigation}:any) {
             }}>Ok</Button>
         </Dialog.Actions>
       </Dialog>
+      <SelectOptionsDialog
+        title="Select Category" 
+        visible={categoriesDialogShow} 
+        options={categories}
+        defaultSelected={0}
+        onConfirm={async (value) => {
+          setCategoriesDialogShow(false);
+          handleSelectCategory(value);
+        }}
+        onCancel={() => {
+          setCategoriesDialogShow(false);
+        }}
+      />
     </View>
   );
 }

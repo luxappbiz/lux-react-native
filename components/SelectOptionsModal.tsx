@@ -19,15 +19,12 @@ export default function SelectOptionsModal(props) {
       <View
         style={[
           styles.textContainer,
-          (theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#ffffff' }),
+          { backgroundColor: (theme == 'dark' ? '#000' : '#fff') },
         ]}
       >
         {props.text && (
           <View style={{ marginBottom: 16 }}>
-            <Text style={[
-              (theme == 'dark' ? { color: '#ffffff' } : { color: '#000000' }),
-              { fontSize: 20 },
-            ]}>{props.text}</Text>
+            <Text style={{ color: (theme == 'dark' ? '#fff' : '#000'), fontSize: 20 }}>{props.text}</Text>
           </View>
         )}
         {(props.options && props.options.length > 0) && (
@@ -48,7 +45,7 @@ export default function SelectOptionsModal(props) {
                   >
                     {option.value === selected.value && <View style={styles.selectedRb} />}
                   </View>
-                  <Text style={(theme == 'dark' ? { color: '#ffffff' } : { color: '#000000' })}>{option.label}</Text>
+                  <Text style={{ color: (theme == 'dark' ? '#fff' : '#000') }}>{option.label}</Text>
                 </Pressable>
               );
             })}
@@ -59,7 +56,7 @@ export default function SelectOptionsModal(props) {
             <Button 
               onPress={confirmHandler}
               icon="check" mode="outlined" 
-              style={{ color: '#000000' }}
+              style={{ color: '#000' }}
             >
               Confirm
             </Button>
@@ -68,7 +65,7 @@ export default function SelectOptionsModal(props) {
             <Button 
               onPress={props.onCancel}
               icon="close" mode="outlined" 
-              style={{ color: '#000000' }}
+              style={{ color: '#000' }}
             >
               Cancel
             </Button>
