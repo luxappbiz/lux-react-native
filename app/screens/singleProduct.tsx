@@ -13,8 +13,9 @@ import { ThemeStyles } from '@/constants/Theme';
 import { FavoriteContext } from '../context/favorite-context';
 import Loading from '@/components/Loading';
 import ImageSlider from '@/components/ImageSlider';
-import SellerItem from '@/components/SellerItem';
+// import SellerItem from '@/components/SellerItem';
 import { breakpoints } from '@/constants/Utilities';
+import VehicleDetails from '@/components/VehicleDetails';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'SingleProductScreen'>;
 
@@ -31,13 +32,13 @@ export const SingleProductScreen = ({route, navigation}:Props) => {
   const product_id = route.params?.id;
 
   const getUserID = async () => {
-    let _user = await AsyncStorage.getItem('_user');
-    const application_password = await AsyncStorage.getItem('_user_application_password');
-    if (!_user) {
+    let _userStr = await AsyncStorage.getItem('_user');
+    // const application_password = await AsyncStorage.getItem('_user_application_password');
+    if (!_userStr) {
       return null;
     }
-    _user = JSON.parse(_user)
-    const userId = _user.ID;
+    const _user = JSON.parse(_userStr);
+    const userId = _user?.ID;
     setUserID(userId);
   }
 
@@ -151,10 +152,12 @@ export const SingleProductScreen = ({route, navigation}:Props) => {
               styles.sellerInfo,
               { border: (theme == 'dark' ? '#fff' : '#d8d8d8')},
             ]}>
-              <Image 
-                source={{ uri: product.author.image_url }}
-                resizeMode='contain' style={styles.sellerImage}
-              />
+              {product.author.image_url && (
+                <Image 
+                  source={{ uri: product.author.image_url }}
+                  resizeMode='cover' style={styles.sellerImage}
+                />
+              )}
               <View style={styles.sellerInfoConainer}>
                 <Pressable style={styles.sellerNameConainer} onPress={() => {
                   console.log('Navigate to sellersScreen');
@@ -176,10 +179,12 @@ export const SingleProductScreen = ({route, navigation}:Props) => {
             </View>
           ) : (
             <View style={styles.sellerInfo}>
-              <Image 
-                source={{ uri: product.author.image_url }}
-                resizeMode='contain' style={styles.sellerImage}
-              />
+              {product.author.image_url && (
+                <Image 
+                  source={{ uri: product.author.image_url }}
+                  resizeMode='cover' style={styles.sellerImage}
+                />
+              )}
               <View style={styles.sellerInfoConainer}>
                 <View style={styles.sellerNameConainer}>
                   <Text style={{ fontSize: 10, color: text_color }}>Listed by</Text>
@@ -192,6 +197,13 @@ export const SingleProductScreen = ({route, navigation}:Props) => {
             SingleProductStyles.price,
             { color: text_color }
           ]}>{formatCurrency(product.price)}</Text>
+          {(product.categories && product?.categories.length) && (
+            <>
+              {(product?.categories[0].name == 'Vehicles') && (
+                <VehicleDetails/>
+              )}
+            </>
+          )}
           {product.description && (
             <RenderHTML 
               contentWidth={width}
