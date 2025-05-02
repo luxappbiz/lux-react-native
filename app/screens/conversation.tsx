@@ -10,6 +10,7 @@ import RBSheet from 'react-native-raw-bottom-sheet';
 import Message from '@/components/messages/Message';
 import CreateMessage from '@/components/messages/CreateMessage';
 import ConfirmModal from '@/components/ConfirmModal';
+import React from 'react';
 
 export default function ConversationScreen({route, navigation }) {
   const theme = useColorScheme();

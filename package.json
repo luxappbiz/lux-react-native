@@ -40,6 +40,7 @@
     "react-native": "0.74.5",
     "react-native-drawer-layout": "^3.3.2",
     "react-native-gesture-handler": "~2.16.1",
+    "react-native-onesignal": "^5.2.9",
     "react-native-paper": "^5.12.5",
     "react-native-popup-menu": "^0.16.1",
     "react-native-raw-bottom-sheet": "^3.0.0",

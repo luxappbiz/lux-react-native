@@ -2,7 +2,7 @@ import { RootStackParamList } from '@/constants/RootStackParamList';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import axios from 'axios';
 import { useContext, useEffect, useState } from 'react';
-import { StyleSheet, Pressable, View, useColorScheme, ScrollView } from 'react-native';
+import { StyleSheet, Pressable, View, useColorScheme, ScrollView, Alert } from 'react-native';
 import { Avatar, BottomNavigation, Button, Card, Dialog, Icon, IconButton, Text, TextInput } from 'react-native-paper';
 import * as ImagePicker from 'expo-image-picker';
 import { Image } from 'react-native';
@@ -12,6 +12,7 @@ import SelectDropdown from '@/components/SelectDropdown';
 import SelectOptionsModal from '@/components/SelectOptionsModal';
 import { formatCurrency } from '@/constants/Utilities';
 import { ThemeStyles } from '@/constants/Theme';
+import React from 'react';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'CreateProductScreen'>;
 
