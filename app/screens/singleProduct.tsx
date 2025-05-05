@@ -2,7 +2,7 @@ import { RootStackParamList } from '@/constants/RootStackParamList';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import axios from 'axios';
-import { useLayoutEffect, useEffect, useState, useContext } from 'react';
+import React, { useLayoutEffect, useEffect, useState, useContext } from 'react';
 import { StyleSheet, ScrollView, View, Image, useWindowDimensions, useColorScheme, Pressable } from 'react-native';
 import { Button, IconButton, Text } from 'react-native-paper';
 import RenderHTML from 'react-native-render-html';
@@ -13,7 +13,6 @@ import { ThemeStyles } from '@/constants/Theme';
 import { FavoriteContext } from '../context/favorite-context';
 import Loading from '@/components/Loading';
 import ImageSlider from '@/components/ImageSlider';
-import SellerItem from '@/components/SellerItem';
 import { breakpoints } from '@/constants/Utilities';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'SingleProductScreen'>;

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, useLayoutEffect, useContext } from 'react';
+import React, { useCallback, useEffect, useState, useLayoutEffect, useContext } from 'react';
 import { RootStackParamList } from '@/constants/RootStackParamList';
 import { ProductCardStyles } from '@/constants/RootStyles';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';

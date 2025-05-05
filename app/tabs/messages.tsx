@@ -1,4 +1,4 @@
-import { useEffect, useState, useContext, useCallback, useLayoutEffect } from 'react';
+import React, { useEffect, useState, useContext, useCallback, useLayoutEffect } from 'react';
 import { useColorScheme, StyleSheet, Text, ScrollView, View, FlatList, Image, Pressable, KeyboardAvoidingView } from 'react-native';
 import { IconButton } from 'react-native-paper';
 import AsyncStorage from '@react-native-async-storage/async-storage';
