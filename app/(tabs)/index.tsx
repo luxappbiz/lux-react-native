@@ -68,7 +68,7 @@ export default function HomeScreen() {
     if (!userToken || !user || !user.user_login) {
       return
     }
-    let api_url = process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/app/v1/user/notification';
+    let api_url = process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/lux/v1/user/notification';
     axios.post(api_url, {
       externalId,
       onesignalId
