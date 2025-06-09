@@ -4,12 +4,86 @@ import ParallaxScrollView from '@/components/ParallaxScrollView';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import ProductList from '@/components/ProductList';
+import axios from 'axios';
+import { useContext, useEffect } from 'react';
+import { UserContext } from '../context/user-context';
+import React from 'react';
 
-export default function HomeScreenq() {
+export default function HomeScreen() {
+  const { user, userToken, isUserLoading } = useContext(UserContext);
+
   const products = [
     { id: 1, name: 'Product 1', price: 29.99, image: 'https://via.placeholder.com/100' },
     { id: 2, name: 'Product 2', price: 19.99, image: 'https://via.placeholder.com/100' },
   ];
+
+  useEffect(() => {
+    if (!process.env.EXPO_PUBLIC_DISABLE_ONE_SIGNAL) {
+      (async () => {
+        console.log('async load')
+        try {
+          const OneSignalModule = await import('react-native-onesignal');
+          const { OneSignal, LogLevel } = OneSignalModule;  
+          const appId = process.env.EXPO_PUBLIC_ONE_SIGNAL_APP_ID?.toString() || '';
+          OneSignal.Debug.setLogLevel(LogLevel.Verbose);
+          OneSignal.initialize(appId);
+      
+          // Always set consent requirement BEFORE initialization if using GDPR mode
+          OneSignal.setConsentRequired(true);
+          OneSignal.setConsentGiven(true);
+      
+          // Request permission to show notifications
+          const canRequest = await OneSignal.Notifications.canRequestPermission();
+          if (canRequest) {
+            const hasPermission = await OneSignal.Notifications.hasPermission();
+            if (!hasPermission) {
+              await OneSignal.Notifications.requestPermission(true);
+            }
+          }
+      
+          // Get OneSignal Player ID (onesignalId)
+          const onesignalId = await OneSignal.User.getOnesignalId();
+      
+          // Set your app's external user ID (from your login/session user id)
+          const externalUserId = user?.ID; // You should get this from your app’s user context/session
+          await OneSignal.login(externalUserId);
+      
+          // Update your backend with both IDs
+          updateUserOneSignalTokens(externalUserId, onesignalId);
+      
+          // Listen to changes (optional, but useful)
+          OneSignal.User.addEventListener('change', (event) => {
+            const extId = event.current.externalId;
+            const osId = event.current.onesignalId;
+            updateUserOneSignalTokens(extId, osId);
+          });
+        } catch (error) {
+          console.log(error)
+        }
+      })();
+    }
+  }, []);
+
+  const updateUserOneSignalTokens = (externalId: any, onesignalId:any)=> {
+    if (!userToken || !user || !user.user_login) {
+      return
+    }
+    let api_url = process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/lux/v1/user/notification';
+    axios.post(api_url, {
+      externalId,
+      onesignalId
+    },{
+      headers: {
+        'Authorization': 'Basic ' + btoa(user?.user_login + ":" + userToken)
+      }
+    }).then((res) => {
+      console.log('updateUserOneSignalTokens Response')
+      console.log(res.data)
+    }).catch((err) => {
+      console.log('updateUserOneSignalTokens Error')
+      console.log(err)
+    })
+  }
 
   return (
     <ParallaxScrollView

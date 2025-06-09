@@ -1,3 +1,4 @@
+import React from 'react'
 import { RootStackParamList } from '@/constants/RootStackParamList'
 import { createNativeStackNavigator, type NativeStackScreenProps } from '@react-navigation/native-stack'
 import { useState, useContext } from 'react'

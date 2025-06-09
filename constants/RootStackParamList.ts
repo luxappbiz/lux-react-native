@@ -8,4 +8,5 @@ export type RootStackParamList = {
   SellerProfileScreen: {id: number | string},
   AccountSettingsScreen: undefined,
   EditProductScreen: { id: number | string };
+  LostPassword: undefined
 };

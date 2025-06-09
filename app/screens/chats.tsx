@@ -13,6 +13,7 @@ import { UserContext } from '@/app/context/user-context';
 import SkeletonLoader from '@/components/SkeletonLoader';
 import Message from '@/components/chats/Message';
 import ChatForm from '@/components/chats/ChatForm';
+import React from 'react';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ChatsScreen'>;
 

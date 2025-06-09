@@ -9,6 +9,7 @@ import { RootStackParamList } from '@/constants/RootStackParamList';
 import { ThemeStyles } from '@/constants/Theme';
 import { UserContext } from '../context/user-context';
 import Loading from '@/components/Loading';
+import React from 'react';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'AccountSettingsScreen'>;
 

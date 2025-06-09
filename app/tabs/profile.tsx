@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, useLayoutEffect, useContext, useRef } from 'react';
+import React, { useCallback, useEffect, useState, useLayoutEffect, useContext, useRef } from 'react';
 import { StyleSheet, ScrollView, Pressable, View, useColorScheme, KeyboardAvoidingView, Platform, Keyboard, Animated, Alert, Image, Dimensions } from 'react-native';
 import { UserContext } from '../context/user-context';
 import { RootStackParamList } from '@/constants/RootStackParamList';

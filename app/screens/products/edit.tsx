@@ -14,6 +14,7 @@ import SkeletonLoader from '@/components/SkeletonLoader';
 import { ThemeStyles } from '@/constants/Theme';
 import SelectOptionsModal from '@/components/SelectOptionsModal';
 import { UserContext } from '@/app/context/user-context';
+import React from 'react';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'EditProductScreen'>;
 
