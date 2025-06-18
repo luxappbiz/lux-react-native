@@ -57,7 +57,7 @@ export default SelectDropdown = ({ selectText = 'Select an option', options, onS
         <FlatList
           data={options}
           renderItem={renderItem}
-          keyExtractor={(item) => item.value.toString()}
+          keyExtractor={(item) => item?.value?.toString()}
           style={styles.dropdownList}
         />
       )}

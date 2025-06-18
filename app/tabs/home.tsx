@@ -119,13 +119,14 @@ export default function HomeTab({navigation}:any) {
         stopLoading();
       }
     }).catch((err) => {
+      console.log(err)
       // To Do: Investigate this alert was appearing even though it eventually succeeds in fetching
       // Alert.alert('Error', 'Failed to fetch products.');
-      stopLoading();
+      // stopLoading();
     })
-    // .finally(()=>{
-    //   stopLoading();
-    // });
+    .finally(()=>{
+      stopLoading();
+    });
   }
 
   function stopLoading() {
