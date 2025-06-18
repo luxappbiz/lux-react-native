@@ -1,4 +1,8 @@
 
+Version 0.1.4
+- Explore Products - While loading show filters
+- Create Product - Vehicle
+
 Version 0.1.3
 - Navbar: Unread messages count
 - iPad Responsiveness
