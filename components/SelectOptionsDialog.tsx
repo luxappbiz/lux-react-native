@@ -3,7 +3,7 @@ import { StyleSheet, Text } from 'react-native';
 import { Dialog, RadioButton, Button } from 'react-native-paper';
 
 export default function SelectOptionsDialog(props) {
-	console.log(props.options, props.options.length, props.options.length > 0);
+  const theme = 'dark';
   const [selected, setSelected] = useState(props.defaultSelected);
   const [reportModalVisible, setReportModalVisible] = useState(false);
 
@@ -16,14 +16,16 @@ export default function SelectOptionsDialog(props) {
       visible={props.visible}
       onDismiss={() => {
         props.onCancel()
-      }}>
-      <Dialog.Title>{props.title}</Dialog.Title>
+      }}
+      style={{ backgroundColor: (theme == 'dark' ? 'black' : 'white' ) }}
+    >
+      <Dialog.Title style={{ color: '#fff' }}>{props.title}</Dialog.Title>
       <Dialog.Content>
         {(props.options && props.options.length > 0) && (
 	        <RadioButton.Group onValueChange={value => setSelected(value)} value={selected}>
 	        	{props.options.map((option: any, i: number) => {
 	        		return (
-			          <RadioButton.Item label={option.label} value={option.value} />
+			          <RadioButton.Item label={option.label} value={option.value} color="#fff" labelStyle={{ color: 'white' }}/>
         			);
 	        	})}
 	        </RadioButton.Group>
@@ -32,10 +34,12 @@ export default function SelectOptionsDialog(props) {
       <Dialog.Actions>
         <Button
         	onPress={props.onCancel}
-         >Cancel</Button>
+          textColor='#fff'
+        >Cancel</Button>
         <Button 
           onPress={confirmHandler}
-         >Confirm</Button>
+          textColor='#fff'
+        >Confirm</Button>
       </Dialog.Actions>
     </Dialog>
 	);
