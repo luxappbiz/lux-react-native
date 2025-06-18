@@ -196,10 +196,12 @@ export const SingleProductScreen = ({route, navigation}:Props) => {
             SingleProductStyles.price,
             { color: text_color }
           ]}>{formatCurrency(product.price)}</Text>
-          {(product.categories && product?.categories.length) && (
+          {(product && product?.categories && product?.categories.length) && (
             <>
               {(product?.categories[0].name == 'Vehicles') && (
-                <VehicleDetails/>
+                  <VehicleDetails
+                    productData={product.product}
+                  />
               )}
             </>
           )}
