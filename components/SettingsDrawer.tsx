@@ -1,14 +1,14 @@
 import { useContext } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createDrawerNavigator, DrawerContentScrollView, DrawerItem } from '@react-navigation/drawer';
+import { DrawerContentScrollView, DrawerItem } from '@react-navigation/drawer';
 import { StyleSheet, View, useColorScheme, Image, Linking } from 'react-native';
-import { Button, List, Text } from 'react-native-paper';
+import { List, Text } from 'react-native-paper';
 import { UserContext } from '@/app/context/user-context';
 import { useNavigation } from 'expo-router';
 
 export default function SettingsDrawer({}:any) {
   const theme = useColorScheme();
-  const version = "0.1.4";
+  const version = "0.1.5";
   const RootNavigation = useNavigation();
   const { userToken, isUserLoading, setUser, setUserToken, setUserApplicationPassword } = useContext(UserContext);
 
