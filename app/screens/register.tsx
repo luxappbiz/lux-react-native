@@ -1,5 +1,5 @@
 
-import { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { StyleSheet, Image, ImageBackground, ImageStyle, Pressable, StyleProp, View, Text, TextStyle, useColorScheme, ScrollView, KeyboardAvoidingView, Platform, Dimensions, Linking } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '@/constants/RootStackParamList';

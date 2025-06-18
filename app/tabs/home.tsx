@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, useColorScheme, View, Alert, Dimensions } from 'react-native';
 import { UserContext } from '../context/user-context';
 import { ActivityIndicator, Button, Card, Dialog, IconButton, List, Menu, Modal, RadioButton, Text } from 'react-native-paper';
@@ -119,13 +119,14 @@ export default function HomeTab({navigation}:any) {
         stopLoading();
       }
     }).catch((err) => {
+      console.log(err)
       // To Do: Investigate this alert was appearing even though it eventually succeeds in fetching
       // Alert.alert('Error', 'Failed to fetch products.');
-      stopLoading();
+      // stopLoading();
     })
-    // .finally(()=>{
-    //   stopLoading();
-    // });
+    .finally(()=>{
+      stopLoading();
+    });
   }
 
   function stopLoading() {

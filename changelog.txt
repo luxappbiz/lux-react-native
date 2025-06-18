@@ -2,6 +2,7 @@
 Version 0.1.3
 - Navbar: Unread messages count
 - iPad Responsiveness
+- One Signal Push Notifications
 
 Version 0.1.2
 - Message Options: Bottom sheet

@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useState } from 'react';
 import { StyleSheet, Pressable, ScrollView, Text, View, useColorScheme, Dimensions } from 'react-native';
 import { RefreshControl } from 'react-native-gesture-handler';
 import { Button } from 'react-native-paper';

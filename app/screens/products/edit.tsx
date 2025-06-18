@@ -1,7 +1,7 @@
 import { RootStackParamList } from '@/constants/RootStackParamList';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import axios from 'axios';
-import { useCallback, useContext, useEffect, useState, useLayoutEffect } from 'react';
+import { useCallback, useContext, useEffect, useState, useLayoutEffect, useRef } from 'react';
 import { StyleSheet, Pressable, View, useColorScheme, ScrollView, Alert } from 'react-native';
 import { Avatar, Button, Icon, IconButton, Text, TextInput, Card, Dialog } from 'react-native-paper';
 import * as ImagePicker from 'expo-image-picker';
@@ -14,6 +14,8 @@ import SkeletonLoader from '@/components/SkeletonLoader';
 import { ThemeStyles } from '@/constants/Theme';
 import SelectOptionsModal from '@/components/SelectOptionsModal';
 import { UserContext } from '@/app/context/user-context';
+import React from 'react';
+import SelectDropdown from '@/components/SelectDropdown';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'EditProductScreen'>;
 
@@ -34,6 +36,44 @@ export default function EditProductScreen({route, navigation}:Props) {
   const [selectOptionsModalShow, setSelectOptionsModalShow] = useState(false);
   const [galleryImageDialogueImageId, setGalleryImageDialogueImageId] = useState(null)
   const [imageIds, setImageIds] = useState([])
+
+  const [mileage, setMileage] = useState('');
+  const [horsepower, setHorsepower] = useState('');
+  const [interiorColor, setInteriorColor] = useState('');
+  const [exteriorColor, setExteriorColor] = useState('');
+  const [year, setYear] = useState('');
+  const [make, setMake] = useState('');
+  const [model, setModel] = useState('');
+  const [transmissionType, setTransmissionType] = useState('');
+
+  const [yearOptions] = useState(
+    Array.from({ length: 50 }, (_, i) => ({
+      _id: `${i}`,
+      value: `${new Date().getFullYear() - i}`
+    }))
+  );
+  const [yearData, setYearData] = useState({
+    value: '',
+    list: yearOptions,
+    selectedList: [],
+    error: '',
+  });
+  const yearSelectRef = useRef();
+
+  const transmissionOptions = [
+    { _id: '1', value: 'Automatic' },
+    { _id: '2', value: 'Manual' },
+    { _id: '3', value: 'CVT' },
+    { _id: '4', value: 'Dual-Clutch' },
+    { _id: '5', value: 'Tiptronic' }
+  ];
+  const [transmissionData, setTransmissionData] = useState({
+    value: '',
+    list: transmissionOptions,
+    selectedList: [],
+    error: '',
+  });
+  const transmissionSelectRef = useRef();
 
   const categories = [
     { label: 'Real Estate', value: 33 },
@@ -123,6 +163,15 @@ export default function EditProductScreen({route, navigation}:Props) {
     newProductFormData.append("title", name);
     newProductFormData.append("regular_price", price);
     newProductFormData.append("category_id", category);
+    newProductFormData.append("mileage", mileage);
+    newProductFormData.append("horsepower", horsepower);
+    newProductFormData.append("interiorColor", interiorColor);
+    newProductFormData.append("exteriorColor", exteriorColor);
+    newProductFormData.append("year", year);
+    newProductFormData.append("make", make);
+    newProductFormData.append("model", model);
+    newProductFormData.append("transmissionType", transmissionType);
+
     if (thumbnail.fileName) {
       newProductFormData.append("thumbnail", {
         uri: thumbnail.uri,
@@ -306,6 +355,110 @@ export default function EditProductScreen({route, navigation}:Props) {
           {categoryName ? 'Selected Category: ' + categoryName : 'Select Category'}
         </Button>
       </View>
+      {category === 32 && (
+        <>
+          <View style={{ marginBottom: 16 }}>
+            <TextInput
+              label="Mileage"
+              value={mileage}
+              onChangeText={setMileage}
+              keyboardType="numeric"
+              style={theme === 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight}
+              placeholderTextColor="#000000"
+            />
+          </View>
+          <View style={{ marginBottom: 16 }}>
+            <TextInput
+              label="Horsepower (HP)"
+              value={horsepower}
+              onChangeText={setHorsepower}
+              keyboardType="numeric"
+              style={theme === 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight}
+              placeholderTextColor="#000000"
+            />
+          </View>
+          <View style={{ marginBottom: 16 }}>
+            <TextInput
+              label="Interior Color"
+              value={interiorColor}
+              onChangeText={setInteriorColor}
+              style={theme === 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight}
+              placeholderTextColor="#000000"
+            />
+          </View>
+          <View style={{ marginBottom: 16 }}>
+            <TextInput
+              label="Exterior Color"
+              value={exteriorColor}
+              onChangeText={setExteriorColor}
+              style={theme === 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight}
+              placeholderTextColor="#000000"
+            />
+          </View>
+          <View style={{ marginBottom: 16 }}>
+            <PaperSelect
+              inputRef={yearSelectRef}
+              label="Select Year"
+              value={yearData.value}
+              onSelection={(value: any) => {
+                setYearData({
+                  ...yearData,
+                  value: value.text,
+                  selectedList: value.selectedList,
+                  error: '',
+                });
+                setYear(value.text);
+              }}
+              arrayList={[...yearData.list]}
+              selectedArrayList={[...yearData.selectedList]}
+              errorText={yearData.error}
+              multiEnable={false}
+              hideSearchBox={true}
+              textInputMode="outlined"
+            />
+          </View>
+          <View style={{ marginBottom: 16 }}>
+            <TextInput
+              label="Make"
+              value={make}
+              onChangeText={setMake}
+              style={theme === 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight}
+              placeholderTextColor="#000000"
+            />
+          </View>
+          <View style={{ marginBottom: 16 }}>
+            <TextInput
+              label="Model"
+              value={model}
+              onChangeText={setModel}
+              style={theme === 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight}
+              placeholderTextColor="#000000"
+            />
+          </View>
+          <View style={{ marginBottom: 16 }}>
+            <PaperSelect
+              inputRef={transmissionSelectRef}
+              label="Transmission Type"
+              value={transmissionData.value}
+              onSelection={(value: any) => {
+                setTransmissionData({
+                  ...transmissionData,
+                  value: value.text,
+                  selectedList: value.selectedList,
+                  error: '',
+                });
+                setTransmissionType(value.text);
+              }}
+              arrayList={[...transmissionData.list]}
+              selectedArrayList={[...transmissionData.selectedList]}
+              errorText={transmissionData.error}
+              multiEnable={false}
+              hideSearchBox={true}
+              textInputMode="outlined"
+            />
+          </View>
+        </>
+      )}
       <Text style={{ marginBottom: 8 }}>Gallery Images</Text>
       <View style={styles.gallery}>
         {galleryImages.map((galleryImage, galleryImageId) => {

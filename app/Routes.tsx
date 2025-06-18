@@ -1,3 +1,4 @@
+import React from 'react'
 import 'react-native-reanimated'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
 
