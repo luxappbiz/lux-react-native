@@ -3,7 +3,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import axios from 'axios';
 import { useContext, useEffect, useState, useRef } from 'react';
 import { StyleSheet, Pressable, View, useColorScheme, ScrollView, Alert } from 'react-native';
-import { Avatar, BottomNavigation, Button, Card, Dialog, Icon, IconButton, Text, TextInput } from 'react-native-paper';
+import { Button, Card, Dialog, Text, TextInput } from 'react-native-paper';
 import * as ImagePicker from 'expo-image-picker';
 import { Image } from 'react-native';
 import { UserContext } from '@/app/context/user-context';
