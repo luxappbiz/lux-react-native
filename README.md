@@ -11,6 +11,10 @@ npm install
 npm install -g eas-cli
 ```
 
+```bash
+yarn install
+```
+
 2. Start the app
 
 ```bash
