@@ -1,7 +1,7 @@
-import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { FlatList, RefreshControl, StyleSheet, useColorScheme, View, Alert, Dimensions } from 'react-native';
+import React, { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { FlatList, Pressable, RefreshControl, StyleSheet, useColorScheme, View, Alert, Dimensions } from 'react-native';
 import { UserContext } from '../context/user-context';
-import { ActivityIndicator, Button, Dialog, List, RadioButton, Text } from 'react-native-paper';
+import { ActivityIndicator, Button, Card, Dialog, IconButton, List, Menu, Modal, RadioButton, Text } from 'react-native-paper';
 import axios from 'axios';
 import RBSheet from 'react-native-raw-bottom-sheet';
 import ProductCard from '@/components/ProductCard';
@@ -232,6 +232,14 @@ export default function HomeTab({navigation}:any) {
     });
   }
 
+  if (loading) {
+    return (
+      <View>
+        <Loading />
+      </View>
+    );
+  }
+
   const bg_color = (theme == 'dark' ? '#000' : '#fff');
   const text_color = (theme == 'dark' ? '#fff' : '#000');
 
@@ -306,9 +314,7 @@ export default function HomeTab({navigation}:any) {
           >{results_text}</Text>
         </View>
       )}
-      {loading ? (
-        <Loading />
-      ) : (
+      {!(loading && products.length > 0) && (
         <FlatList
           data={products}
           renderItem={renderItem}

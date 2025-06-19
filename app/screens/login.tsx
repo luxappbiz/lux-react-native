@@ -1,13 +1,12 @@
 
 import React, { useContext, useEffect, useState } from 'react';
-import { useColorScheme, StyleSheet, Image, ImageBackground, ImageStyle, Pressable, Text, TextStyle, View, Linking, Dimensions, KeyboardAvoidingView, Platform, Alert } from 'react-native';
+import { useColorScheme, StyleSheet, Image, ImageBackground, Text, TextStyle, View, Dimensions, KeyboardAvoidingView, Platform, Alert } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '@/constants/RootStackParamList';
 import * as Font from 'expo-font';
 import { Button, TextInput } from 'react-native-paper';
 import axios from 'axios';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { PageDarkStyle, PageLightStyle, ROOT_FONT_FAMILY } from '@/constants/RootStyles';
+import { ROOT_FONT_FAMILY } from '@/constants/RootStyles';
 import { ThemeStyles } from '@/constants/Theme';
 import { UserContext } from '../context/user-context';
 import { breakpoints } from '@/constants/Utilities';
