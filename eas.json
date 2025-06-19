@@ -13,8 +13,7 @@
     },
     "production": {
       "autoIncrement": false,
-      "resourceClass": "m1-medium",
-      "image": "latest"
+      "resourceClass": "medium"
     }
   },
   "submit": {
