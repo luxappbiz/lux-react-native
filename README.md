@@ -61,7 +61,14 @@ Encode WooCommerce consumer key and secret key in base64 for `EXPO_PUBLIC_WOOCOM
 ## Build Production
 
 ```bash
+# Check for misconfigurations and outdated dependencies
 npx expo-doctor
+
+# If multiple lock files are found (e.g., yarn.lock and package-lock.json), remove one:
+rm package-lock.json  # or rm yarn.lock, depending on your package manager
+
+# To see specific outdated packages and install compatible versions:
+npx expo install --check
 ```
 
 ```bash
