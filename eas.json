@@ -12,7 +12,9 @@
       "distribution": "internal"
     },
     "production": {
-      "autoIncrement": false
+      "autoIncrement": false,
+      "resourceClass": "m1-medium",
+      "image": "latest"
     }
   },
   "submit": {
