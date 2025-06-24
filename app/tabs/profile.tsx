@@ -1,3 +1,4 @@
+
 import React, { useCallback, useEffect, useState, useLayoutEffect, useContext, useRef } from 'react';
 import { StyleSheet, ScrollView, Pressable, View, useColorScheme, KeyboardAvoidingView, Platform, Keyboard, Animated, Alert, Image, Dimensions } from 'react-native';
 import { UserContext } from '../context/user-context';
@@ -16,16 +17,26 @@ import LoadingSpinner from '@/components/LoadingSpinner';
 
 const { width } = Dimensions.get('window');
 
+interface Product {
+  id: number;
+  title: string;
+  title_formatted?: string;
+  price: string;
+  sale_price: string;
+  status: string;
+  stock_status: string;
+  link?: string;
+  gallery_image_urls: string[];
+}
+
 export default function ProfileTab({navigation}:any) {
   const theme = useColorScheme();
   const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
+  // const [refreshing, setRefreshing] = useState(false);
   const {user, userApplicationPassword} = useContext(UserContext);
   const [userProfile, setUserProfile] = useState({});
-  const [userLoaded, setUserLoaded] = useState(true);
   const [avatarURL, setAvatarURL] = useState({});
   const [sellerName, setSellerName] = useState('');
-  const [updatingProfile, setUpdatingProfile] = useState(false);
   const [confirmModalShow, setConfirmModalShow] = useState(false);
   const [productIDToDelete, setProductIDToDelete] = useState(null);
   const [inReviewCount, setInReviewCount] = useState(0);
@@ -62,10 +73,11 @@ export default function ProfileTab({navigation}:any) {
         if (res.data.mpp_avatar && !res.data.mpp_avatar.error_data) {
           setAvatarURL(res.data.mpp_avatar.full);
         }
+        console.log('products', res.data.products);
         if (res.data.products.length > 0) {
           let in_review_count = 0;
           let sold_count = 0;
-          res.data.products.forEach((product) => {
+          res.data.products.forEach((product: Product) => {
             if (product.status == 'pending') {
               in_review_count++;              
             }
@@ -211,14 +223,12 @@ export default function ProfileTab({navigation}:any) {
             )}
             {(userProfile && userProfile.products) && (
               <View style={styles.productsList}>
-                {(userProfile.products.map((product:any, i:any) => {
-                  if (listingStatus == 'sold' && product.stock_status != 'outofstock') {
+                {(userProfile.products.map((product: Product, i: number) => {
+                  if (
+                    listingStatus === 'sold' && product.stock_status !== 'outofstock' ||
+                    listingStatus === 'review' && product.status !== 'pending'
+                  ) {
                     return null;
-                  }
-                  if (listingStatus == 'review' && product.status != 'pending') {
-                    return null;
-                  }
-                  if (listingStatus != 'all') {
                   }
                   return (
                     <View
@@ -342,6 +352,7 @@ const styles = StyleSheet.create({
   productsList: {
     flexDirection: 'row',
     rowGap: 16,
+    flexWrap: 'wrap',
   },
   productItem: {
     ...ProductCardStyles.card,
