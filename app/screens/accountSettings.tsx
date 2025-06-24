@@ -8,7 +8,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '@/constants/RootStackParamList';
 import { ThemeStyles } from '@/constants/Theme';
 import { UserContext } from '../context/user-context';
-import Loading from '@/components/Loading';
+import Loading from '@/components/LoadingSpinner';
 import React from 'react';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'AccountSettingsScreen'>;
