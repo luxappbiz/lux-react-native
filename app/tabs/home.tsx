@@ -6,7 +6,7 @@ import axios from 'axios';
 import RBSheet from 'react-native-raw-bottom-sheet';
 import ProductCard from '@/components/ProductCard';
 import Search from '@/components/Search';
-import Loading from '@/components/LoadingSpinner';
+import LoadingSpinner from '@/components/LoadingSpinner';
 import SelectOptionsDialog from '@/components/SelectOptionsDialog';
 import { breakpoints } from '@/constants/Utilities';
 
@@ -235,7 +235,7 @@ export default function HomeTab({navigation}:any) {
   if (loading) {
     return (
       <View>
-        <Loading />
+        <LoadingSpinner />
       </View>
     );
   }

@@ -8,7 +8,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '@/constants/RootStackParamList';
 import { ThemeStyles } from '@/constants/Theme';
 import { UserContext } from '../context/user-context';
-import Loading from '@/components/LoadingSpinner';
+import LoadingSpinner from '@/components/LoadingSpinner';
 import React from 'react';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'AccountSettingsScreen'>;
@@ -145,7 +145,7 @@ export default function AccountSettingsScreen({route, navigation}:Props) {
   if (loading) {
     return (
       <View style={{ padding: 16 }}>
-        <Loading/>
+        <LoadingSpinner/>
       </View>
     )  
   }

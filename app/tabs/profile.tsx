@@ -12,7 +12,7 @@ import ConfirmModal from '@/components/ConfirmModal';
 import { RefreshControl } from 'react-native-gesture-handler';
 import { ThemeStyles } from '@/constants/Theme';
 import { breakpoints } from '@/constants/Utilities';
-import Loading from '@/components/LoadingSpinner';
+import LoadingSpinner from '@/components/LoadingSpinner';
 
 const { width } = Dimensions.get('window');
 
@@ -135,7 +135,7 @@ export default function ProfileTab({navigation}:any) {
           //     <SkeletonLoader key={index} width="100%" height={64} style={styles.skeletonLoaderItem} />
           //   ))}
           // </>
-          <Loading/>
+          <LoadingSpinner/>
         )}
         {(!loading && user) && (
           <View>

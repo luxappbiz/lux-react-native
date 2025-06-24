@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, Animated } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
-const Loading = () => {
+const LoadingSpinner = () => {
   const [spinAnim] = useState(new Animated.Value(0));
 
   useEffect(() => {
@@ -45,4 +45,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default Loading;
+export default LoadingSpinner;

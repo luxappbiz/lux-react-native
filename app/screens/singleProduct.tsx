@@ -11,7 +11,7 @@ import { SingleProductStyles } from '@/constants/RootStyles';
 import { formatCurrency } from '@/constants/Utilities';
 import { ThemeStyles } from '@/constants/Theme';
 import { FavoriteContext } from '../context/favorite-context';
-import Loading from '@/components/LoadingSpinner';
+import LoadingSpinner from '@/components/LoadingSpinner';
 import ImageSlider from '@/components/ImageSlider';
 import { breakpoints } from '@/constants/Utilities';
 import VehicleDetails from '@/components/VehicleDetails';
@@ -112,7 +112,7 @@ export const SingleProductScreen = ({route, navigation}:Props) => {
   if (loading) {
     return (
       <View>
-        <Loading/>
+        <LoadingSpinner/>
       </View>
     );
   }
