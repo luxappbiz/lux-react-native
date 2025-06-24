@@ -41,15 +41,17 @@ function TabNavigator({ navigation } : any) {
   const colorScheme = useColorScheme();
   const mainNavigation = useNavigation();
   const _userContext = useContext(UserContext);
+  const text_color = colorScheme === 'dark' ? '#fff' : '#000';
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: true,
-        tabBarActiveTintColor: (colorScheme === 'dark' ? '#ffffff' : '#000000'),
+        tabBarActiveTintColor: text_color,
+        tabBarInactiveTintColor: colorScheme === 'dark' ? '#aaa' : '#888',
         headerStyle: {
-          backgroundColor: (colorScheme === 'dark' ? '#000000' : '#ffffff'),
+          backgroundColor: (colorScheme === 'dark' ? '#000' : '#fff'),
         },
-        headerTintColor:  (colorScheme === 'dark' ? '#ffffff' : '#000000'),
+        headerTintColor:  text_color,
       })}
     >
       <Tab.Screen
@@ -63,7 +65,7 @@ function TabNavigator({ navigation } : any) {
               onPress={() => {
                 navigation.openDrawer()
               }}
-              iconColor={colorScheme === 'dark' ? '#fff' : '#000'}
+              iconColor={text_color}
             />
           ),
           headerRight: () => (
@@ -76,7 +78,7 @@ function TabNavigator({ navigation } : any) {
           ),
           tabBarLabel: 'Explore',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="home" color={color} size={size} />
+            <Ionicons name="home" color={text_color} size={size} />
           ),
         })}
       />
@@ -87,7 +89,7 @@ function TabNavigator({ navigation } : any) {
           headerTitle: 'Favorites',
           tabBarLabel: 'Favorites',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="star" color={color} size={size} />
+            <Ionicons name="star" color={text_color} size={size} />
           ),
           headerLeft: () => (
             <IconButton
@@ -95,7 +97,7 @@ function TabNavigator({ navigation } : any) {
               onPress={() => {
                 navigation.openDrawer()
               }}
-              iconColor={colorScheme === 'dark' ? '#fff' : '#000'}
+              iconColor={text_color}
             />
           ),
         }}
@@ -107,10 +109,10 @@ function TabNavigator({ navigation } : any) {
           tabBarLabel: 'Messages',
           tabBarIcon: ({ color, size }) => (
             <View style={{ position: 'relative' }}>
-              <Ionicons name={true ? 'chatbubbles' : 'chatbubbles-outline'} color={color} size={size} />
+              <Ionicons name={true ? 'chatbubbles' : 'chatbubbles-outline'} color={text_color} size={size} />
               {_userContext?.user?.unread_messages_count > 0 && (
                 <View style={styles.unreadMessages}>
-                  <Text style={styles.unreadMessagesText}>
+                  <Text style={[styles.unreadMessagesText, { color: text_color }]}>
                     {_userContext.user.unread_messages_count}
                   </Text>
                 </View>
@@ -123,7 +125,7 @@ function TabNavigator({ navigation } : any) {
               onPress={() => {
                 navigation.openDrawer()
               }}
-              iconColor={colorScheme === 'dark' ? '#fff' : '#000'}
+              iconColor={text_color}
             />
           ),
         }}
@@ -134,7 +136,7 @@ function TabNavigator({ navigation } : any) {
         options={{
           tabBarLabel: 'Profile',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="person" color={color} size={size} />
+            <Ionicons name="person" color={text_color} size={size} />
           ),
           headerLeft: () => (
             <IconButton
@@ -142,7 +144,7 @@ function TabNavigator({ navigation } : any) {
               onPress={() => {
                 navigation.openDrawer()
               }}
-              iconColor={colorScheme === 'dark' ? '#fff' : '#000'}
+              iconColor={text_color}
             />
           ),
         }}
