@@ -232,14 +232,6 @@ export default function HomeTab({navigation}:any) {
     });
   }
 
-  if (loading) {
-    return (
-      <View>
-        <LoadingSpinner />
-      </View>
-    );
-  }
-
   const bg_color = (theme == 'dark' ? '#000' : '#fff');
   const text_color = (theme == 'dark' ? '#fff' : '#000');
 
@@ -314,7 +306,9 @@ export default function HomeTab({navigation}:any) {
           >{results_text}</Text>
         </View>
       )}
-      {!(loading && products.length > 0) && (
+      {loading ? (
+        <LoadingSpinner />
+      ) : (
         <FlatList
           data={products}
           renderItem={renderItem}

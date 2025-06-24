@@ -6,7 +6,8 @@ import { Animated, Image, useColorScheme, Pressable, Keyboard, StyleSheet, Scrol
 import { UserContext } from '../context/user-context';
 import { Button, TextInput } from 'react-native-paper';
 import { View } from 'react-native';
-import SkeletonLoader from '@/components/SkeletonLoader';
+// import SkeletonLoader from '@/components/SkeletonLoader';
+import LoadingSpinner from '@/components/LoadingSpinner';
 import { ThemeStyles } from '@/constants/Theme';
 
 export default function ProfileEditScreen({navigation}:any) {
@@ -103,11 +104,7 @@ export default function ProfileEditScreen({navigation}:any) {
   }
 
   if (loading) {
-    return <>
-      {Array.from({ length: 5 }).map((_, index) => (
-        <SkeletonLoader key={index} width="100%" height={64} style={styles.skeletonLoaderItem} />
-      ))}
-    </>
+    return <LoadingSpinner/>
   }
 
   return (
@@ -129,15 +126,9 @@ export default function ProfileEditScreen({navigation}:any) {
       <Pressable onPress={selectImage}>
         {(avatarURL && avatarURL.uri) ? (
           <>
-            {loadingProfileImage && (
-              <SkeletonLoader
-                width="100%"
-                height={320}
-                style={{
-                  marginVertical: 16
-                }}
-              />
-            )}
+            {/* {loadingProfileImage && (
+              <LoadingSpinner/>
+            )} */}
             <Image 
               style={{ 
                 width:'100%', 
