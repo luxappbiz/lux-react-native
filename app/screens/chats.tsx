@@ -1,14 +1,9 @@
 
-import { useEffect, useState, 
-  // useLayoutEffect, 
-  useContext } from 'react';
-import { useColorScheme, StyleSheet, Text, View, FlatList } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useEffect, useState, useContext } from 'react';
+import { StyleSheet, Text, View, FlatList } from 'react-native';
 import axios from 'axios';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '@/constants/RootStackParamList';
-import { ThemeStyles } from '@/constants/Theme';
-
 import { UserContext } from '@/app/context/user-context';
 import SkeletonLoader from '@/components/SkeletonLoader';
 import Message from '@/components/chats/Message';
@@ -18,7 +13,6 @@ import React from 'react';
 type Props = NativeStackScreenProps<RootStackParamList, 'ChatsScreen'>;
 
 export default function ChatsScreen({route, navigation}:Props) {
-  const theme = useColorScheme();
   const [senderUserID, setSenderUserID] = useState(null);
   const [receiverUserID, setReceiverUserID] = useState(route.params.receiver_user_id);
   const [messages, setMessages] = useState([]);

@@ -22,6 +22,7 @@ import FavoriteProvider from './providers/favourites-provider'
 import HomeScreen from './screens/home'
 import SupportScreen from './screens/support'
 import ProfileEditScreen from './screens/profileEdit'
+import MembershipScreen from './screens/membership';
 
 export const Routes = ({ colorScheme }: any) => {
   const Stack = createNativeStackNavigator<RootStackParamList>()
@@ -148,6 +149,14 @@ const RoutesContainer = ({ colorScheme, loggedIn, children }) => {
             headerTintColor: colorScheme === 'dark' ? '#ffffff' : '#000000',
           }}>
           {children}
+          <Stack.Screen
+            name='MembershipScreen'
+            component={MembershipScreen}
+            options={{
+              title: 'Membership',
+              headerTitleAlign: 'center',
+            }}
+          />
         </Stack.Navigator>
       </FavoriteProvider>
     )
