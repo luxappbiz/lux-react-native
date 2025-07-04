@@ -1,4 +1,8 @@
 
+Version 0.1.7
+- One Signal - Package v5.2.13
+- Membership Screen
+
 Version 0.1.6
 - Inc Build
 
