@@ -2,7 +2,7 @@
 import { useContext, useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View, useColorScheme } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Button, Card, Divider, TextInput } from 'react-native-paper';
+import { Button, TextInput } from 'react-native-paper';
 import axios from 'axios';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '@/constants/RootStackParamList';

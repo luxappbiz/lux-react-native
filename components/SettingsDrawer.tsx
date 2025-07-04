@@ -1,6 +1,6 @@
 import { useContext } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { DrawerContentScrollView, DrawerItem } from '@react-navigation/drawer';
+import { DrawerContentScrollView } from '@react-navigation/drawer';
 import { StyleSheet, View, useColorScheme, Image, Linking } from 'react-native';
 import { List, Text } from 'react-native-paper';
 import { UserContext } from '@/app/context/user-context';
@@ -38,6 +38,14 @@ export default function SettingsDrawer({}:any) {
             left={() => <List.Icon icon="chat-outline" />}
           />
           */}
+          <List.Item
+            title="Membership"
+            style={styles.listItem}
+            onPress={ async () => {
+              RootNavigation.navigate("MembershipScreen")
+            }}
+            left={() => <List.Icon icon="card-account-details" />}
+          />
           <List.Item
             title="Settings"
             style={styles.listItem}
