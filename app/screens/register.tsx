@@ -84,7 +84,7 @@ export default function RegisterScreen({ navigation }: Props) {
       password
     }, {
       headers: {
-        'Authorization': 'Bearer vires_2BIqQ9tws3LVr1SMVhmq0XtXLHntScI8',
+        'Authorization': `Bearer ${process.env.EXPO_PUBLIC_API_KEY}`,
         'Content-Type': 'application/json'
       }
     }).then(async (res) => {
