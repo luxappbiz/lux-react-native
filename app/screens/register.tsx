@@ -18,7 +18,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Register'>;
 
 const { height, width } = Dimensions.get('window');
 
-export default function RegisterScreen({navigation}:Props) {
+export default function RegisterScreen({ navigation }: Props) {
   const theme = useColorScheme();
   const [fontsLoaded, setFontsLoaded] = useState(false);
   const [email, setEmail] = useState('');
@@ -28,7 +28,7 @@ export default function RegisterScreen({navigation}:Props) {
   const [loading, setLoading] = useState(false);
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [confirmPasswordVisible, setConfirmPasswordVisible] = useState(false);
-  const {user, setUser, userToken, setUserToken, userApplicationPassword, setUserApplicationPassword} = useContext(UserContext);
+  const { user, setUser, userToken, setUserToken, userApplicationPassword, setUserApplicationPassword } = useContext(UserContext);
   const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
@@ -79,9 +79,14 @@ export default function RegisterScreen({navigation}:Props) {
       return;
     }
     setLoading(true);
-    axios.post(process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v1/register`, {
+    axios.post(process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v2/register`, {
       email,
       password
+    }, {
+      headers: {
+        'Authorization': `Bearer ${process.env.EXPO_PUBLIC_API_KEY}`,
+        'Content-Type': 'application/json'
+      }
     }).then(async (res) => {
       let _data = res.data;
       setLoading(false);
@@ -123,7 +128,7 @@ export default function RegisterScreen({navigation}:Props) {
             styles.container,
           ]}>
           <Text style={(theme == 'dark' ? HeadingStyle : HeadingStyleDark)}>LUX</Text>
-          <Image 
+          <Image
             source={require('@/assets/images/lux-logo.png')}
             resizeMode='contain'
             style={styles.logo}
@@ -131,12 +136,12 @@ export default function RegisterScreen({navigation}:Props) {
           <View
             style={{
               marginHorizontal: 16,
-          }}>
+            }}>
             <View style={{ marginBottom: 16 }}>
               <TextInput
                 onChangeText={(value) => {
                   const formatted_value = value.toLowerCase().replace(/\s/g, '').trim();
-                  setEmail(formatted_value); 
+                  setEmail(formatted_value);
                 }}
                 value={email}
                 label='Email Address'
@@ -150,7 +155,7 @@ export default function RegisterScreen({navigation}:Props) {
             <TextInput
               onChangeText={(value) => {
                 const formatted_value = value.trim().replace(/\s/g, '');
-                setPassword(formatted_value); 
+                setPassword(formatted_value);
               }}
               secureTextEntry={!passwordVisible}
               value={password}
@@ -161,9 +166,9 @@ export default function RegisterScreen({navigation}:Props) {
                 { marginBottom: 16 }
               ]}
               right={
-                <TextInput.Icon 
+                <TextInput.Icon
                   icon={passwordVisible ? 'eye' : 'eye-off'}
-                  onPress={()=>{
+                  onPress={() => {
                     setPasswordVisible((!passwordVisible))
                   }}
                 />}
@@ -172,7 +177,7 @@ export default function RegisterScreen({navigation}:Props) {
               <TextInput
                 onChangeText={(value) => {
                   const formatted_value = value.trim().replace(/\s/g, '');
-                  setConfirmPassword(formatted_value); 
+                  setConfirmPassword(formatted_value);
                 }}
                 secureTextEntry={!confirmPasswordVisible}
                 value={confirmPassword}
@@ -180,9 +185,9 @@ export default function RegisterScreen({navigation}:Props) {
                 placeholderTextColor="#000000"
                 style={(theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight)}
                 right={
-                  <TextInput.Icon 
+                  <TextInput.Icon
                     icon={confirmPasswordVisible ? 'eye' : 'eye-off'}
-                    onPress={()=>{
+                    onPress={() => {
                       setConfirmPasswordVisible((!confirmPasswordVisible))
                     }}
                   />}
@@ -194,14 +199,14 @@ export default function RegisterScreen({navigation}:Props) {
           </View>
           <View style={{ flexDirection: 'row', paddingHorizontal: 16, }}>
             <Text style={{ color: (theme == 'dark' ? '#fff' : '#000') }}>By signing up, you agree to our </Text>
-            <Pressable onPress={() => {handleExternalLinkPress('https://luxapp.biz/terms')}}>
+            <Pressable onPress={() => { handleExternalLinkPress('https://luxapp.biz/terms') }}>
               <Text style={[
                 styles.link,
                 { color: (theme == 'dark' ? '#fff' : '#000') }
               ]}>Terms</Text>
             </Pressable>
             <Text style={{ color: (theme == 'dark' ? '#fff' : '#000') }}> and </Text>
-            <Pressable  onPress={() => {handleExternalLinkPress('https://luxapp.biz/privacy-policy')}}>
+            <Pressable onPress={() => { handleExternalLinkPress('https://luxapp.biz/privacy-policy') }}>
               <Text style={[
                 styles.link,
                 { color: (theme == 'dark' ? '#fff' : '#000') }
@@ -210,10 +215,10 @@ export default function RegisterScreen({navigation}:Props) {
             <Text style={{ color: (theme == 'dark' ? '#fff' : '#000') }}>.</Text>
           </View>
           <View style={{
-              margin: 16,
-            }}>
-            <Button 
-              mode="contained" 
+            margin: 16,
+          }}>
+            <Button
+              mode="contained"
               onPress={() => onRegister()}
               loading={loading}
               disabled={loading || !formValid}>
@@ -221,24 +226,24 @@ export default function RegisterScreen({navigation}:Props) {
             </Button>
           </View>
           <Text style={[
-              (theme == 'dark' ? ThemeStyles.textWhite : ThemeStyles.textBlack),
-              { textAlign: 'center', marginBottom: 16 }
-            ]}
+            (theme == 'dark' ? ThemeStyles.textWhite : ThemeStyles.textBlack),
+            { textAlign: 'center', marginBottom: 16 }
+          ]}
           >or</Text>
           <View
             style={{
               marginHorizontal: 16,
             }}>
-            <Button 
-              mode="outlined" 
+            <Button
+              mode="outlined"
               onPress={() => navigation.navigate('Login')}
               style={(theme == 'dark' ? ThemeStyles.buttonOutlineWhite : ThemeStyles.buttonOutlineBlack)}
             >
               Login
             </Button>
           </View>
-          <Text style={{ 
-            textAlign: 'center', 
+          <Text style={{
+            textAlign: 'center',
             marginVertical: 16,
             color: (theme == 'dark' ? '#fff' : '#000'),
           }}>2024 &copy; LUX App</Text>
@@ -255,7 +260,7 @@ const ImageBackGroundStyle = {
   width: '100%'
 }
 
-const HeadingStyle:TextStyle = {
+const HeadingStyle: TextStyle = {
   color: '#fff',
   textAlign: 'center',
   alignContent: 'center',
@@ -264,7 +269,7 @@ const HeadingStyle:TextStyle = {
   fontFamily: ROOT_FONT_FAMILY
 }
 
-const HeadingStyleDark:TextStyle = {
+const HeadingStyleDark: TextStyle = {
   ...HeadingStyle,
   color: '#000',
 }

@@ -17,7 +17,7 @@ const { height, width } = Dimensions.get('window');
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Login'>;
 
-export default function LoginScreen({navigation}:Props) {
+export default function LoginScreen({ navigation }: Props) {
   const theme = useColorScheme();
   const [login, onLoginChange] = useState('');
   const [password, onPasswordChange] = useState('');
@@ -42,9 +42,14 @@ export default function LoginScreen({navigation}:Props) {
       return;
     }
     setLoading(true);
-    axios.post(process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v1/login`, {
+    axios.post(process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v2/login`, {
       login,
       password
+    }, {
+      headers: {
+        'Authorization': `Bearer ${process.env.EXPO_PUBLIC_API_KEY}`,
+        'Content-Type': 'application/json'
+      }
     }).then(async (res) => {
       setLoading(false);
       let _data = res.data
@@ -70,12 +75,12 @@ export default function LoginScreen({navigation}:Props) {
   const text_color = (theme == 'dark' ? '#fff' : '#000');
 
   return (
-    <KeyboardAvoidingView 
+    <KeyboardAvoidingView
       style={{ flex: 1 }}
       behavior={Platform.OS == "ios" ? "padding" : "height"}
       enabled
-      keyboardVerticalOffset={10}  
-      >
+      keyboardVerticalOffset={10}
+    >
       <ImageBackground
         source={(theme == 'dark' ? require('@/assets/images/black-marble-gold-accents.jpeg') : require('@/assets/images/white-marble-gold-accents.jpeg'))}
         resizeMode="cover" // Or "contain" to fit the image within the view
@@ -87,7 +92,7 @@ export default function LoginScreen({navigation}:Props) {
         ]}>
           <View style={width >= breakpoints.md ? styles.innerContainerMd : styles.innerContainer}>
             <Text style={(theme == 'dark' ? HeadingStyle : HeadingStyleDark)}>LUX</Text>
-            <Image 
+            <Image
               source={require('@/assets/images/lux-logo.png')}
               resizeMode='contain'
               style={styles.logo}
@@ -103,7 +108,7 @@ export default function LoginScreen({navigation}:Props) {
                 ]}
                 underlineColor={text_color}
                 activeUnderlineColor={text_color}
-                // placeholderTextColor="#000"
+              // placeholderTextColor="#000"
               />
               <TextInput
                 onChangeText={onPasswordChange}
@@ -118,49 +123,49 @@ export default function LoginScreen({navigation}:Props) {
                 underlineColor={text_color}
                 activeUnderlineColor={text_color}
                 right={
-                  <TextInput.Icon 
+                  <TextInput.Icon
                     icon={passwordVisible ? 'eye' : 'eye-off'}
-                    onPress={()=>{
+                    onPress={() => {
                       setPasswordVisible((!passwordVisible))
                     }}
                   />
                 }
               />
             </View>
-            <Button 
-              mode="contained" 
+            <Button
+              mode="contained"
               onPress={() => onLogin()}
               loading={loading}
               disabled={loading}
               style={[
-                ThemeStyles.buttonLight, 
+                ThemeStyles.buttonLight,
                 { marginHorizontal: 16, marginBottom: 16, }
               ]}
             >
               Login
             </Button>
             <View style={{ marginBottom: 16 }}>
-              <ExternalWebLink url="https://luxapp.biz/wp-login.php?action=lostpassword" text="Forgot Password"/>
+              <ExternalWebLink url="https://luxapp.biz/wp-login.php?action=lostpassword" text="Forgot Password" />
             </View>
             <Text style={[
-                (theme == 'dark' ? ThemeStyles.textWhite : ThemeStyles.textBlack),
-                { textAlign: 'center', marginBottom: 16 }
-              ]}
+              (theme == 'dark' ? ThemeStyles.textWhite : ThemeStyles.textBlack),
+              { textAlign: 'center', marginBottom: 16 }
+            ]}
             >or</Text>
             <View
               style={{
                 marginHorizontal: 16,
               }}>
-              <Button 
-                mode="outlined" 
+              <Button
+                mode="outlined"
                 onPress={() => navigation.navigate('Register')}
                 style={(theme == 'dark' ? ThemeStyles.buttonOutlineWhite : ThemeStyles.buttonOutlineBlack)}
               >
                 Register
               </Button>
             </View>
-            <Text style={{ 
-              textAlign: 'center', 
+            <Text style={{
+              textAlign: 'center',
               marginVertical: 16,
               color: (theme == 'dark' ? '#fff' : '#000'),
             }}>2024 &copy; LUX App</Text>
@@ -172,13 +177,13 @@ export default function LoginScreen({navigation}:Props) {
 }
 
 const ImageBackGroundStyle = {
-  flex:1,
-  justifyContent:'flex-start',
-  alignItems:'center',
-  width:'100%'
+  flex: 1,
+  justifyContent: 'flex-start',
+  alignItems: 'center',
+  width: '100%'
 }
 
-const HeadingStyle:TextStyle = {
+const HeadingStyle: TextStyle = {
   color: '#fff',
   textAlign: 'center',
   alignContent: 'center',
@@ -187,7 +192,7 @@ const HeadingStyle:TextStyle = {
   fontFamily: ROOT_FONT_FAMILY
 }
 
-const HeadingStyleDark:TextStyle = {
+const HeadingStyleDark: TextStyle = {
   ...HeadingStyle,
   color: '#000',
 }
@@ -212,7 +217,7 @@ const styles = StyleSheet.create({
   innerContainer: {
     flex: 1,
     justifyContent: 'center',
-    width: '100%',    
+    width: '100%',
   },
   innerContainerMd: {
     flex: 1,
