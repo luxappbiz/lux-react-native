@@ -47,12 +47,6 @@ export default function RootLayout() {
   }, [colorScheme])
 
   useEffect(() => {
-    if (loaded) {
-      SplashScreen.hideAsync()
-    }
-  }, [loaded])
-
-  useEffect(() => {
     const handleDeepLink = (url: string) => {
       console.log('Deep link received:', url);
 
@@ -65,10 +59,17 @@ export default function RootLayout() {
 
           setTimeout(() => {
             if (navigationRef.current?.isReady()) {
-              navigationRef.current.navigate('Membership' as never, {
+              // Use the navigate function without type assertions
+              const params = {
                 purchaseSuccess: true,
                 orderId: queryParams?.order_id || ''
-              } as never);
+              };
+
+              // Option 1: Use loose typing
+              (navigationRef.current as any).navigate('MembershipScreen', params);
+
+              // OR Option 2: Use the navigate function from RootNavigation
+              // navigate('Membership', params);
             }
           }, 100);
         }
