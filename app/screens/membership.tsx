@@ -15,6 +15,7 @@ import { UserContext } from '../context/user-context';
 import { Card, Button } from 'react-native-paper';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRoute, RouteProp, useFocusEffect, useNavigation } from '@react-navigation/native';
+import { formatDate } from '@/constants/Utilities';
 
 type MembershipScreenRouteProp = RouteProp<{
   Membership: { purchaseSuccess?: boolean; orderId?: string };
@@ -92,11 +93,9 @@ const MembershipScreen = () => {
     if (!_userContext.user) {
       return;
     }
-
     console.log('Fetching membership data...');
     setLoading(true);
     setError(''); // Clear any previous errors
-
     try {
       const response = await axios.get(
         `${process.env.EXPO_PUBLIC_API_BASE_URL}/wp-json/lux/v1/users/${_userContext.user.ID}/membership`,
@@ -106,10 +105,9 @@ const MembershipScreen = () => {
           }
         }
       );
-
+      console.log('User', _userContext.user.ID)
       console.log('Membership response:', response.data);
       setMembership(response.data.membership);
-
       // Store membership data with timestamp
       if (response.data.membership) {
         await storeMembershipData(response.data.membership);
@@ -193,9 +191,7 @@ const MembershipScreen = () => {
       Alert.alert('Error', 'Please log in to continue');
       return;
     }
-
     setCheckoutLoading(true);
-
     try {
       console.log('Creating checkout session...');
       console.log('User:', _userContext.user.user_login);
@@ -213,9 +209,7 @@ const MembershipScreen = () => {
           }
         }
       );
-
       console.log('Checkout response:', response.data);
-
       if (response.data.success && response.data.checkout_url) {
         // Open checkout URL in browser - this will auto-login and add to cart
         const supported = await Linking.canOpenURL(response.data.checkout_url);
@@ -308,6 +302,13 @@ const MembershipScreen = () => {
       fontSize: 16,
       color: theme === 'dark' ? '#fff' : '#000',
     },
+    membershipBadge : {
+      backgroundColor: '#00c951',
+      borderRadius: 16,
+      paddingVertical: 4,
+      paddingHorizontal: 8,
+      textTransform: 'uppercase'
+    }
   });
 
   if (loading) {
@@ -327,8 +328,8 @@ const MembershipScreen = () => {
           <Switch
             value={selectedPlan === 'annual'}
             onValueChange={(value) => setSelectedPlan(value ? 'annual' : 'monthly')}
-            trackColor={{ false: '#767577', true: '#81b0ff' }}
-            thumbColor={selectedPlan === 'annual' ? '#f5dd4b' : '#f4f3f4'}
+            trackColor={{ false: '#fff', true: '#fff' }}
+            thumbColor={selectedPlan === 'annual' ? '#00c951' : 'gray'}
           />
           <Text style={styles.toggleText}>Annual</Text>
         </View>
@@ -368,28 +369,45 @@ const MembershipScreen = () => {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.title}>Membership Details</Text>
-      <View style={styles.membershipInfo}>
-        <Text style={styles.membershipText}>Status: {membership.status}</Text>
-      </View>
-      <View style={styles.membershipInfo}>
-        <Text style={styles.membershipText}>Start Date: {membership.start_date}</Text>
-      </View>
-      <View style={styles.membershipInfo}>
-        <Text style={styles.membershipText}>Next Payment: {membership.next_payment}</Text>
-      </View>
-      <View style={styles.membershipInfo}>
-        <Text style={styles.membershipText}>End Date: {membership.end_date}</Text>
-      </View>
-      <View style={styles.membershipInfo}>
-        <Text style={styles.membershipText}>Total: {membership.total} {membership.currency}</Text>
-      </View>
-      <View style={styles.membershipInfo}>
-        <Text style={styles.membershipText}>Product: {membership.product_name}</Text>
-      </View>
-      <View style={styles.membershipInfo}>
-        <Text style={styles.membershipText}>Quantity: {membership.quantity}</Text>
-      </View>
+      <Text style={{ fontSize: 16, color: 'white' }}>Current Membership</Text>
+      {membership && (
+        <>
+          <View style={styles.membershipInfo}>
+            {/* <Text style={styles.membershipText}>{membership.product_name}</Text> */}
+            <Text style={styles.title}>{membership.billing_period == 'month' ? 'Monthly Membership' : 'Annual Membership'}</Text>
+          </View>
+          <View style={styles.membershipInfo}>
+            <Text style={styles.membershipBadge}>{membership.status}</Text>
+          </View>
+          <View style={styles.membershipInfo}>
+            <Text style={styles.membershipText}>Renews for ${membership.total} on {formatDate(membership.next_payment)}</Text>
+          </View>
+          <View style={styles.membershipInfo}>
+            {membership.billing_period === 'month' ? (
+              <Button mode="outlined" onPress={() => Alert.alert('Upgrade', 'Upgrade to annual plan')}>
+                Upgrade to Annual
+              </Button>
+            ) : (
+              <Button mode="outlined" onPress={() => Alert.alert('Downgrade', 'Downgrade to monthly plan')}>
+                Downgrade to Monthly
+              </Button>
+            )}
+          </View>
+          {/* 
+          <View style={styles.membershipInfo}>
+            <Text style={styles.membershipText}>Start Date: {formatDate(membership.start_date)}</Text>
+          </View>
+          <View style={styles.membershipInfo}>
+            <Text style={styles.membershipText}>Next Payment: {formatDate(membership.next_payment)}</Text>
+          </View>
+          <View style={styles.membershipInfo}>
+            <Text style={styles.membershipText}>Total: {membership.total} {membership.currency}</Text>
+          </View>
+          <View style={styles.membershipInfo}>
+            <Text style={styles.membershipText}>End Date: {formatDate(membership.end_date)}</Text>
+          </View> */}
+        </>
+      )}
     </ScrollView>
   );
 };

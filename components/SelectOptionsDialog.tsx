@@ -25,7 +25,13 @@ export default function SelectOptionsDialog(props) {
 	        <RadioButton.Group onValueChange={value => setSelected(value)} value={selected}>
 	        	{props.options.map((option: any, i: number) => {
 	        		return (
-			          <RadioButton.Item label={option.label} value={option.value} color="#fff" labelStyle={{ color: 'white' }}/>
+			          <RadioButton.Item
+			            key={option.value}
+			            label={option.label}
+			            value={option.value}
+			            color="#fff"
+			            labelStyle={{ color: 'white' }}
+			          />
         			);
 	        	})}
 	        </RadioButton.Group>
