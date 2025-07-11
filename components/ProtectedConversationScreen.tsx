@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, useColorScheme, ActivityIndicator } from 'react-native';
-import { useSubscriptionValidator } from '../hooks/useSubscriptionValidator';
 import MembershipScreen from '@/app/screens/membership';
+import { useSubscriptionValidator } from '@/hooks/useSubscriptionValidator';
 
 interface ProtectedConversationScreenProps {
     children: React.ReactNode;
@@ -26,7 +26,7 @@ export const ProtectedConversationScreen: React.FC<ProtectedConversationScreenPr
         return <MembershipScreen />;
     }
 
-    // Render the actual conversation screen if subscription is valid
+
     return <>{children}</>;
 };
 

@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import axios from 'axios';
 import { UserContext } from '../context/user-context';
-import { Card, Button } from 'react-native-paper';
+import { Card, Button, IconButton } from 'react-native-paper';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRoute, RouteProp, useFocusEffect, useNavigation } from '@react-navigation/native';
 import { formatDate } from '@/constants/Utilities';
@@ -302,13 +302,28 @@ const MembershipScreen = () => {
       fontSize: 16,
       color: theme === 'dark' ? '#fff' : '#000',
     },
-    membershipBadge : {
+    membershipBadge: {
       backgroundColor: '#00c951',
       borderRadius: 16,
       paddingVertical: 4,
       paddingHorizontal: 8,
       textTransform: 'uppercase'
-    }
+    },
+    noticeContainer: {
+      alignItems: 'center',
+      justifyContent: 'center',
+
+      padding: 16,
+      borderRadius: 8,
+      marginBottom: 5,
+
+    },
+    noticeText: {
+      fontSize: 16,
+      fontWeight: '600',
+      color: theme === 'dark' ? '#fff' : '#000',
+      marginLeft: 8,
+    },
   });
 
   if (loading) {
@@ -322,7 +337,19 @@ const MembershipScreen = () => {
   if (error || !membership) {
     return (
       <ScrollView contentContainerStyle={styles.container}>
+        <View style={styles.noticeContainer}>
+          <IconButton
+            icon="lock"
+            size={56}
+            iconColor={theme === 'dark' ? '#fff' : '#000'}
+            style={{ margin: 0 }}
+          />
+          <Text style={styles.noticeText}>
+            Buy membership to access Messages.
+          </Text>
+        </View>
         <Text style={styles.title}>Choose Membership</Text>
+
         <View style={styles.toggleContainer}>
           <Text style={styles.toggleText}>Monthly</Text>
           <Switch
