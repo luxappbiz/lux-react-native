@@ -26,7 +26,7 @@ import { Appearance } from 'react-native';
 import * as Linking from 'expo-linking';
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
-SplashScreen.preventAutoHideAsync()
+// SplashScreen.preventAutoHideAsync()
 export default function RootLayout() {
   const colorScheme = Appearance.getColorScheme();
   const [loaded] = useFonts({

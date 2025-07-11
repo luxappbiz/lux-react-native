@@ -1,19 +1,25 @@
 import React, { useEffect, useState, useContext, useCallback, useLayoutEffect } from 'react';
-import { useColorScheme, StyleSheet, Text, ScrollView, View, FlatList, Image, Pressable, KeyboardAvoidingView } from 'react-native';
-import { IconButton } from 'react-native-paper';
+import { useColorScheme, StyleSheet, Text, ScrollView, View, FlatList, Image, Pressable, KeyboardAvoidingView, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { IconButton, Button, Card } from 'react-native-paper';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import { UserContext } from '../context/user-context';
 import { RefreshControl } from 'react-native-gesture-handler';
+import { useNavigation, useFocusEffect } from '@react-navigation/native';
 
 // import SkeletonLoader from '@/components/SkeletonLoader';
 import ConversationItem from '@/components/messages/ConversationItem';
 import Search from '@/components/Search';
 import SellerItem from '@/components/messages/SellerItem';
+import { useSubscriptionValidator } from '@/hooks/useSubscriptionValidator';
+import MembershipScreen from '../screens/membership';
 
-export default function MessagesTab({ navigation }:any) {
+export default function MessagesTab({ navigation }: any) {
   const theme = useColorScheme();
   const _userContext = useContext(UserContext);
+  const mainNavigation = useNavigation();
+  const { isValid: hasValidSubscription, isChecking, subscriptionData } = useSubscriptionValidator();
+
   // const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(true);
   const [conversations, setConversations] = useState([]);
@@ -23,26 +29,48 @@ export default function MessagesTab({ navigation }:any) {
   const [sellers, setSellers] = useState([]);
   const [blocked, setBlocked] = useState([]);
 
+  // Check subscription status when screen focuses
+  useFocusEffect(
+    useCallback(() => {
+      // If no valid subscription, don't load anything
+      if (hasValidSubscription === false) {
+        setRefreshing(false);
+        return;
+      }
+    }, [hasValidSubscription])
+  );
+
   useEffect(() => {
-    getConversations();
-    getBlocked();
-  }, []);
+    // Only fetch conversations if user has valid subscription
+    if (hasValidSubscription) {
+      getConversations();
+      getBlocked();
+    } else if (hasValidSubscription === false) {
+      // Clear conversations if no subscription
+      setConversations([]);
+      setRefreshing(false);
+    }
+  }, [hasValidSubscription]);
 
   const onRefresh = useCallback(() => {
-    if (_userContext.userToken) {
+    if (_userContext.userToken && hasValidSubscription) {
       getConversations();
+    } else {
+      setRefreshing(false);
     }
-  }, []);
+  }, [hasValidSubscription]);
 
   useEffect(() => {
-    getSellers();
-  }, [showSellers]);
+    if (hasValidSubscription) {
+      getSellers();
+    }
+  }, [showSellers, hasValidSubscription]);
 
   useLayoutEffect(() => {
     navigation.setOptions({
       // title: res.data.name,
       headerRight: () => {
-        return (
+        return hasValidSubscription ? (
           <IconButton
             icon={!showSellers ? 'pencil' : 'cancel'}
             color="white"
@@ -55,10 +83,10 @@ export default function MessagesTab({ navigation }:any) {
               }
             }}
           />
-        );
+        ) : null;
       },
     });
-  }, [navigation, showSellers]);
+  }, [navigation, showSellers, hasValidSubscription]);
 
   const getConversations = () => {
     const time = new Date().getTime();
@@ -126,45 +154,38 @@ export default function MessagesTab({ navigation }:any) {
       if (blocked_str) {
         const blocked_ar_str = blocked_str.split(',');
         const blocked_ar_number = blocked_ar_str.map(Number);
-        setBlocked(blocked_ar_number);        
+        setBlocked(blocked_ar_number);
       }
     }).catch((err) => {
       Alert.alert('Error', 'Failed to get blocked users.');
     });
   }
 
+  // Show loading while checking subscription
+  if (isChecking || hasValidSubscription === null) {
+    return (
+      <View style={[styles.container, styles.centerContent, { backgroundColor: theme === 'dark' ? '#000' : '#f2f2f2' }]}>
+        <ActivityIndicator size="large" color={theme === 'dark' ? '#fff' : '#000'} />
+      </View>
+    );
+  }
+
+  // Show MembershipScreen if no valid subscription
+  if (hasValidSubscription === false) {
+    return <MembershipScreen />;
+  }
+
   return (
-    <KeyboardAvoidingView 
-      behavior="padding" 
-      enabled   
+    <KeyboardAvoidingView
+      behavior="padding"
+      enabled
       keyboardVerticalOffset={50}
       style={[
         styles.container,
         (theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#f2f2f2' }),
-        {flex: 1}
+        { flex: 1 }
       ]}
     >
-      {/*<View style={{ marginBottom: 16 }}>
-        {!showSellers ? (
-          <Button onPress={() => {
-              setShowSellers(true);
-            }}
-            icon="plus" mode="outlined"
-            style={{ backgroundColor: '#fff' }}
-          >
-            New Conversation
-          </Button>
-        ) : (
-          <Button onPress={() => {
-              setShowSellers(false);
-            }}
-            icon="cancel" mode="outlined"
-            style={{ backgroundColor: '#fff' }}
-          >
-            Cancel Conversation
-          </Button>
-        )}
-      </View>*/}
       <ScrollView
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
@@ -180,7 +201,7 @@ export default function MessagesTab({ navigation }:any) {
                 {sellers.map((seller, index) => {
                   return (
                     <View key={index} style={{ marginBottom: 16 }}>
-                      <SellerItem seller={seller} openConversation={openConversation}/>
+                      <SellerItem seller={seller} openConversation={openConversation} />
                     </View>
                   );
                 })}
@@ -197,19 +218,12 @@ export default function MessagesTab({ navigation }:any) {
               }
               return (
                 <View key={index} style={{ marginBottom: 8 }}>
-                  <ConversationItem conversation={conversation} navigation={navigation}/>
+                  <ConversationItem conversation={conversation} navigation={navigation} />
                 </View>
               );
             })}
           </View>
         )}
-        {/*loading && (
-          <View>
-            {Array.from({ length: 5 }).map((_, index) => (
-              <SkeletonLoader key={index} width="100%" height={64} style={styles.skeletonLoaderItem} />
-            ))}
-          </View>
-        )*/}
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -218,6 +232,11 @@ export default function MessagesTab({ navigation }:any) {
 const styles = StyleSheet.create({
   container: {
     padding: 16,
+  },
+  centerContent: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   skeletonLoaderItem: {
     marginBottom: 16,
