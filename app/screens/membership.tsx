@@ -312,11 +312,11 @@ const MembershipScreen = () => {
     noticeContainer: {
       alignItems: 'center',
       justifyContent: 'center',
-
       padding: 16,
+      borderWidth: 2,
+      borderColor: '#fb2c36',
       borderRadius: 8,
-      marginBottom: 5,
-
+      marginBottom: 16,
     },
     noticeText: {
       fontSize: 16,
@@ -340,8 +340,8 @@ const MembershipScreen = () => {
         <View style={styles.noticeContainer}>
           <IconButton
             icon="lock"
-            size={56}
-            iconColor={theme === 'dark' ? '#fff' : '#000'}
+            size={48}
+            iconColor="#fb2c36"
             style={{ margin: 0 }}
           />
           <Text style={styles.noticeText}>
@@ -349,7 +349,6 @@ const MembershipScreen = () => {
           </Text>
         </View>
         <Text style={styles.title}>Choose Membership</Text>
-
         <View style={styles.toggleContainer}>
           <Text style={styles.toggleText}>Monthly</Text>
           <Switch
