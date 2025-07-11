@@ -145,7 +145,7 @@ export default function LoginScreen({ navigation }: Props) {
               Login
             </Button>
             <View style={{ marginBottom: 16 }}>
-              <ExternalWebLink url="https://luxapp.biz/wp-login.php?action=lostpassword" text="Forgot Password" />
+              <ExternalWebLink url={`${process.env.EXPO_PUBLIC_API_BASE_URL}/wp-login.php?action=lostpassword`} text="Forgot Password" />
             </View>
             <Text style={[
               (theme == 'dark' ? ThemeStyles.textWhite : ThemeStyles.textBlack),

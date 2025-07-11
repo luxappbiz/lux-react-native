@@ -23,9 +23,10 @@ import { Routes } from './Routes';
 
 import { MenuProvider } from 'react-native-popup-menu';
 import { Appearance } from 'react-native';
+import * as Linking from 'expo-linking';
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
-SplashScreen.preventAutoHideAsync()
+// SplashScreen.preventAutoHideAsync()
 export default function RootLayout() {
   const colorScheme = Appearance.getColorScheme();
   const [loaded] = useFonts({
@@ -39,17 +40,60 @@ export default function RootLayout() {
     if (colorScheme) {
       const _theme = {
         ...theme,
-        colors:RootTheme[colorScheme].colors
+        colors: RootTheme[colorScheme].colors
       }
       setTheme(_theme)
     }
   }, [colorScheme])
 
   useEffect(() => {
-    if (loaded) {
-      SplashScreen.hideAsync()
-    }
-  }, [loaded])
+    const handleDeepLink = (url: string) => {
+      console.log('Deep link received:', url);
+
+      try {
+        const { hostname, path, queryParams } = Linking.parse(url);
+        console.log('Parsed deep link:', { hostname, path, queryParams });
+
+        if (hostname === 'membership-success' || path === 'membership-success') {
+          console.log('Navigating to Membership screen with success');
+
+          setTimeout(() => {
+            if (navigationRef.current?.isReady()) {
+              // Use the navigate function without type assertions
+              const params = {
+                purchaseSuccess: true,
+                orderId: queryParams?.order_id || ''
+              };
+
+              // Option 1: Use loose typing
+              (navigationRef.current as any).navigate('MembershipScreen', params);
+
+              // OR Option 2: Use the navigate function from RootNavigation
+              // navigate('Membership', params);
+            }
+          }, 100);
+        }
+      } catch (error) {
+        console.error('Error handling deep link:', error);
+      }
+    };
+
+    const subscription = Linking.addEventListener('url', (event) => {
+      console.log('Deep link event:', event.url);
+      handleDeepLink(event.url);
+    });
+
+    Linking.getInitialURL().then((url) => {
+      if (url) {
+        console.log('App opened with URL:', url);
+        handleDeepLink(url);
+      }
+    });
+
+    return () => {
+      subscription.remove();
+    };
+  }, []);
 
   if (!loaded) {
     return null

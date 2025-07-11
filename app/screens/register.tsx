@@ -199,14 +199,14 @@ export default function RegisterScreen({ navigation }: Props) {
           </View>
           <View style={{ flexDirection: 'row', paddingHorizontal: 16, }}>
             <Text style={{ color: (theme == 'dark' ? '#fff' : '#000') }}>By signing up, you agree to our </Text>
-            <Pressable onPress={() => { handleExternalLinkPress('https://luxapp.biz/terms') }}>
+            <Pressable onPress={() => { handleExternalLinkPress(`${process.env.EXPO_PUBLIC_API_BASE_URL}/terms`) }}>
               <Text style={[
                 styles.link,
                 { color: (theme == 'dark' ? '#fff' : '#000') }
               ]}>Terms</Text>
             </Pressable>
             <Text style={{ color: (theme == 'dark' ? '#fff' : '#000') }}> and </Text>
-            <Pressable onPress={() => { handleExternalLinkPress('https://luxapp.biz/privacy-policy') }}>
+            <Pressable onPress={() => { handleExternalLinkPress(`${process.env.EXPO_PUBLIC_API_BASE_URL}/privacy-policy`) }}>
               <Text style={[
                 styles.link,
                 { color: (theme == 'dark' ? '#fff' : '#000') }

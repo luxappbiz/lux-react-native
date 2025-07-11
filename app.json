@@ -6,11 +6,9 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "backgroundColor": "#f2f2f2",
-    "scheme": "myapp",
+    "scheme": "luxapp",
     "userInterfaceStyle": "automatic",
-    "assetBundlePatterns": [
-      "**/*"
-    ],
+    "assetBundlePatterns": ["**/*"],
     "splash": {
       "image": "./assets/images/splash.png",
       "resizeMode": "contain",
@@ -22,7 +20,12 @@
       "supportsTablet": true,
       "userInterfaceStyle": "automatic",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleURLTypes": [
+          {
+            "CFBundleURLSchemes": ["luxapp"]
+          }
+        ]
       }
     },
     "android": {
@@ -32,8 +35,16 @@
       },
       "package": "biz.luxapp",
       "userInterfaceStyle": "automatic",
-      "permissions": [
-        "android.permission.RECORD_AUDIO"
+      "permissions": ["android.permission.RECORD_AUDIO"],
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "category": ["BROWSABLE", "DEFAULT"],
+          "data": {
+            "scheme": "luxapp",
+            "host": "*"
+          }
+        }
       ]
     },
     "web": {
