@@ -12,7 +12,7 @@ import { breakpoints } from '@/constants/Utilities';
 
 const { width } = Dimensions.get('window');
 
-export default function HomeTab({navigation}:any) {
+export default function HomeTab({ navigation }: any) {
   const theme = useColorScheme();
   const _userContext = useContext(UserContext);
   const [loading, setLoading] = useState(true)
@@ -80,6 +80,7 @@ export default function HomeTab({navigation}:any) {
     }
     // Exclude membership product id : 482
     let api_url = process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wc/v3/products?status=publish&exclude=482';
+    console.log(api_url)
     if (orderBy !== '') {
       api_url += '&orderby=' + orderBy;
     }
@@ -124,9 +125,9 @@ export default function HomeTab({navigation}:any) {
       // Alert.alert('Error', 'Failed to fetch products.');
       // stopLoading();
     })
-    .finally(()=>{
-      stopLoading();
-    });
+      .finally(() => {
+        stopLoading();
+      });
   }
 
   function stopLoading() {
@@ -153,7 +154,7 @@ export default function HomeTab({navigation}:any) {
   }
 
   function onProductClick(productId: any) {
-    navigation.navigate('SingleProductScreen', {id: parseInt(productId)})
+    navigation.navigate('SingleProductScreen', { id: parseInt(productId) })
   }
 
   const products_count = (!loading && products.length) ? products.length : 0;
@@ -173,15 +174,15 @@ export default function HomeTab({navigation}:any) {
     }
   };
 
-  const renderItem = ({item}) => {
+  const renderItem = ({ item }) => {
     const product = item;
     return (
       <View style={{ flex: 1, marginHorizontal: (width >= breakpoints.md ? 4 : 0) }}>
-        <ProductCard 
-          product={product} 
-          key={product.id} 
+        <ProductCard
+          product={product}
+          key={product.id}
           onProductClick={onProductClick}
-          onMoreOptionClick={(productId)=>{
+          onMoreOptionClick={(productId) => {
             setSelectedProductForBottomSheet(productId)
             refRBSheet?.current?.open()
           }}
@@ -195,7 +196,7 @@ export default function HomeTab({navigation}:any) {
     if (hasNextPage.current == null || loading) {
       return;
     }
-    currentPage.current = currentPage.current+1
+    currentPage.current = currentPage.current + 1
     getProducts();
   };
 
@@ -211,14 +212,14 @@ export default function HomeTab({navigation}:any) {
     // })
     axios({
       url: process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/lux/v1/report-product/',
-      method:'POST',
-      data:{
+      method: 'POST',
+      data: {
         product_id: selectedProductForBottomSheet,
         report_reason: reportModalSelectedValue
       },
-      headers : {
+      headers: {
         "Content-Type": "multipart/form-data",
-        'Authorization': 'Basic ' + btoa(_userContext.user.user_login+":"+_userContext.userApplicationPassword)
+        'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword)
       },
     }).then((res) => {
       Alert.alert('Success', 'Product reported.');
@@ -296,7 +297,7 @@ export default function HomeTab({navigation}:any) {
       )}
       {(!loading && products.length !== 0) && (
         <View style={{ marginHorizontal: 8 }}>
-          <Text 
+          <Text
             style={[
               {
                 color: text_color
@@ -314,7 +315,7 @@ export default function HomeTab({navigation}:any) {
           renderItem={renderItem}
           onEndReached={fetchNextPage}
           onEndReachedThreshold={0.8}
-          ListFooterComponent={ListEndLoader} 
+          ListFooterComponent={ListEndLoader}
           style={[
             { backgroundColor: (theme == 'dark' ? '#000' : '#f2f2f2') },
             styles.productsList,
@@ -323,7 +324,7 @@ export default function HomeTab({navigation}:any) {
             <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
           }
           numColumns={width >= breakpoints.md ? '3' : '1'}
-          contentContainerStyle={{ 
+          contentContainerStyle={{
             flexGrow: 1,
             rowGap: 8,
             columnGap: 16,
@@ -349,27 +350,27 @@ export default function HomeTab({navigation}:any) {
         customAvoidingViewProps={{
           enabled: false,
         }}>
-          <View 
-            style = {{
-              backgroundColor: bg_color,
-              flex: 1,
-              paddingHorizontal: 12
-            }}>
-            <List.Section>
-              <List.Item
-                title="Report"
-                left={() => <List.Icon icon="flag" />}
-                onPress={()=>{
-                  refRBSheet?.current?.close()
-                  setReportModalVisible(true)
-                }}
-              />
-            </List.Section>
-          </View>
+        <View
+          style={{
+            backgroundColor: bg_color,
+            flex: 1,
+            paddingHorizontal: 12
+          }}>
+          <List.Section>
+            <List.Item
+              title="Report"
+              left={() => <List.Icon icon="flag" />}
+              onPress={() => {
+                refRBSheet?.current?.close()
+                setReportModalVisible(true)
+              }}
+            />
+          </List.Section>
+        </View>
       </RBSheet>
-      <Dialog 
+      <Dialog
         visible={reportModalVisible}
-        onDismiss={()=>{
+        onDismiss={() => {
           setReportModalVisible(false)
         }}>
         <Dialog.Title>Report</Dialog.Title>
@@ -388,19 +389,19 @@ export default function HomeTab({navigation}:any) {
         <Dialog.Actions>
           <Button
             disabled={reportModalSubmitting}
-            onPress={()=>{
+            onPress={() => {
               setReportModalVisible(false)
             }}>Cancel</Button>
-          <Button 
+          <Button
             disabled={reportModalSubmitting}
-            onPress={()=>{
+            onPress={() => {
               reportProduct()
             }}>Ok</Button>
         </Dialog.Actions>
       </Dialog>
       <SelectOptionsDialog
-        title="Select Category" 
-        visible={categoriesDialogShow} 
+        title="Select Category"
+        visible={categoriesDialogShow}
         options={categories}
         defaultSelected={0}
         onConfirm={async (value) => {

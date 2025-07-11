@@ -14,7 +14,7 @@ import { getCurrentDateTime } from '@/constants/Utilities';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'AccountSettingsScreen'>;
 
-export default function SupportScreen({route, navigation}:Props) {
+export default function SupportScreen({ route, navigation }: Props) {
   const theme = useColorScheme();
   const [loading, setLoading] = useState(true);
   const [firstName, setFirstName] = useState('');
@@ -56,34 +56,34 @@ export default function SupportScreen({route, navigation}:Props) {
   }
 
   const handleSupportButtonPress = () => {
-    Linking.openURL('https://luxapp.biz/support').catch(err => console.error('An error occurred', err));
+    Linking.openURL(`${process.env.EXPO_PUBLIC_API_BASE_URL}/support`).catch(err => console.error('An error occurred', err));
   };
 
   const handleDeleteAccount = (user_id: any) => {
     setLoading(true);
     axios.post(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wp/v2/users/me', {
-      'data_deletion_requested_at' : getCurrentDateTime,
+      'data_deletion_requested_at': getCurrentDateTime,
     },
-    {
-      headers: {
-        'Authorization': 'Basic ' + btoa(_userContext?.user?.user_login + ":" + _userContext?.userApplicationPassword)
-      },
-    }).then(() => {
-      AsyncStorage.clear()
-      setUser(null);
-      setUserToken(null);
-      setUserApplicationPassword(null);
-    }).catch((err) => {
-      console.error(err);
-    });
+      {
+        headers: {
+          'Authorization': 'Basic ' + btoa(_userContext?.user?.user_login + ":" + _userContext?.userApplicationPassword)
+        },
+      }).then(() => {
+        AsyncStorage.clear()
+        setUser(null);
+        setUserToken(null);
+        setUserApplicationPassword(null);
+      }).catch((err) => {
+        console.error(err);
+      });
   }
 
   if (loading) {
     return (
-      <View style={{padding:10}}>
-        <Text style={{textAlign:"center"}}>Loading...</Text>
+      <View style={{ padding: 10 }}>
+        <Text style={{ textAlign: "center" }}>Loading...</Text>
       </View>
-    )  
+    )
   }
   return (
     <ScrollView style={styles.container}>
@@ -91,11 +91,11 @@ export default function SupportScreen({route, navigation}:Props) {
         <View>
           <Text style={[
             styles.heading,
-            { color: (theme == 'dark' ? '#fff' : '#000')}
+            { color: (theme == 'dark' ? '#fff' : '#000') }
           ]}>Contact Support</Text>
           <Text style={[
             styles.paragraph,
-            { color: (theme == 'dark' ? '#fff' : '#000')}
+            { color: (theme == 'dark' ? '#fff' : '#000') }
           ]}>Are you experiencing issues with LUX mobile app, we would love to hear about your experience. Contact our support here luxappbiz@gmail.com or on our website.</Text>
         </View>
         <Button onPress={handleSupportButtonPress} mode="contained">Support Website</Button>
@@ -104,20 +104,20 @@ export default function SupportScreen({route, navigation}:Props) {
         <View>
           <Text style={[
             styles.heading,
-            { color: (theme == 'dark' ? '#fff' : '#000')}
+            { color: (theme == 'dark' ? '#fff' : '#000') }
           ]}>Delete Account</Text>
           <Text style={[
-            styles.paragraph,,
-            { color: (theme == 'dark' ? '#fff' : '#000')}
+            styles.paragraph, ,
+            { color: (theme == 'dark' ? '#fff' : '#000') }
           ]}>By clicking 'Delete Account', I agree to delete my account and remove all my personal information and data on LUX mobile app. I understand my user login will no longer work after confirming 'Delete Account'.</Text>
         </View>
         <Button onPress={() => {
           setConfirmModalShow(true);
         }} mode="contained">Delete Account</Button>
       </View>
-      <ConfirmModal 
-        text="Are you sure you want to delete this your account?" 
-        visible={confirmModalShow} 
+      <ConfirmModal
+        text="Are you sure you want to delete this your account?"
+        visible={confirmModalShow}
         onConfirm={() => {
           setConfirmModalShow(false);
           handleDeleteAccount(_userContext.user.ID);

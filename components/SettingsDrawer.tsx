@@ -6,7 +6,7 @@ import { List, Text } from 'react-native-paper';
 import { UserContext } from '@/app/context/user-context';
 import { useNavigation } from 'expo-router';
 
-export default function SettingsDrawer({}:any) {
+export default function SettingsDrawer({ }: any) {
   const theme = useColorScheme();
   const version = "0.1.7";
   const RootNavigation = useNavigation();
@@ -21,7 +21,7 @@ export default function SettingsDrawer({}:any) {
           <List.Item
             title="Create Product"
             style={styles.listItem}
-            onPress={ async () => {
+            onPress={async () => {
               RootNavigation.navigate("CreateProductScreen")
             }}
             left={() => <List.Icon icon="plus" />}
@@ -41,7 +41,7 @@ export default function SettingsDrawer({}:any) {
           <List.Item
             title="Membership"
             style={styles.listItem}
-            onPress={ async () => {
+            onPress={async () => {
               RootNavigation.navigate("MembershipScreen")
             }}
             left={() => <List.Icon icon="card-account-details" />}
@@ -49,7 +49,7 @@ export default function SettingsDrawer({}:any) {
           <List.Item
             title="Settings"
             style={styles.listItem}
-            onPress={ async () => {
+            onPress={async () => {
               // setDrawerOpen(false)
               RootNavigation.navigate("AccountSettingsScreen")
             }}
@@ -58,7 +58,7 @@ export default function SettingsDrawer({}:any) {
           <List.Item
             title="Support"
             style={styles.listItem}
-            onPress={ async () => {
+            onPress={async () => {
               // setDrawerOpen(false)
               RootNavigation.navigate("SupportScreen")
             }}
@@ -67,15 +67,15 @@ export default function SettingsDrawer({}:any) {
           <List.Item
             title="Terms of Use"
             style={styles.listItem}
-            onPress={ async () => {
-              Linking.openURL('https://luxapp.biz/terms/').catch(err => console.error('An error occurred', err));
+            onPress={async () => {
+              Linking.openURL(`${process.env.EXPO_PUBLIC_API_BASE_URL}/terms/`).catch(err => console.error('An error occurred', err));
             }}
             left={() => <List.Icon icon="format-list-bulleted" />}
           />
           <List.Item
             title="Log Out"
             style={styles.listItem}
-            onPress={ async () => {
+            onPress={async () => {
               await AsyncStorage.clear()
               // setDrawerOpen(false)
               await setUser(null);
@@ -87,14 +87,14 @@ export default function SettingsDrawer({}:any) {
           />
         </List.Section>
         <View style={styles.settingsDrawerFooter}>
-          <Image 
+          <Image
             source={require('@/assets/images/lux-logo.png')}
             resizeMode='contain'
             style={styles.logo}
           />
           <Text>2024 &copy; LUX App</Text>
           <Text>Version {version}</Text>
-        </View>        
+        </View>
       </View>
     </DrawerContentScrollView>
   );
