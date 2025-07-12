@@ -1,4 +1,8 @@
 
+Version 0.1.8
+- Messages - Active Membership Required
+- Membership - Checkout Auto Login
+
 Version 0.1.7
 - One Signal - Package v5.2.13
 - Membership Screen
