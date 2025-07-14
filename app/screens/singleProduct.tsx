@@ -2,8 +2,8 @@ import { RootStackParamList } from '@/constants/RootStackParamList';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import axios from 'axios';
-import React, { useLayoutEffect, useEffect, useState, useContext } from 'react';
-import { StyleSheet, ScrollView, View, Image, useWindowDimensions, useColorScheme, Pressable } from 'react-native';
+import React, { useLayoutEffect, useEffect, useState, useContext, useRef } from 'react';
+import { StyleSheet, ScrollView, View, Image, useWindowDimensions, useColorScheme, Pressable, NativeSyntheticEvent, NativeScrollEvent } from 'react-native';
 import { Button, IconButton, Text, Card } from 'react-native-paper';
 import RenderHTML from 'react-native-render-html';
 import { Ionicons } from '@expo/vector-icons';
@@ -12,7 +12,6 @@ import { formatCurrency } from '@/constants/Utilities';
 import { ThemeStyles } from '@/constants/Theme';
 import { FavoriteContext } from '../context/favorite-context';
 import LoadingSpinner from '@/components/LoadingSpinner';
-import ImageSlider from '@/components/ImageSlider';
 import { breakpoints } from '@/constants/Utilities';
 import VehicleDetails from '@/components/VehicleDetails';
 import { ProtectedConversationScreen } from '@/components/ProtectedConversationScreen';
@@ -92,20 +91,54 @@ const ImageIndicator = ({ images, theme }) => {
   );
 };
 
-// Image slider with dot indicators
+// Fixed Image slider with dot indicators
 const ImageSliderWithDots = ({ images, theme }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const scrollViewRef = useRef<ScrollView>(null);
+  const { width: screenWidth } = useWindowDimensions();
 
   if (!images || images.length === 0) {
     return null;
   }
 
+  // Handle scroll event to detect which image is currently visible
+  const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const contentOffsetX = event.nativeEvent.contentOffset.x;
+    const newIndex = Math.round(contentOffsetX / screenWidth);
+
+    // Only update if the index actually changed to avoid unnecessary re-renders
+    if (newIndex !== currentIndex && newIndex >= 0 && newIndex < images.length) {
+      setCurrentIndex(newIndex);
+    }
+  };
+
   return (
     <View>
-      <ImageSlider
-        images={images}
-        onIndexChange={(index) => setCurrentIndex(index)}
-      />
+      {/* Image Slider */}
+      <ScrollView
+        ref={scrollViewRef}
+        horizontal
+        pagingEnabled
+        showsHorizontalScrollIndicator={false}
+        onMomentumScrollEnd={handleScroll}
+        onScrollEndDrag={handleScroll}
+        style={{ width: screenWidth, height: 300 }}
+        decelerationRate="fast"
+      >
+        {images.map((image, index) => (
+          <Image
+            key={index}
+            source={{ uri: image.src || image.url || image }}
+            style={{
+              width: screenWidth,
+              height: 300,
+              resizeMode: 'cover',
+            }}
+          />
+        ))}
+      </ScrollView>
+
+      {/* Dot Indicators */}
       {images.length > 1 && (
         <View style={styles.dotContainer}>
           {images.map((_, index) => (
