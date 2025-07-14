@@ -126,7 +126,7 @@ export const SingleProductScreen = ({ route, navigation }: Props) => {
   };
 
   return (
-    <ProtectedConversationScreen>
+    <ProtectedConversationScreen navigation={navigation}>
       <View style={{ flex: 1, backgroundColor: (theme == 'dark' ? '#000' : '#fff') }}>
         <ScrollView>
           {(product.images && product?.images.length) && (
