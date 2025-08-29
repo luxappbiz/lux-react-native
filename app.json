@@ -55,6 +55,7 @@
     "plugins": [
       "expo-router",
       "expo-build-properties",
+      "react-native-iap",
       [
         "expo-image-picker",
         {

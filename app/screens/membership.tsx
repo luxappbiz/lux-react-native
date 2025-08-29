@@ -1,14 +1,14 @@
-import React, { useEffect, useState, useContext } from 'react';
+import React, { useEffect, useState, useContext, useMemo } from 'react';
 import {
   View,
   Text,
   ActivityIndicator,
   StyleSheet,
   ScrollView,
-  Linking,
   useColorScheme,
   Switch,
-  Alert
+  Alert,
+  Platform
 } from 'react-native';
 import axios from 'axios';
 import { UserContext } from '../context/user-context';
@@ -16,6 +16,7 @@ import { Card, Button, IconButton } from 'react-native-paper';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRoute, RouteProp, useFocusEffect, useNavigation } from '@react-navigation/native';
 import { formatDate } from '@/constants/Utilities';
+import { useIAP } from '@/hooks/useIAP';
 
 type MembershipScreenRouteProp = RouteProp<{
   Membership: { purchaseSuccess?: boolean; orderId?: string };
@@ -31,6 +32,42 @@ const MembershipScreen = () => {
   const [error, setError] = useState('');
   const _userContext = useContext(UserContext);
   const [selectedPlan, setSelectedPlan] = useState<'monthly' | 'annual'>('annual');
+  
+  // IAP integration
+  const { products, isReady: iapReady, isProcessing: iapProcessing, error: iapError, buy, restorePurchases } = useIAP({
+    onPurchase: async (purchase) => {
+      // Confirm purchase with backend to activate membership
+      try {
+        if (!_userContext.user || !_userContext.userApplicationPassword) return;
+        await axios.post(
+          `${process.env.EXPO_PUBLIC_API_BASE_URL}/wp-json/lux/v1/iap/confirm`,
+          {
+            platform: Platform.OS,
+            productId: purchase.productId,
+            transactionReceipt: (purchase as any).transactionReceipt || (purchase as any).transactionReceiptIOS || (purchase as any).originalJson,
+            // Useful identifiers for backend
+            orderId: (purchase as any).orderId,
+            purchaseToken: (purchase as any).purchaseToken,
+            transactionId: (purchase as any).transactionId,
+          },
+          {
+            headers: {
+              'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword),
+              'Content-Type': 'application/json'
+            }
+          }
+        );
+
+        // After server confirms, refetch membership
+        await fetchMembershipWithRetry();
+        // Show success alert
+        Alert.alert('🎉 Welcome to LUX Premium!', 'Your membership has been activated successfully.');
+      } catch (e) {
+        console.error('IAP confirm error', e);
+        Alert.alert('Error', 'We could not activate your membership. Please try Restore Purchases or contact support.');
+      }
+    }
+  });
 
   // Handle purchase success
   useEffect(() => {
@@ -187,54 +224,28 @@ const MembershipScreen = () => {
   };
 
   const initiateCheckout = async () => {
+    // New flow: use native IAP subscriptions
     if (!_userContext.user || !_userContext.userApplicationPassword) {
       Alert.alert('Error', 'Please log in to continue');
       return;
     }
-    setCheckoutLoading(true);
-    try {
-      console.log('Creating checkout session...');
-      console.log('User:', _userContext.user.user_login);
-
-      // Create checkout session
-      const response = await axios.post(
-        `${process.env.EXPO_PUBLIC_API_BASE_URL}/wp-json/lux/v1/create-checkout-session`,
-        {
-          plan_type: selectedPlan
-        },
-        {
-          headers: {
-            'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword),
-            'Content-Type': 'application/json'
-          }
-        }
-      );
-      console.log('Checkout response:', response.data);
-      if (response.data.success && response.data.checkout_url) {
-        // Open checkout URL in browser - this will auto-login and add to cart
-        const supported = await Linking.canOpenURL(response.data.checkout_url);
-
-        if (supported) {
-          await Linking.openURL(response.data.checkout_url);
-        } else {
-          Alert.alert('Error', 'Cannot open checkout page');
-        }
-      } else {
-        Alert.alert('Error', response.data.error || 'Failed to create checkout session');
-      }
-    } catch (error: any) {
-      console.error('Checkout error:', error);
-      console.error('Error response:', error.response?.data);
-
-      if (error.response?.status === 401) {
-        Alert.alert('Error', 'Authentication failed. Please log in again.');
-      } else {
-        Alert.alert('Error', 'Failed to initiate checkout. Please try again.');
-      }
-    } finally {
-      setCheckoutLoading(false);
-    }
+    await buy(selectedPlan);
   };
+
+  const selectedStoreProduct = useMemo(() => {
+    const ids = {
+      monthly: Platform.select({
+        ios: process.env.EXPO_PUBLIC_IOS_SUB_MONTHLY,
+        android: process.env.EXPO_PUBLIC_ANDROID_SUB_MONTHLY,
+      }),
+      annual: Platform.select({
+        ios: process.env.EXPO_PUBLIC_IOS_SUB_ANNUAL,
+        android: process.env.EXPO_PUBLIC_ANDROID_SUB_ANNUAL,
+      }),
+    } as const;
+    const id = selectedPlan === 'monthly' ? ids.monthly : ids.annual;
+    return products.find((p) => p.productId === id);
+  }, [products, selectedPlan]);
 
   const styles = StyleSheet.create({
     container: {
@@ -365,7 +376,9 @@ const MembershipScreen = () => {
               {selectedPlan === 'monthly' ? 'Monthly Membership' : 'Annual Membership'}
             </Text>
             <Text style={styles.planPrice}>
-              {selectedPlan === 'monthly' ? '$99/mo' : '$999/yr'}
+              {selectedStoreProduct?.localizedPrice
+                ? selectedStoreProduct.localizedPrice
+                : selectedPlan === 'monthly' ? '$99/mo' : '$999/yr'}
             </Text>
           </Card.Content>
           <Card.Content>
@@ -374,18 +387,54 @@ const MembershipScreen = () => {
                 ? 'Enjoy full access billed monthly.'
                 : 'Get 2 months free with annual billing.'}
             </Text>
+            {(iapError || (!iapReady && !selectedStoreProduct)) && (
+              <Text style={[styles.planDescription, { color: '#fb2c36' }]}>
+                {iapError || 'Unable to load store products yet.'}
+              </Text>
+            )}
           </Card.Content>
           <Card.Actions style={{ justifyContent: 'center' }}>
             <Button
               mode="contained"
               onPress={initiateCheckout}
-              loading={checkoutLoading}
-              disabled={checkoutLoading}
+              loading={iapProcessing}
+              disabled={iapProcessing || !iapReady}
             >
-              {checkoutLoading
+              {iapProcessing
                 ? 'Processing...'
                 : selectedPlan === 'monthly' ? 'Choose Monthly' : 'Choose Annual'
               }
+            </Button>
+          </Card.Actions>
+          <Card.Actions style={{ justifyContent: 'center' }}>
+            <Button
+              mode="text"
+              onPress={async () => {
+                const history = await restorePurchases();
+                if (history && history.length > 0) {
+                  // Let backend validate the latest entry automatically
+                  try {
+                    await axios.post(
+                      `${process.env.EXPO_PUBLIC_API_BASE_URL}/wp-json/lux/v1/iap/restore`,
+                      { history },
+                      {
+                        headers: {
+                          'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword),
+                          'Content-Type': 'application/json'
+                        }
+                      }
+                    );
+                    await fetchMembershipWithRetry();
+                    Alert.alert('Restored', 'Your purchases have been restored.');
+                  } catch (e) {
+                    Alert.alert('Restore Failed', 'Could not restore your purchases.');
+                  }
+                } else {
+                  Alert.alert('No Purchases', 'No previous purchases found to restore.');
+                }
+              }}
+            >
+              Restore Purchases
             </Button>
           </Card.Actions>
         </Card>
