@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform } from 'react-native';
-import * as RNIap from 'react-native-iap';
+import * as ExpoIAP from 'expo-iap';
 
 type PlanKey = 'monthly' | 'annual';
 
-export type IapProduct = RNIap.Product;
+export type IapProduct = ExpoIAP.Product;
 
 type UseIapOptions = {
-  onPurchase?: (purchase: RNIap.Purchase) => Promise<void> | void;
+  onPurchase?: (purchase: ExpoIAP.Purchase) => Promise<void> | void;
 };
 
 export function useIAP(options?: UseIapOptions) {
@@ -15,9 +15,17 @@ export function useIAP(options?: UseIapOptions) {
   const [isProcessing, setIsProcessing] = useState(false);
   const [products, setProducts] = useState<IapProduct[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [isLoadingProducts, setIsLoadingProducts] = useState(false);
 
-  const purchaseUpdateSub = useRef<RNIap.PurchaseUpdatedListener | null>(null);
-  const purchaseErrorSub = useRef<RNIap.PurchaseErrorListener | null>(null);
+  const purchaseUpdateSub = useRef<any>(null);
+  const purchaseErrorSub = useRef<any>(null);
+  const initRef = useRef(false);
+  const onPurchaseRef = useRef(options?.onPurchase);
+
+  // Update the ref when options change
+  useEffect(() => {
+    onPurchaseRef.current = options?.onPurchase;
+  }, [options?.onPurchase]);
 
   const productIds = useMemo(() => {
     // Expect product IDs via env. These should be App Store Connect / Play Console IDs.
@@ -29,37 +37,55 @@ export function useIAP(options?: UseIapOptions) {
       if (process.env.EXPO_PUBLIC_ANDROID_SUB_MONTHLY) ids.push(process.env.EXPO_PUBLIC_ANDROID_SUB_MONTHLY);
       if (process.env.EXPO_PUBLIC_ANDROID_SUB_ANNUAL) ids.push(process.env.EXPO_PUBLIC_ANDROID_SUB_ANNUAL);
     }
-    return ids.filter(Boolean);
+    
+    const filteredIds = ids.filter(Boolean);
+    return filteredIds;
   }, []);
 
   useEffect(() => {
     let mounted = true;
+    
     const init = async () => {
+      // Prevent multiple initializations
+      if (initRef.current) {
+        console.log('IAP already initialized, skipping...');
+        return;
+      }
+      
       try {
+        initRef.current = true;
         setError(null);
-        await RNIap.initConnection();
+        setIsLoadingProducts(true);
+        
+        console.log('Initializing expo-iap... (first time only)');
+        console.log('Product IDs to fetch:', productIds);
+        
+        // Initialize expo-iap connection
+        await ExpoIAP.initConnection();
+        
         if (!mounted) return;
 
-        // On iOS/Android, subscriptions are returned via getSubscriptions
+        // Only fetch products if we have product IDs
         if (productIds.length > 0) {
-          const subs = await RNIap.getSubscriptions({ skus: productIds });
+          console.log('Fetching products for IDs:', productIds);
+          const fetchedProducts = await ExpoIAP.fetchProducts({ skus: productIds });
+          console.log('Fetched products:', fetchedProducts);
           if (!mounted) return;
-          setProducts(subs);
+          if (fetchedProducts) {
+            setProducts(fetchedProducts);
+          }
+        } else {
+          console.warn('No product IDs found. Check environment variables.');
+          setError('No product IDs configured. Please check environment variables.');
         }
 
-        // Listeners
-        purchaseUpdateSub.current = RNIap.purchaseUpdatedListener(async (purchase) => {
+        // Set up purchase listeners
+        purchaseUpdateSub.current = ExpoIAP.purchaseUpdatedListener(async (purchase) => {
           try {
-            // Always try to finish the transaction ASAP
-            try {
-              await RNIap.finishTransaction({ purchase, isConsumable: false });
-            } catch (finishErr) {
-              // Non-fatal: still run onPurchase callback
-              console.warn('finishTransaction error', finishErr);
-            }
-
-            if (options?.onPurchase) {
-              await options.onPurchase(purchase);
+            console.log('Purchase received:', purchase);
+            
+            if (onPurchaseRef.current) {
+              await onPurchaseRef.current(purchase);
             }
           } catch (e: any) {
             console.error('purchaseUpdatedListener error', e);
@@ -69,16 +95,29 @@ export function useIAP(options?: UseIapOptions) {
           }
         });
 
-        purchaseErrorSub.current = RNIap.purchaseErrorListener((e) => {
-          console.warn('purchaseErrorListener', e);
-          setError(e.message);
+        purchaseErrorSub.current = ExpoIAP.purchaseErrorListener((error) => {
+          console.warn('purchaseErrorListener', error);
+          setError(error.message);
           setIsProcessing(false);
         });
 
         setIsReady(true);
       } catch (e: any) {
         console.error('IAP init error', e);
-        setError(e?.message || 'IAP initialization failed');
+        if (e.message?.includes('cancelled')) {
+          // Don't show cancelled errors to user, just retry
+          console.log('IAP init cancelled, will retry...');
+          initRef.current = false;
+          setTimeout(() => {
+            if (mounted) {
+              init();
+            }
+          }, 1000);
+        } else {
+          setError(e?.message || 'IAP initialization failed');
+        }
+      } finally {
+        setIsLoadingProducts(false);
       }
     };
 
@@ -90,9 +129,10 @@ export function useIAP(options?: UseIapOptions) {
         purchaseUpdateSub.current?.remove();
         purchaseErrorSub.current?.remove();
       } catch {}
-      RNIap.endConnection().catch(() => {});
+      // Only end connection when component truly unmounts
+      ExpoIAP.endConnection().catch(() => {});
     };
-  }, [options?.onPurchase, productIds.join('|')]);
+  }, []); // Remove dependencies to prevent re-initialization
 
   const getProductForPlan = useCallback(
     (plan: PlanKey) => {
@@ -102,7 +142,7 @@ export function useIAP(options?: UseIapOptions) {
           android:
             plan === 'monthly' ? process.env.EXPO_PUBLIC_ANDROID_SUB_MONTHLY : process.env.EXPO_PUBLIC_ANDROID_SUB_ANNUAL,
         }) || '';
-      return products.find((p) => p.productId === id);
+      return products.find((p) => p.id === id);
     },
     [products]
   );
@@ -122,13 +162,11 @@ export function useIAP(options?: UseIapOptions) {
 
       try {
         setIsProcessing(true);
-        await RNIap.requestSubscription({
-          sku: product.productId,
-          // Android-specific options can be added here if needed
-        });
+        const result = await ExpoIAP.requestPurchase(product.id as any);
+        console.log('Purchase result:', result);
       } catch (e: any) {
-        console.error('requestSubscription error', e);
-        setError(e?.message || 'Subscription request failed');
+        console.error('requestPurchase error', e);
+        setError(e?.message || 'Purchase request failed');
         setIsProcessing(false);
       }
     },
@@ -139,8 +177,7 @@ export function useIAP(options?: UseIapOptions) {
     setError(null);
     try {
       setIsProcessing(true);
-      const history = await RNIap.getPurchaseHistory();
-      // No automatic activation here; app should validate with backend.
+      const history = await ExpoIAP.getAvailablePurchases();
       return history;
     } catch (e: any) {
       console.error('restorePurchases error', e);
@@ -154,6 +191,7 @@ export function useIAP(options?: UseIapOptions) {
   return {
     isReady,
     isProcessing,
+    isLoadingProducts,
     error,
     products,
     buy,

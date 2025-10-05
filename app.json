@@ -8,7 +8,9 @@
     "backgroundColor": "#f2f2f2",
     "scheme": "luxapp",
     "userInterfaceStyle": "automatic",
-    "assetBundlePatterns": ["**/*"],
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "splash": {
       "image": "./assets/images/splash.png",
       "resizeMode": "contain",
@@ -23,10 +25,13 @@
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleURLTypes": [
           {
-            "CFBundleURLSchemes": ["luxapp"]
+            "CFBundleURLSchemes": [
+              "luxapp"
+            ]
           }
         ]
-      }
+      },
+      "appleTeamId": "6Y6QMQTFZG"
     },
     "android": {
       "adaptiveIcon": {
@@ -35,11 +40,16 @@
       },
       "package": "biz.luxapp",
       "userInterfaceStyle": "automatic",
-      "permissions": ["android.permission.RECORD_AUDIO"],
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ],
       "intentFilters": [
         {
           "action": "VIEW",
-          "category": ["BROWSABLE", "DEFAULT"],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ],
           "data": {
             "scheme": "luxapp",
             "host": "*"

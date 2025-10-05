@@ -18,6 +18,35 @@ import { useRoute, RouteProp, useFocusEffect, useNavigation } from '@react-navig
 import { formatDate } from '@/constants/Utilities';
 import { useIAP } from '@/hooks/useIAP';
 
+interface User {
+  ID: string;
+  user_login: string;
+  email?: string;
+  display_name?: string;
+}
+
+interface UserContextType {
+  user: User | null;
+  setUser: (user: User | null) => void;
+  userToken: string | null;
+  setUserToken: (token: string) => void;
+  userApplicationPassword: string | null;
+  setUserApplicationPassword: (password: string) => void;
+  isUserLoading: boolean;
+  resetState?: () => void;
+}
+
+interface Membership {
+  product_name: string;
+  billing_period: string;
+  status: string;
+  total: string;
+  next_payment: string;
+  start_date: string;
+  end_date: string | null;
+  currency: string;
+}
+
 type MembershipScreenRouteProp = RouteProp<{
   Membership: { purchaseSuccess?: boolean; orderId?: string };
 }, 'Membership'>;
@@ -26,15 +55,15 @@ const MembershipScreen = () => {
   const theme = useColorScheme();
   const route = useRoute<MembershipScreenRouteProp>();
   const navigation = useNavigation();
-  const [membership, setMembership] = useState(null);
+  const [membership, setMembership] = useState<Membership | null>(null);
   const [loading, setLoading] = useState(true);
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [error, setError] = useState('');
-  const _userContext = useContext(UserContext);
+  const _userContext = useContext(UserContext) as UserContextType;
   const [selectedPlan, setSelectedPlan] = useState<'monthly' | 'annual'>('annual');
   
   // IAP integration
-  const { products, isReady: iapReady, isProcessing: iapProcessing, error: iapError, buy, restorePurchases } = useIAP({
+  const { products, isReady: iapReady, isProcessing: iapProcessing, isLoadingProducts, error: iapError, buy, restorePurchases } = useIAP({
     onPurchase: async (purchase) => {
       // Confirm purchase with backend to activate membership
       try {
@@ -244,7 +273,7 @@ const MembershipScreen = () => {
       }),
     } as const;
     const id = selectedPlan === 'monthly' ? ids.monthly : ids.annual;
-    return products.find((p) => p.productId === id);
+    return products.find((p) => p.id === id);
   }, [products, selectedPlan]);
 
   const styles = StyleSheet.create({
@@ -376,8 +405,8 @@ const MembershipScreen = () => {
               {selectedPlan === 'monthly' ? 'Monthly Membership' : 'Annual Membership'}
             </Text>
             <Text style={styles.planPrice}>
-              {selectedStoreProduct?.localizedPrice
-                ? selectedStoreProduct.localizedPrice
+              {selectedStoreProduct?.price
+                ? selectedStoreProduct.price
                 : selectedPlan === 'monthly' ? '$99/mo' : '$999/yr'}
             </Text>
           </Card.Content>
@@ -397,11 +426,13 @@ const MembershipScreen = () => {
             <Button
               mode="contained"
               onPress={initiateCheckout}
-              loading={iapProcessing}
-              disabled={iapProcessing || !iapReady}
+              loading={iapProcessing || isLoadingProducts}
+              disabled={iapProcessing || !iapReady || isLoadingProducts}
             >
               {iapProcessing
                 ? 'Processing...'
+                : isLoadingProducts
+                ? 'Loading...'
                 : selectedPlan === 'monthly' ? 'Choose Monthly' : 'Choose Annual'
               }
             </Button>
@@ -410,6 +441,11 @@ const MembershipScreen = () => {
             <Button
               mode="text"
               onPress={async () => {
+                if (!_userContext.user || !_userContext.userApplicationPassword) {
+                  Alert.alert('Error', 'Please log in to restore purchases');
+                  return;
+                }
+                
                 const history = await restorePurchases();
                 if (history && history.length > 0) {
                   // Let backend validate the latest entry automatically
