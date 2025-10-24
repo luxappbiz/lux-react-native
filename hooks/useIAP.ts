@@ -5,7 +5,8 @@ import Purchases, { PurchasesPackage, PurchasesOffering, CustomerInfo as Purchas
 type PlanKey = 'monthly' | 'annual';
 
 type UseIapOptions = {
-  onPurchase?: (customerInfo: PurchasesCustomerInfo) => Promise<void> | void;
+  // onPurchase receives a normalized purchase-like object to be compatible with previous expo-iap usage
+  onPurchase?: (purchase: any) => Promise<void> | void;
 };
 
 export function useIAP(options?: UseIapOptions) {
@@ -39,7 +40,7 @@ export function useIAP(options?: UseIapOptions) {
     (plan: PlanKey): PurchasesPackage | undefined => {
       if (!offerings || !offerings.availablePackages) return undefined;
       const type = plan === 'monthly' ? 'MONTHLY' : 'ANNUAL';
-      return offerings.availablePackages.find(pkg => pkg.packageType === type);
+  return offerings.availablePackages.find((pkg: any) => pkg.packageType === type);
     },
     [offerings]
   );
@@ -61,10 +62,23 @@ export function useIAP(options?: UseIapOptions) {
       try {
         setIsProcessing(true);
         console.log('before purchhase');
-        const { customerInfo } = await Purchases.purchasePackage(pkg);
-        console.log('Purchase successful:', customerInfo);
+        const result: any = await Purchases.purchasePackage(pkg);
+        // result may contain customerInfo and other metadata
+        const customerInfo = result?.customerInfo ?? result?.purchaserInfo ?? null;
+        console.log('Purchase successful:', customerInfo || result);
+
+        // Normalize a purchase object so older code that expects productId and receipt can work
+        const normalized = {
+          productId: pkg?.product?.productIdentifier || pkg?.product?.identifier || pkg?.product?.productId || pkg?.product?.id || pkg?.identifier || null,
+          transactionReceipt: (customerInfo && (customerInfo?.latestReceipt || customerInfo?.originalReceipt)) || null,
+          orderId: null,
+          purchaseToken: null,
+          transactionId: null,
+          raw: result,
+        };
+
         if (options?.onPurchase) {
-          await options.onPurchase(customerInfo);
+          await options.onPurchase(normalized);
         }
       } catch (e: any) {
         console.log('Purchase request failed');
@@ -88,6 +102,30 @@ export function useIAP(options?: UseIapOptions) {
     }
   }, []);
 
+  const getCustomerInfo = useCallback(async () => {
+    try {
+      const info = await Purchases.getCustomerInfo();
+      return info;
+    } catch (e: any) {
+      setError(e?.message || 'Failed to get customer info');
+      return null;
+    }
+  }, []);
+
+  const hasActiveSubscription = useCallback(async () => {
+    try {
+      const info: any = await Purchases.getCustomerInfo();
+      // RevenueCat exposes active entitlements and activeSubscriptions
+      const activeEntitlements = info?.entitlements?.active || {};
+      const activeSubscriptions = info?.activeSubscriptions || [];
+      const hasActive = (Object.keys(activeEntitlements).length > 0) || (Array.isArray(activeSubscriptions) && activeSubscriptions.length > 0);
+      return { hasActive, info };
+    } catch (e: any) {
+      setError(e?.message || 'Failed to check subscription');
+      return { hasActive: false, info: null };
+    }
+  }, []);
+
   return {
     isReady,
     isProcessing,
@@ -95,5 +133,7 @@ export function useIAP(options?: UseIapOptions) {
     offerings,
     buy,
     restorePurchases,
+    getCustomerInfo,
+    hasActiveSubscription,
   };
 }

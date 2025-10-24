@@ -8,7 +8,8 @@ import {
   useColorScheme,
   Switch,
   Alert,
-  Platform
+  Platform,
+  Linking,
 } from 'react-native';
 import axios from 'axios';
 import { UserContext } from '../context/user-context';
@@ -63,7 +64,7 @@ const MembershipScreen = () => {
   const [selectedPlan, setSelectedPlan] = useState<'monthly' | 'annual'>('annual');
   
   // IAP integration
-  const { products, isReady: iapReady, isProcessing: iapProcessing, isLoadingProducts, error: iapError, buy, restorePurchases } = useIAP({
+  const { offerings, isReady: iapReady, isProcessing: iapProcessing, error: iapError, buy, restorePurchases, getCustomerInfo, hasActiveSubscription } = useIAP({
     onPurchase: async (purchase) => {
       // Confirm purchase with backend to activate membership
       try {
@@ -163,24 +164,37 @@ const MembershipScreen = () => {
     setLoading(true);
     setError(''); // Clear any previous errors
     try {
-      const response = await axios.get(
-        `${process.env.EXPO_PUBLIC_API_BASE_URL}/wp-json/lux/v1/users/${_userContext.user.ID}/membership`,
-        {
-          headers: {
-            'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword)
-          }
-        }
-      );
-      console.log('User', _userContext.user.ID)
-      console.log('Membership response:', response.data);
-      setMembership(response.data.membership);
-      // Store membership data with timestamp
-      if (response.data.membership) {
-        await storeMembershipData(response.data.membership);
-        // Clear error if membership found
+      // Primary: check subscription via RevenueCat / Apple in-app method
+      const { hasActive, info } = await hasActiveSubscription();
+      if (hasActive) {
+        // Build a lightweight membership object from local info
+        const activeEntitlements = info?.entitlements?.active || {};
+        const entitlementKeys = Object.keys(activeEntitlements);
+        const productId = (info?.activeSubscriptions && info.activeSubscriptions[0]) || entitlementKeys[0] || null;
+        const expiration = entitlementKeys.length > 0 ? activeEntitlements[entitlementKeys[0]]?.expirationDate : info?.latestExpirationDate;
+        const membershipLocal: Membership = {
+          product_name: productId || 'subscription',
+          billing_period: 'unknown',
+          status: 'active',
+          total: '0.00',
+          next_payment: expiration || '',
+          start_date: '',
+          end_date: null,
+          currency: 'USD',
+        };
+        setMembership(membershipLocal);
+        await storeMembershipData(membershipLocal);
         setError('');
       } else {
-        // Set error to show purchase options
+        // No active in-app subscription found. If you still want server-side verification
+        // for cross-device account linking, uncomment the axios call below as a fallback.
+
+        // const response = await axios.get(`${process.env.EXPO_PUBLIC_API_BASE_URL}/wp-json/lux/v1/users/${_userContext.user.ID}/membership`, {
+        //   headers: { 'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword) }
+        // });
+        // setMembership(response.data.membership);
+
+        setMembership(null);
         setError('No active membership');
       }
     } catch (err) {
@@ -201,29 +215,32 @@ const MembershipScreen = () => {
 
     for (let i = 0; i < retries; i++) {
       try {
-        const response = await axios.get(
-          `${process.env.EXPO_PUBLIC_API_BASE_URL}/wp-json/lux/v1/users/${_userContext.user.ID}/membership`,
-          {
-            headers: {
-              'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword)
-            }
-          }
-        );
-
-        console.log(`Membership response (attempt ${i + 1}):`, response.data);
-
-        if (response.data.membership) {
-          setMembership(response.data.membership);
-          await storeMembershipData(response.data.membership);
+        const { hasActive, info } = await hasActiveSubscription();
+        console.log(`In-app subscription check (attempt ${i + 1}): hasActive=${hasActive}`);
+        if (hasActive) {
+          const activeEntitlements = info?.entitlements?.active || {};
+          const entitlementKeys = Object.keys(activeEntitlements);
+          const productId = (info?.activeSubscriptions && info.activeSubscriptions[0]) || entitlementKeys[0] || null;
+          const expiration = entitlementKeys.length > 0 ? activeEntitlements[entitlementKeys[0]]?.expirationDate : info?.latestExpirationDate;
+          const membershipLocal: Membership = {
+            product_name: productId || 'subscription',
+            billing_period: 'unknown',
+            status: 'active',
+            total: '0.00',
+            next_payment: expiration || '',
+            start_date: '',
+            end_date: null,
+            currency: 'USD',
+          };
+          setMembership(membershipLocal);
+          await storeMembershipData(membershipLocal);
           setError('');
           setLoading(false);
-          return; // Success, exit
+          return;
         } else if (i < retries - 1) {
-          // No membership yet, wait and try again
-          console.log(`No membership found, retrying in ${delay}ms...`);
+          // wait and retry
           await new Promise(resolve => setTimeout(resolve, delay));
         } else {
-          // Final attempt, no membership
           setMembership(null);
           setError('No active membership');
           setLoading(false);
@@ -267,19 +284,12 @@ const MembershipScreen = () => {
   };
 
   const selectedStoreProduct = useMemo(() => {
-    const ids = {
-      monthly: Platform.select({
-        ios: process.env.EXPO_PUBLIC_IOS_SUB_MONTHLY,
-        android: process.env.EXPO_PUBLIC_ANDROID_SUB_MONTHLY,
-      }),
-      annual: Platform.select({
-        ios: process.env.EXPO_PUBLIC_IOS_SUB_ANNUAL,
-        android: process.env.EXPO_PUBLIC_ANDROID_SUB_ANNUAL,
-      }),
-    } as const;
-    const id = selectedPlan === 'monthly' ? ids.monthly : ids.annual;
-    return products && products.find((p) => p.id === id);
-  }, [products, selectedPlan]);
+    if (!offerings || !offerings.availablePackages) return undefined;
+    const pkgType = selectedPlan === 'monthly' ? 'MONTHLY' : 'ANNUAL';
+  const pkg = offerings.availablePackages.find((p: any) => p.packageType === pkgType);
+    // RevenueCat package has a product with priceString on pkg.product
+    return pkg ? pkg.product : undefined;
+  }, [offerings, selectedPlan]);
 
   const styles = StyleSheet.create({
     container: {
@@ -369,6 +379,37 @@ const MembershipScreen = () => {
       color: theme === 'dark' ? '#fff' : '#000',
       marginLeft: 8,
     },
+    subtitle: {
+      fontSize: 14,
+      color: theme === 'dark' ? '#ddd' : '#444',
+      textAlign: 'center',
+      marginBottom: 12,
+    },
+    featureList: {
+      width: '100%',
+      marginBottom: 12,
+      paddingHorizontal: 6,
+    },
+    featureItem: {
+      fontSize: 16,
+      color: theme === 'dark' ? '#fff' : '#000',
+      marginBottom: 6,
+    },
+    infoText: {
+      fontSize: 14,
+      color: theme === 'dark' ? '#fff' : '#000',
+      marginBottom: 4,
+    },
+    legalText: {
+      fontSize: 12,
+      color: theme === 'dark' ? '#aaa' : '#666',
+      textAlign: 'center',
+      marginTop: 6,
+    },
+    linkText: {
+      color: '#007aff',
+      textDecorationLine: 'underline',
+    },
   });
 
   if (loading) {
@@ -382,7 +423,7 @@ const MembershipScreen = () => {
   if (error || !membership) {
     return (
       <ScrollView contentContainerStyle={styles.container}>
-        <View style={styles.noticeContainer}>
+        {/* <View style={styles.noticeContainer}>
           <IconButton
             icon="lock"
             size={48}
@@ -390,95 +431,77 @@ const MembershipScreen = () => {
             style={{ margin: 0 }}
           />
           <Text style={styles.noticeText}>
-            Buy membership to access Messages.
+            Unlock premium features with a LUX Membership.
           </Text>
+        </View> */}
+
+        <Text style={styles.title}>Choose a membership</Text>
+
+        <Text style={styles.subtitle}>Pick a plan that works for you. Prices shown below are billed through Apple and will appear on your Apple ID.</Text>
+
+        <View style={styles.featureList}>
+          <Text style={styles.featureItem}>• Unlimited messaging</Text>
+          <Text style={styles.featureItem}>• Access to exclusive listings</Text>
+          <Text style={styles.featureItem}>• Priority customer support</Text>
         </View>
-        <Text style={styles.title}>Choose Membership</Text>
+
         <View style={styles.toggleContainer}>
           <Text style={styles.toggleText}>Monthly</Text>
           <Switch
             value={selectedPlan === 'annual'}
-            onValueChange={(value) => setSelectedPlan(value ? 'annual' : 'monthly')}
+            onValueChange={(value: boolean) => setSelectedPlan(value ? 'annual' : 'monthly')}
             trackColor={{ false: '#fff', true: '#fff' }}
             thumbColor={selectedPlan === 'annual' ? '#00c951' : 'gray'}
           />
           <Text style={styles.toggleText}>Annual</Text>
         </View>
+
         <Card style={styles.card}>
           <Card.Content style={styles.cardHeader}>
-            <Text style={styles.planTitle}>
-              {selectedPlan === 'monthly' ? 'Monthly Membership' : 'Annual Membership'}
-            </Text>
-            <Text style={styles.planPrice}>
-              {selectedStoreProduct?.price
-                ? selectedStoreProduct.price
-                : selectedPlan === 'monthly' ? '$99/mo' : '$999/yr'}
-            </Text>
+            <Text style={styles.planTitle}>{selectedPlan === 'monthly' ? 'Monthly Membership' : 'Annual Membership'}</Text>
+            <Text style={styles.planPrice}>{selectedStoreProduct?.priceString ?? (selectedPlan === 'monthly' ? '$99.99/mo' : '$999.00/yr')}</Text>
           </Card.Content>
+
           <Card.Content>
-            <Text style={styles.planDescription}>
-              {selectedPlan === 'monthly'
-                ? 'Enjoy full access billed monthly.'
-                : 'Get 2 months free with annual billing.'}
-            </Text>
+            <Text style={styles.planDescription}>{selectedPlan === 'monthly' ? 'Billed monthly. Cancel anytime.' : 'Billed annually. Save with annual billing.'}</Text>
+            <Text style={styles.legalText}>Payment will be charged to your Apple ID at confirmation of purchase. Your subscription will auto‑renew unless you turn off auto‑renewal at least 24 hours before the end of the current period.</Text>
+            <Text style={styles.legalText}>To manage or cancel your subscription, go to Settings → [your name] → Subscriptions or tap the button below.</Text>
+            <Text style={styles.legalText}>By subscribing you agree to our <Text style={styles.linkText} onPress={() => Linking.openURL('https://luxapp.biz/terms/')}>Terms of Use</Text> and <Text style={styles.linkText} onPress={() => Linking.openURL('https://luxapp.biz/privacy-policy/')}>Privacy Policy</Text>.</Text>
             {(iapError || (!iapReady && !selectedStoreProduct)) && (
-              <Text style={[styles.planDescription, { color: '#fb2c36' }]}>
-                {iapError || 'Unable to load store products yet.'}
-              </Text>
+              <Text style={[styles.planDescription, { color: '#fb2c36' }]}>{iapError || 'Unable to load store products yet.'}</Text>
             )}
           </Card.Content>
+
           <Card.Actions style={{ justifyContent: 'center' }}>
-            <Button
-              mode="contained"
-              onPress={initiateCheckout}
-              loading={iapProcessing || isLoadingProducts}
-              disabled={iapProcessing || !iapReady || isLoadingProducts}
-            >
-              {iapProcessing
-                ? 'Processing...'
-                : isLoadingProducts
-                ? 'Loading...'
-                : selectedPlan === 'monthly' ? 'Choose Monthly' : 'Choose Annual'
-              }
+            <Button mode="contained" onPress={() => buy(selectedPlan)} loading={iapProcessing} disabled={iapProcessing || !iapReady}>
+              {iapProcessing ? 'Processing...' : selectedPlan === 'monthly' ? 'Subscribe Monthly' : 'Subscribe Annually'}
             </Button>
           </Card.Actions>
+
           <Card.Actions style={{ justifyContent: 'center' }}>
-            <Button
-              mode="text"
-              onPress={async () => {
-                if (!_userContext.user || !_userContext.userApplicationPassword) {
-                  Alert.alert('Error', 'Please log in to restore purchases');
-                  return;
-                }
-                
-                const history = await restorePurchases();
-                if (history && history.length > 0) {
-                  // Let backend validate the latest entry automatically
-                  try {
-                    await axios.post(
-                      `${process.env.EXPO_PUBLIC_API_BASE_URL}/wp-json/lux/v1/iap/restore`,
-                      { history },
-                      {
-                        headers: {
-                          'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword),
-                          'Content-Type': 'application/json'
-                        }
-                      }
-                    );
-                    await fetchMembershipWithRetry();
-                    Alert.alert('Restored', 'Your purchases have been restored.');
-                  } catch (e) {
-                    Alert.alert('Restore Failed', 'Could not restore your purchases.');
-                  }
+            <Button mode="text" onPress={async () => {
+              try {
+                const info = await restorePurchases();
+                if (info) {
+                  await axios.post(`${process.env.EXPO_PUBLIC_API_BASE_URL}/wp-json/lux/v1/iap/restore`, { info }, { headers: { 'Authorization': 'Basic ' + btoa((_userContext.user?.user_login || '') + ":" + (_userContext.userApplicationPassword || '')), 'Content-Type': 'application/json' } });
+                  setMembership(null);
+                  Alert.alert('Restored', 'Your purchases have been restored.');
                 } else {
                   Alert.alert('No Purchases', 'No previous purchases found to restore.');
                 }
-              }}
-            >
-              Restore Purchases
-            </Button>
+              } catch (e) {
+                Alert.alert('Restore Failed', 'Could not restore your purchases.');
+              }
+            }}>Restore Purchases</Button>
           </Card.Actions>
+
         </Card>
+
+        <View style={{marginTop: 16, alignItems: 'center'}}>
+          {/* <Button mode="outlined" onPress={() => Linking.openSettings()}>Manage Subscriptions (Settings)</Button> */}
+          <Text style={{fontSize: 13, color: '#888', textAlign: 'center', marginTop: 12}}>You can also manage subscriptions in your Apple ID settings. For help, contact support at <Text style={styles.linkText} onPress={() => Linking.openURL('mailto:support@luxapp.biz')}>support@luxapp.biz</Text>.</Text>
+        </View>
+
       </ScrollView>
     );
   }
