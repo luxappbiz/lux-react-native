@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 import * as ExpoIAP from 'expo-iap';
+import * as Application from 'expo-application';
 
 type PlanKey = 'monthly' | 'annual';
 
@@ -67,13 +68,135 @@ export function useIAP(options?: UseIapOptions) {
 
         // Only fetch products if we have product IDs
         if (productIds.length > 0) {
-          console.log('Fetching products for IDs:', productIds);
-          const fetchedProducts = await ExpoIAP.fetchProducts({ skus: productIds });
-          console.log('Fetched products:', fetchedProducts);
-          if (!mounted) return;
-          if (fetchedProducts) {
-            setProducts(fetchedProducts);
+          console.log('=== Fetching Products Debug ===');
+          console.log('Platform:', Platform.OS);
+          console.log('Product IDs to fetch:', productIds);
+          console.log('Environment variables:');
+          console.log('  iOS Monthly:', process.env.EXPO_PUBLIC_IOS_SUB_MONTHLY);
+          console.log('  iOS Annual:', process.env.EXPO_PUBLIC_IOS_SUB_ANNUAL);
+          console.log('  Android Monthly:', process.env.EXPO_PUBLIC_ANDROID_SUB_MONTHLY);
+          console.log('  Android Annual:', process.env.EXPO_PUBLIC_ANDROID_SUB_ANNUAL);
+          
+          // Check device info
+          console.log('=== Device & Environment Info ===');
+          console.log('Platform:', Platform.OS);
+          console.log('Is real device: YES (confirmed by user)');
+          console.log('Expected bundle identifier: biz.luxapp');
+          
+          // Get actual bundle ID for comparison
+          try {
+            const actualBundleId = Application.applicationId;
+            console.log('Actual bundle identifier:', actualBundleId);
+            console.log('Bundle ID match:', actualBundleId === 'biz.luxapp' ? '✅ YES' : '❌ NO');
+            
+            if (actualBundleId !== 'biz.luxapp') {
+              console.error('🚨 CRITICAL: Bundle ID mismatch detected!');
+              console.error('   Expected: biz.luxapp');
+              console.error('   Actual:  ', actualBundleId);
+              console.error('   → This will prevent App Store from finding your products');
+              console.error('   → Update app.json or App Store Connect to match');
+            }
+          } catch (e: any) {
+            console.log('Could not get actual bundle ID:', e?.message || 'Unknown error');
           }
+          
+          try {
+            const fetchedProducts = await ExpoIAP.fetchProducts({ skus: productIds });
+            console.log('Raw fetchProducts response:', fetchedProducts);
+            console.log('Number of products found:', fetchedProducts?.length || 0);
+            
+            if (fetchedProducts && fetchedProducts.length > 0) {
+              console.log('✅ SUCCESS: Products found!');
+              console.log('Products details:', fetchedProducts.map(p => ({
+                id: p.id,
+                title: p.title,
+                price: p.price,
+                type: p.type
+              })));
+            } else {
+              console.error('❌ FAILED: No products returned from App Store');
+              
+              // Check if environment variables are actually loaded
+              console.log('=== Environment Variable Debug ===');
+              console.log('Raw env vars:');
+              console.log('EXPO_PUBLIC_IOS_SUB_MONTHLY exists:', !!process.env.EXPO_PUBLIC_IOS_SUB_MONTHLY);
+              console.log('EXPO_PUBLIC_IOS_SUB_ANNUAL exists:', !!process.env.EXPO_PUBLIC_IOS_SUB_ANNUAL);
+              console.log('Values (if any):');
+              console.log('Monthly ID:', process.env.EXPO_PUBLIC_IOS_SUB_MONTHLY || 'NOT SET');
+              console.log('Annual ID:', process.env.EXPO_PUBLIC_IOS_SUB_ANNUAL || 'NOT SET');
+              
+              console.log('=== Most Likely Solutions ===');
+              console.log('🔍 Check #1: App Store Connect Products');
+              console.log('   1. Go to App Store Connect → Your App → Features → In-App Purchases');
+              console.log('   2. Verify products exist with EXACT IDs:');
+              console.log('      - monthly_subscription');
+              console.log('      - annual_subscription');
+              console.log('   3. Product status can be "Waiting for Review" for testing');
+              console.log('');
+              console.log('🔍 Check #2: Apple ID & Sandbox');
+              console.log('   1. Go to iOS Settings → App Store');
+              console.log('   2. Sign out of current Apple ID');
+              console.log('   3. Launch your app and try to purchase');
+              console.log('   4. Sign in with sandbox test account when prompted');
+              console.log('');
+              console.log('🔍 Check #3: Bundle ID in App Store Connect');
+              console.log('   1. Go to App Store Connect → Your App → App Information');
+              console.log('   2. Verify Bundle ID is exactly: biz.luxapp');
+              console.log('   3. Must match exactly (case sensitive)');
+              
+              console.log('=== Troubleshooting Checklist ===');
+              console.log('1. Bundle ID Check:');
+              console.log('   - App Store Connect bundle ID must be: biz.luxapp');
+              console.log('   - Check App Store Connect → App Information → Bundle ID');
+              console.log('');
+              console.log('2. Product ID Check:');
+              console.log('   - App Store Connect products must have EXACT IDs:');
+              console.log('   - monthly_subscription');
+              console.log('   - annual_subscription');
+              console.log('');
+              console.log('3. Device Check:');
+              console.log('   - Must use REAL iOS device (not simulator)');
+              console.log('   - Simulator cannot fetch subscription products');
+              console.log('');
+              console.log('4. Store Environment:');
+              console.log('   - Sign in with Apple ID in iOS Settings → App Store');
+              console.log('   - Use sandbox test account for testing');
+              console.log('   - Products status: "Waiting for Review" is OK for testing');
+              console.log('');
+              console.log('5. App Build:');
+              console.log('   - Ensure app was built with expo-iap (not react-native-iap)');
+              console.log('   - Run: npx expo prebuild --clean && rebuild app');
+              console.log('=== End Troubleshooting ===');
+            }
+            
+            if (!mounted) return;
+            if (fetchedProducts) {
+              setProducts(fetchedProducts);
+            }
+          } catch (fetchError: any) {
+            console.error('❌ fetchProducts error:', fetchError);
+            console.error('Error details:', {
+              message: fetchError.message,
+              code: fetchError.code,
+              domain: fetchError.domain,
+              userInfo: fetchError.userInfo
+            });
+            
+            // Specific error handling
+            if (fetchError.message?.includes('No SKUs')) {
+              console.error('💡 SOLUTION: Product IDs not found in App Store Connect');
+              console.error('   → Check that products exist with IDs: monthly_subscription, annual_subscription');
+            } else if (fetchError.message?.includes('bundle')) {
+              console.error('💡 SOLUTION: Bundle ID mismatch');
+              console.error('   → App Store Connect bundle ID must match: biz.luxapp');
+            } else if (fetchError.message?.includes('sandbox')) {
+              console.error('💡 SOLUTION: Store environment issue');
+              console.error('   → Sign in with sandbox test account in iOS Settings');
+            }
+            
+            setError(`Failed to fetch products: ${fetchError.message}`);
+          }
+          console.log('=== End Fetching Products Debug ===');
         } else {
           console.warn('No product IDs found. Check environment variables.');
           setError('No product IDs configured. Please check environment variables.');
