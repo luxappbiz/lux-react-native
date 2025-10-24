@@ -252,13 +252,18 @@ const MembershipScreen = () => {
     }
   };
 
-  const initiateCheckout = async () => {
+  const initiateCheckout = () => {
     // New flow: use native IAP subscriptions
     if (!_userContext.user || !_userContext.userApplicationPassword) {
       Alert.alert('Error', 'Please log in to continue');
       return;
     }
-    await buy(selectedPlan);
+    buy(selectedPlan).then(() => {
+      console.log('Purchase successful');
+    }).catch((errors) => {
+      console.log(errors);
+      console.error('Purchase failed:', error);
+    });
   };
 
   const selectedStoreProduct = useMemo(() => {
@@ -273,7 +278,7 @@ const MembershipScreen = () => {
       }),
     } as const;
     const id = selectedPlan === 'monthly' ? ids.monthly : ids.annual;
-    return products.find((p) => p.id === id);
+    return products && products.find((p) => p.id === id);
   }, [products, selectedPlan]);
 
   const styles = StyleSheet.create({

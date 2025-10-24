@@ -64,7 +64,7 @@
     },
     "plugins": [
       "expo-router",
-      "expo-iap",
+      "expo-build-properties",
       [
         "expo-build-properties",
         {
@@ -78,7 +78,8 @@
         {
           "photosPermission": "Our app requests access to your photo library to allow you to select and upload product images."
         }
-      ]
+      ],
+      "expo-font"
     ],
     "experiments": {
       "typedRoutes": true
