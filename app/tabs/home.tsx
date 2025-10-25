@@ -173,7 +173,7 @@ export default function HomeTab({ navigation }: any) {
       return <ActivityIndicator size={'large'} />;
     }
   };
-
+  
   const renderItem = ({ item }) => {
     const product = item;
     return (

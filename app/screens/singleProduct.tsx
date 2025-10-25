@@ -15,7 +15,6 @@ import LoadingSpinner from '@/components/LoadingSpinner';
 import ImageSlider from '@/components/ImageSlider';
 import { breakpoints } from '@/constants/Utilities';
 import VehicleDetails from '@/components/VehicleDetails';
-import { ProtectedConversationScreen } from '@/components/ProtectedConversationScreen';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'SingleProductScreen'>;
 
@@ -126,118 +125,116 @@ export const SingleProductScreen = ({ route, navigation }: Props) => {
   };
 
   return (
-    <ProtectedConversationScreen navigation={navigation}>
-      <View style={{ flex: 1, backgroundColor: (theme == 'dark' ? '#000' : '#fff') }}>
-        <ScrollView>
-          {(product.images && product?.images.length) && (
-            <ImageSlider images={product.images} />
-          )}
-          <View
-            style={[
-              styles.content,
-              (theme == 'dark' ? ThemeStyles.textWhite : ThemeStyles.textBlack),
-            ]}
-          >
-            {(product.categories && product?.categories.length) && (
-              <Text style={[
-                styles.category,
-                { color: text_color }
-              ]}>{product?.categories[0].name}</Text>
-            )}
-            <Text style={[
-              styles.title,
-              { color: text_color }
-            ]}>{product.name}</Text>
-            {(product.author.id != userID) ? (
-              <View style={[
-                styles.sellerInfo,
-                { border: (theme == 'dark' ? '#fff' : '#d8d8d8') },
-              ]}>
-                {product.author.image_url && (
-                  <Image
-                    source={{ uri: product.author.image_url }}
-                    resizeMode='cover' style={styles.sellerImage}
-                  />
-                )}
-                <View style={styles.sellerInfoConainer}>
-                  <Pressable style={styles.sellerNameConainer} onPress={() => {
-                    console.log('Navigate to sellersScreen');
-                  }}>
-                    <Text style={{ color: text_color, fontSize: 10 }}>Listed by</Text>
-                    <Text style={{ color: text_color, textTransform: 'capitalize' }}>{product.author.name}</Text>
-                  </Pressable>
-                  <Pressable style={{ flexDirection: 'row', columnGap: 8, padding: 8 }} onPress={() => {
-                    navigation.navigate('ConversationScreen', {
-                      'coversation_id': null, 'seller_user_id': parseInt(product.author.id)
-                    });
-                  }}>
-                    <Ionicons name="chatbubbles-outline" size={24} color={text_color} />
-                    {width >= breakpoints.md && (
-                      <Text style={{ color: text_color }}>Message</Text>
-                    )}
-                  </Pressable>
-                </View>
-              </View>
-            ) : (
-              <View style={styles.sellerInfo}>
-                {product.author.image_url && (
-                  <Image
-                    source={{ uri: product.author.image_url }}
-                    resizeMode='cover' style={styles.sellerImage}
-                  />
-                )}
-                <View style={styles.sellerInfoConainer}>
-                  <View style={styles.sellerNameConainer}>
-                    <Text style={{ fontSize: 10, color: text_color }}>Listed by</Text>
-                    <Text style={{ fontSize: 10, color: text_color }}>You</Text>
-                  </View>
-                </View>
-              </View>
-            )}
-            <Text style={[
-              SingleProductStyles.price,
-              { color: text_color }
-            ]}>{formatCurrency(product.price)}</Text>
-            {(product && product?.categories && product?.categories.length) && (
-              <>
-                {(product?.categories[0].name == 'Vehicles') && (
-                  <VehicleDetails
-                    productData={product.product}
-                  />
-                )}
-              </>
-            )}
-            {product.description && (
-              <RenderHTML
-                contentWidth={width}
-                source={{ html: product.description }}
-                tagsStyles={htmlStyles}
-              />
-            )}
-          </View>
-        </ScrollView>
-        {(product.author.id != userID) && (
-          <View
-            style={[
-              styles.toolbar,
-              { backgroundColor: (theme == 'dark' ? '#121212' : '#fff') },
-            ]}
-          >
-            <View style={styles.buttonContainer}>
-              <Button onPress={() => {
-                navigation.navigate('ConversationScreen', {
-                  'coversation_id': null, 'seller_user_id': parseInt(product.author.id)
-                });
-              }}
-                icon="mail" mode="contained"
-              >
-                Contact Seller
-              </Button>
-            </View>
-          </View>
+    <View style={{ flex: 1, backgroundColor: (theme == 'dark' ? '#000' : '#fff') }}>
+      <ScrollView>
+        {(product.images && product?.images.length) && (
+          <ImageSlider images={product.images} />
         )}
-      </View>
-    </ProtectedConversationScreen>
+        <View
+          style={[
+            styles.content,
+            (theme == 'dark' ? ThemeStyles.textWhite : ThemeStyles.textBlack),
+          ]}
+        >
+          {(product.categories && product?.categories.length) && (
+            <Text style={[
+              styles.category,
+              { color: text_color }
+            ]}>{product?.categories[0].name}</Text>
+          )}
+          <Text style={[
+            styles.title,
+            { color: text_color }
+          ]}>{product.name}</Text>
+          {(product.author.id != userID) ? (
+            <View style={[
+              styles.sellerInfo,
+              { border: (theme == 'dark' ? '#fff' : '#d8d8d8') },
+            ]}>
+              {product.author.image_url && (
+                <Image
+                  source={{ uri: product.author.image_url }}
+                  resizeMode='cover' style={styles.sellerImage}
+                />
+              )}
+              <View style={styles.sellerInfoConainer}>
+                <Pressable style={styles.sellerNameConainer} onPress={() => {
+                  console.log('Navigate to sellersScreen');
+                }}>
+                  <Text style={{ color: text_color, fontSize: 10 }}>Listed by</Text>
+                  <Text style={{ color: text_color, textTransform: 'capitalize' }}>{product.author.name}</Text>
+                </Pressable>
+                <Pressable style={{ flexDirection: 'row', columnGap: 8, padding: 8 }} onPress={() => {
+                  navigation.navigate('ConversationScreen', {
+                    'coversation_id': null, 'seller_user_id': parseInt(product.author.id)
+                  });
+                }}>
+                  <Ionicons name="chatbubbles-outline" size={24} color={text_color} />
+                  {width >= breakpoints.md && (
+                    <Text style={{ color: text_color }}>Message</Text>
+                  )}
+                </Pressable>
+              </View>
+            </View>
+          ) : (
+            <View style={styles.sellerInfo}>
+              {product.author.image_url && (
+                <Image
+                  source={{ uri: product.author.image_url }}
+                  resizeMode='cover' style={styles.sellerImage}
+                />
+              )}
+              <View style={styles.sellerInfoConainer}>
+                <View style={styles.sellerNameConainer}>
+                  <Text style={{ fontSize: 10, color: text_color }}>Listed by</Text>
+                  <Text style={{ fontSize: 10, color: text_color }}>You</Text>
+                </View>
+              </View>
+            </View>
+          )}
+          <Text style={[
+            SingleProductStyles.price,
+            { color: text_color }
+          ]}>{formatCurrency(product.price)}</Text>
+          {(product && product?.categories && product?.categories.length) && (
+            <>
+              {(product?.categories[0].name == 'Vehicles') && (
+                <VehicleDetails
+                  productData={product.product}
+                />
+              )}
+            </>
+          )}
+          {product.description && (
+            <RenderHTML
+              contentWidth={width}
+              source={{ html: product.description }}
+              tagsStyles={htmlStyles}
+            />
+          )}
+        </View>
+      </ScrollView>
+      {(product.author.id != userID) && (
+        <View
+          style={[
+            styles.toolbar,
+            { backgroundColor: (theme == 'dark' ? '#121212' : '#fff') },
+          ]}
+        >
+          <View style={styles.buttonContainer}>
+            <Button onPress={() => {
+              navigation.navigate('ConversationScreen', {
+                'coversation_id': null, 'seller_user_id': parseInt(product.author.id)
+              });
+            }}
+              icon="mail" mode="contained"
+            >
+              Contact Seller
+            </Button>
+          </View>
+        </View>
+      )}
+    </View>
   );
 }
 

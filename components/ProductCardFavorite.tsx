@@ -1,4 +1,4 @@
-
+import React from 'react';
 import { ProductCardStyles } from '@/constants/RootStyles';
 import { formatCurrency } from '@/constants/Utilities';
 import { useColorScheme, View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';

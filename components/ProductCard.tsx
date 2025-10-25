@@ -1,4 +1,4 @@
-
+import React from 'react';
 import { ProductCardStyles } from '@/constants/RootStyles';
 import { formatCurrency } from '@/constants/Utilities';
 import { useColorScheme, View, Text, Image, StyleSheet, TouchableOpacity, Pressable } from 'react-native';
@@ -62,7 +62,7 @@ export default function ProductCard ({ product, onProductClick, onMoreOptionClic
         ]}>{formatCurrency(product.price)}</Text>
         </Pressable>
       </View>
-      {currentUser && product.author.id != currentUser.ID && (
+      {currentUser && product?.author?.id != currentUser.ID && (
         <View style={styles.moreOptionsContainer}>
           <IconButton
             icon="dots-vertical" 

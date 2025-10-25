@@ -42,6 +42,7 @@ export default function LoginScreen({ navigation }: Props) {
       return;
     }
     setLoading(true);
+    console.log(process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v2/login`)
     axios.post(process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v2/login`, {
       login,
       password
@@ -51,6 +52,7 @@ export default function LoginScreen({ navigation }: Props) {
         'Content-Type': 'application/json'
       }
     }).then(async (res) => {
+      console.log(res)
       setLoading(false);
       let _data = res.data
       if (!_data.success) {

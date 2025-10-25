@@ -1,4 +1,10 @@
 
+Version 0.2.0
+- Environment Variables
+
+Version 0.1.9
+- In App Purchasing
+
 Version 0.1.8
 - Messages - Active Membership Required
 - Membership - Checkout Auto Login
