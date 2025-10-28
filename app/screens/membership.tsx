@@ -283,13 +283,21 @@ const MembershipScreen = () => {
     });
   };
 
-  const selectedStoreProduct = useMemo(() => {
+  // Compute products for monthly and annual packages separately so we can
+  // render them as two selectable cards (one per row).
+  const monthlyProduct = useMemo(() => {
     if (!offerings || !offerings.availablePackages) return undefined;
-    const pkgType = selectedPlan === 'monthly' ? 'MONTHLY' : 'ANNUAL';
-  const pkg = offerings.availablePackages.find((p: any) => p.packageType === pkgType);
-    // RevenueCat package has a product with priceString on pkg.product
+    const pkg = offerings.availablePackages.find((p: any) => p.packageType === 'MONTHLY');
     return pkg ? pkg.product : undefined;
-  }, [offerings, selectedPlan]);
+  }, [offerings]);
+
+  const annualProduct = useMemo(() => {
+    if (!offerings || !offerings.availablePackages) return undefined;
+    const pkg = offerings.availablePackages.find((p: any) => p.packageType === 'ANNUAL');
+    return pkg ? pkg.product : undefined;
+  }, [offerings]);
+
+  const selectedStoreProduct = selectedPlan === 'monthly' ? monthlyProduct : annualProduct;
 
   const styles = StyleSheet.create({
     container: {
@@ -363,6 +371,52 @@ const MembershipScreen = () => {
       paddingVertical: 4,
       paddingHorizontal: 8,
       textTransform: 'uppercase'
+    },
+    cardSelected: {
+      borderWidth: 2,
+      borderColor: theme === 'dark' ? '#F8BD2A' : '#F8BD2A',
+      elevation: 4,
+      shadowColor: theme === 'dark' ? '#F8BD2A' : '#F8BD2A',
+    },
+    // Minimalist plan card styles
+    planCard: {
+      borderRadius: 12,
+      marginBottom: 12,
+      overflow: 'hidden',
+    },
+    planCardSelected: {
+      backgroundColor: theme === 'dark' ? 'rgba(248,189,42,0.12)' : 'rgba(248,189,42,0.12)',
+      borderWidth: 0,
+    },
+    planCardUnselected: {
+      backgroundColor: theme === 'dark' ? '#0b0b0b' : '#ffffff',
+      borderWidth: 1,
+      borderColor: '#e6e6e6',
+    },
+    planCardContent: {
+      paddingVertical: 10,
+      paddingHorizontal: 12,
+    },
+    planRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+    },
+    planTitleSmall: {
+      fontSize: 16,
+      fontWeight: '700',
+      color: theme === 'dark' ? '#fff' : '#111',
+    },
+    planTitleSelected: {
+      color: '#F8BD2A',
+    },
+    planSubtitle: {
+      fontSize: 13,
+      color: '#666',
+      marginTop: 2,
+    },
+    planSubtitleSelected: {
+      color: '#F8BD2A',
     },
     noticeContainer: {
       alignItems: 'center',
@@ -445,40 +499,68 @@ const MembershipScreen = () => {
           <Text style={styles.featureItem}>• Priority customer support</Text>
         </View>
 
-        <View style={styles.toggleContainer}>
-          <Text style={styles.toggleText}>Monthly</Text>
-          <Switch
-            value={selectedPlan === 'annual'}
-            onValueChange={(value: boolean) => setSelectedPlan(value ? 'annual' : 'monthly')}
-            trackColor={{ false: '#fff', true: '#fff' }}
-            thumbColor={selectedPlan === 'annual' ? '#00c951' : 'gray'}
-          />
-          <Text style={styles.toggleText}>Annual</Text>
-        </View>
+        {/* Minimalist radio-style plan cards */}
+        <View style={{ width: '100%' }}>
+          <Card
+            onPress={() => setSelectedPlan('annual')}
+            style={[
+              styles.planCard,
+              selectedPlan === 'annual' ? styles.planCardSelected : styles.planCardUnselected,
+            ]}
+          >
+            <Card.Content style={styles.planCardContent}>
+              <View style={styles.planRow}>
+                <View>
+                  <Text style={[styles.planTitleSmall, selectedPlan === 'annual' && styles.planTitleSelected]}>Yearly</Text>
+                  <Text style={[styles.planSubtitle, selectedPlan === 'annual' && styles.planSubtitleSelected]}>{annualProduct?.priceString ?? '$59.99 ($4.99/mo)'}</Text>
+                </View>
+                <View>
+                  {selectedPlan === 'annual' ? (
+                    <IconButton icon="check-circle" size={22} iconColor="#F8BD2A" />
+                  ) : (
+                    <IconButton icon="checkbox-blank-circle-outline" size={18} iconColor="#bdbdbd" />
+                  )}
+                </View>
+              </View>
+            </Card.Content>
+          </Card>
 
-        <Card style={styles.card}>
-          <Card.Content style={styles.cardHeader}>
-            <Text style={styles.planTitle}>{selectedPlan === 'monthly' ? 'Monthly Membership' : 'Annual Membership'}</Text>
-            <Text style={styles.planPrice}>{selectedStoreProduct?.priceString ?? (selectedPlan === 'monthly' ? '$99.99/mo' : '$999.00/yr')}</Text>
-          </Card.Content>
+          <Card
+            onPress={() => setSelectedPlan('monthly')}
+            style={[
+              styles.planCard,
+              selectedPlan === 'monthly' ? styles.planCardSelected : styles.planCardUnselected,
+            ]}
+          >
+            <Card.Content style={styles.planCardContent}>
+              <View style={styles.planRow}>
+                <View>
+                  <Text style={[styles.planTitleSmall, selectedPlan === 'monthly' && styles.planTitleSelected]}>Monthly</Text>
+                  <Text style={[styles.planSubtitle, selectedPlan === 'monthly' && styles.planSubtitleSelected]}>{monthlyProduct?.priceString ?? '$12.99/mo'}</Text>
+                </View>
+                <View>
+                  {selectedPlan === 'monthly' ? (
+                    <IconButton icon="check-circle" size={22} iconColor="#F8BD2A" />
+                  ) : (
+                    <IconButton icon="checkbox-blank-circle-outline" size={18} iconColor="#bdbdbd" />
+                  )}
+                </View>
+              </View>
+            </Card.Content>
+          </Card>
 
-          <Card.Content>
-            <Text style={styles.planDescription}>{selectedPlan === 'monthly' ? 'Billed monthly. Cancel anytime.' : 'Billed annually. Save with annual billing.'}</Text>
-            <Text style={styles.legalText}>Payment will be charged to your Apple ID at confirmation of purchase. Your subscription will auto‑renew unless you turn off auto‑renewal at least 24 hours before the end of the current period.</Text>
-            <Text style={styles.legalText}>To manage or cancel your subscription, go to Settings → [your name] → Subscriptions or tap the button below.</Text>
-            <Text style={styles.legalText}>By subscribing you agree to our <Text style={styles.linkText} onPress={() => Linking.openURL('https://luxapp.biz/terms/')}>Terms of Use</Text> and <Text style={styles.linkText} onPress={() => Linking.openURL('https://luxapp.biz/privacy-policy/')}>Privacy Policy</Text>.</Text>
-            {(iapError || (!iapReady && !selectedStoreProduct)) && (
-              <Text style={[styles.planDescription, { color: '#fb2c36' }]}>{iapError || 'Unable to load store products yet.'}</Text>
-            )}
-          </Card.Content>
-
-          <Card.Actions style={{ justifyContent: 'center' }}>
-            <Button mode="contained" onPress={() => buy(selectedPlan)} loading={iapProcessing} disabled={iapProcessing || !iapReady}>
-              {iapProcessing ? 'Processing...' : selectedPlan === 'monthly' ? 'Subscribe Monthly' : 'Subscribe Annually'}
+          <View style={{ width: '100%', marginTop: 8 }}>
+            <Button
+              mode="contained"
+              contentStyle={{ paddingVertical: 10 }}
+              style={{ borderRadius: 30 }}
+              onPress={() => buy(selectedPlan)}
+              loading={iapProcessing}
+              disabled={iapProcessing || !iapReady}
+            >
+              {iapProcessing ? 'Processing...' : 'Subscribe'}
             </Button>
-          </Card.Actions>
 
-          <Card.Actions style={{ justifyContent: 'center' }}>
             <Button mode="text" onPress={async () => {
               try {
                 const info = await restorePurchases();
@@ -492,10 +574,20 @@ const MembershipScreen = () => {
               } catch (e) {
                 Alert.alert('Restore Failed', 'Could not restore your purchases.');
               }
-            }}>Restore Purchases</Button>
-          </Card.Actions>
-
-        </Card>
+            }}>
+              Restore purchases
+            </Button>
+            <View style={{ flexDirection: 'row', justifyContent: 'center', marginTop: 8 }}>
+              <Text style={styles.legalText} onPress={() => Linking.openURL('https://luxapp.biz/terms/')}>
+                <Text style={styles.linkText}>Terms & Conditions</Text>
+              </Text>
+              <Text style={[styles.legalText, { marginHorizontal: 10 }]}>•</Text>
+              <Text style={styles.legalText} onPress={() => Linking.openURL('https://luxapp.biz/privacy-policy/')}>
+                <Text style={styles.linkText}>Privacy Policy</Text>
+              </Text>
+            </View>
+          </View>
+        </View>
 
         <View style={{marginTop: 16, alignItems: 'center'}}>
           {/* <Button mode="outlined" onPress={() => Linking.openSettings()}>Manage Subscriptions (Settings)</Button> */}
