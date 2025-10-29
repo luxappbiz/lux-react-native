@@ -376,7 +376,6 @@ const MembershipScreen = () => {
       borderWidth: 2,
       borderColor: theme === 'dark' ? '#F8BD2A' : '#F8BD2A',
       elevation: 4,
-      shadowColor: theme === 'dark' ? '#F8BD2A' : '#F8BD2A',
     },
     // Minimalist plan card styles
     planCard: {

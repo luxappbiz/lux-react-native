@@ -1,3 +1,6 @@
+Version 0.2.3
+- IAP - Revenue Cat Integration
+- Membership Screen - Re Write 
 
 Version 0.2.0
 - Environment Variables
