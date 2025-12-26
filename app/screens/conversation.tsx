@@ -1,6 +1,7 @@
 
 import { useState, useLayoutEffect, useEffect, useContext, useCallback, useRef, createRef } from 'react';
-import { useColorScheme, StyleSheet, ScrollView, View, Text, FlatList, Clipboard, KeyboardAvoidingView, Platform, Animated, Keyboard, Alert, InteractionManager, Pressable } from 'react-native';
+import { useColorScheme, StyleSheet, ScrollView, View, Text, FlatList, Clipboard, KeyboardAvoidingView, Platform, Animated, Keyboard, Alert, InteractionManager, Pressable, TextInput, NativeSyntheticEvent, NativeScrollEvent } from 'react-native';
+import { useHeaderHeight } from '@react-navigation/elements';
 import { IconButton, List } from 'react-native-paper';
 import axios from 'axios';
 import { UserContext } from '../context/user-context';
@@ -12,44 +13,66 @@ import CreateMessage from '@/components/messages/CreateMessage';
 import ConfirmModal from '@/components/ConfirmModal';
 import React from 'react';
 
-export default function ConversationScreen({route, navigation }) {
+export default function ConversationScreen({ route, navigation }: { route: any, navigation: any }) {
   const theme = useColorScheme();
+  const text_color = theme === 'dark' ? '#fff' : '#000';
+  const headerHeight = useHeaderHeight();
   const _userContext = useContext(UserContext);
   const [loading, setLoading] = useState(true);
-  const [conversationID, setConversationID] = useState(null);
+  const [conversationID, setConversationID] = useState<number | null>(null);
   const [sending, setSending] = useState(false);
-  const [messages, setMessages] = useState([]);
+  const [messages, setMessages] = useState<any[]>([]);
   const [paged, setPaged] = useState(0);
-  const [showTimestamp, setShowTimestamp] = useState(false);
-  const refMessagesList = useRef(null);
+  const refMessagesList = useRef<FlatList<any>>(null);
   const [errorMsg, setErrorMsg] = useState('');
-  const [focus, setFocus] = useState(0); // to do, replace this with focusedMessage
-  const [focusedMessage, setFocusedMessage] = useState(null); // to do, this should replace focus, setFocus
+  const [focusedMessage, setFocusedMessage] = useState<any | null>(null);
+  const [messagesLoaded, setMessagesLoaded] = useState(false);
+  const [noMoreMessages, setNoMoreMessages] = useState(false);
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
+  const [isAtBottom, setIsAtBottom] = useState(true);
+  const scrollOffsetRef = useRef(0);
+  const contentHeightRef = useRef(0);
+  const viewportHeightRef = useRef(0);
+  const prevMessageCountRef = useRef(0);
+  const shouldAutoScrollRef = useRef(false);
   const [createMessageStr, setCreateMessageStr] = useState('');
-  const [editMessage, setEditMessage] = useState(null);
+  const [editMessage, setEditMessage] = useState<any | null>(null);
   const keyboardHeight = useRef(new Animated.Value(0)).current;
-  const refRBSheet = useRef();
+  const refRBSheet = useRef<any>(null);
   const [confirmModalShow, setConfirmModalShow] = useState(false);
-  const [bottomSheetView, setBottomSheetView] = useState('conversation_options');
-  const messageEmojis = [
-    '❤️', '👍', '👎', '👊', '🙌', '👏', '👋', '🙏', '🤝',
-    '😂', '😀', '😍', '🥳', '😢', '😭', '😠', '🤔', '😎',
-    '‼️', '💯', '️‍🔥', '🌟',
-  ];
+  const [bottomSheetView, setBottomSheetView] = useState<'conversation_options' | 'message_options' | 'emoji_input'>('conversation_options');
+  const messageEmojis = ['❤️', '👍', '👎', '😂', '😀', '😍', '😢', '👋', '🙏', '‼️', '💯', '️‍🔥', '+'];
   const messageOptions = [
     { id: '1', label: 'Edit', value: 'edit', icon: 'pencil-outline' },
     { id: '2', label: 'Copy', value: 'copy', icon: 'copy-outline' },
     { id: '3', label: 'Mark Unread', value: 'mark_unread', icon: 'mail-unread-outline' },
     { id: '4', label: 'Delete', value: 'delete', icon: 'trash-outline' },
   ];
-  const [focusedMessageReactions, setFocusedMessageReactions] = useState([]);
-  const [myFocusedMessageReaction, setMyFocusedMessageReaction] = useState(null);
-  const text_color = (theme == 'dark' ? '#fff' : '#000');
+  const [focusedMessageReactions, setFocusedMessageReactions] = useState<any[]>([]);
+  const [myFocusedMessageReaction, setMyFocusedMessageReaction] = useState<string | null>(null);
+
+  const filterUniqueMessages = useCallback((list: any[]) => {
+    const seen = new Set<string>();
+    return list.filter((item) => {
+      const key = item?.id != null ? String(item.id) : `${item?.user_id || ''}-${item?.created_at || ''}-${item?.updated_at || ''}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }, []);
+
+  useEffect(() => {
+    const showSub = Keyboard.addListener('keyboardDidShow', () => setKeyboardVisible(true));
+    const hideSub = Keyboard.addListener('keyboardDidHide', () => setKeyboardVisible(false));
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
 
   useEffect(() => {
     if (route.params.conversation_id == null) {
-      // Create Conversation
-      createConversation(); // if Conversation already exists it returns Conversation ID
+      createConversation();
     } else {
       setConversationID(route.params.conversation_id);
     }
@@ -63,8 +86,19 @@ export default function ConversationScreen({route, navigation }) {
   }, [conversationID, paged]);
 
   useEffect(() => {
-    setFocusedMessage(editMessage)
+    setFocusedMessage(editMessage);
   }, [editMessage]);
+
+  const messageCount = messages.length;
+  useEffect(() => {
+    if (shouldAutoScrollRef.current) {
+      scrollToEnd(true);
+      shouldAutoScrollRef.current = false;
+    } else if (isAtBottom && messageCount > prevMessageCountRef.current) {
+      scrollToEnd(false);
+    }
+    prevMessageCountRef.current = messageCount;
+  }, [messageCount, isAtBottom]);
 
   useEffect(() => {
     if (focusedMessage == null) {
@@ -125,40 +159,55 @@ export default function ConversationScreen({route, navigation }) {
       // setLoading(false);
     } catch (error) {
       console.error(error);
-      setErrorMsg(error);
+      setErrorMsg(String(error));
     }
   }
+
+  const scrollToEnd = (animated = false) => {
+    requestAnimationFrame(() => {
+      refMessagesList.current?.scrollToEnd({ animated });
+    });
+  };
 
   const getMessages = () => {
     const time = new Date().getTime();
     let api_url = process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v1/conversations/${conversationID}/messages?timestamp=${time}`;
     if (paged) {
-      api_url += '&paged=' + paged;
+      api_url += '&page=' + paged;
     }
-    axios.get(api_url, {
-      headers: {
-        'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword)
-      },
-    }).then((res) => {
-      if (res.data.messages) {
-        const temp_messages = res.data.messages.reverse();
-        if (paged) {
-          const _prevItems = [...temp_messages, ...messages];
-          setMessages(_prevItems);
-        } else {
-          setMessages(temp_messages);
-          setTimeout(() => {
-            refMessagesList.current?.scrollToEnd({ animated: true });
-          }, 100); 
+    axios
+      .get(api_url, {
+        headers: {
+          Authorization: 'Basic ' + btoa(_userContext.user.user_login + ':' + _userContext.userApplicationPassword),
+        },
+      })
+      .then((res) => {
+        if (res.data.messages) {
+          const fetched = res.data.messages.slice().reverse();
+          if (fetched.length === 0) {
+            setNoMoreMessages(true);
+            return;
+          }
+          if (paged) {
+            setMessages((prev) => filterUniqueMessages([...fetched, ...prev]));
+          } else {
+            setMessages(filterUniqueMessages(fetched));
+            setTimeout(() => {
+              refMessagesList.current?.scrollToEnd({ animated: false });
+              setIsAtBottom(true);
+            }, 50);
+          }
         }
-      }
-      setErrorMsg('');
-    }).catch((err) => {
-      setErrorMsg('Error failed to get messages.');
-    }).finally(() => {
-      setLoading(false);
-    });
-  }
+        setErrorMsg('');
+      })
+      .catch(() => {
+        setErrorMsg('Error failed to get messages.');
+      })
+      .finally(() => {
+        setLoading(false);
+        setMessagesLoaded(true);
+      });
+  };
 
   const onSendMessage = async (new_message: string) => {
     if (conversationID !== null) {
@@ -181,51 +230,103 @@ export default function ConversationScreen({route, navigation }) {
     return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
   }
 
-  const sendMessage = useCallback( async (new_message_str: string) => {
-    setSending(true);
-    if (new_message_str.trim() === '') return;
-    try {
-      const res = await axios.post(process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v1/conversations/${conversationID}/messages`,
-        {
-          "conversation_id": conversationID,
-          "user_id": _userContext.user.ID,
-          "message": new_message_str
-        },
-        {
-          headers: {
-            'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword)
-          }          
+  const sendMessage = useCallback(
+    async (new_message_str: string) => {
+      if (new_message_str.trim() === '') return;
+      setSending(true);
+      const tempId = `temp-${Date.now()}`;
+      const currentDateTime = getCurrentDateTime();
+      const optimisticMsg = {
+        id: tempId,
+        conversation_id: conversationID,
+        user_id: _userContext.user.ID,
+        message: new_message_str,
+        attachment_id: null,
+        reactions: null,
+        updated_at: currentDateTime,
+        created_at: currentDateTime,
+        status: 'sending' as const,
+      };
+      shouldAutoScrollRef.current = true;
+      setMessages((prev) => [...prev, optimisticMsg]);
+      try {
+        const res = await axios.post(
+          process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v1/conversations/${conversationID}/messages`,
+          {
+            conversation_id: conversationID,
+            user_id: _userContext.user.ID,
+            message: new_message_str,
+          },
+          {
+            headers: {
+              Authorization: 'Basic ' + btoa(_userContext.user.user_login + ':' + _userContext.userApplicationPassword),
+            },
+          }
+        );
+        if (res.data.message_id) {
+          const serverMsg = {
+            id: res.data.message_id,
+            conversation_id: conversationID,
+            user_id: _userContext.user.ID,
+            message: new_message_str,
+            attachment_id: null,
+            reactions: null,
+            updated_at: currentDateTime,
+            created_at: currentDateTime,
+            status: 'sent' as const,
+          };
+          setMessages((prev) => prev.map((m) => (m.id === tempId ? serverMsg : m)));
+        } else {
+          throw new Error(res.data?.error || 'Unknown send error');
         }
-      );
-      if (res.data.message_id) {
-        const currentDateTime = getCurrentDateTime();
-        const new_message = {
-          "id": res.data.message_id,
-          "conversation_id": conversationID,
-          "user_id": _userContext.user.ID,
-          "message": new_message_str,
-          "attachment_id": null,
-          "reactions": null,
-          "updated_at": currentDateTime,
-          "created_at": currentDateTime,
-        };
-        setMessages((prevItems) => [...prevItems, new_message]);
-      } else {
-        console.error(res.data.error);
-        // setError(res.data.error);
+      } catch (error) {
+        console.error(error);
+        setErrorMsg('Failed to create message.');
+        setMessages((prev) => prev.map((m) => (m.id === tempId ? { ...m, status: 'failed' as const } : m)));
+      } finally {
+        setSending(false);
       }
-      setSending(false);
-    } catch (error) {
-      console.error(error);
-      setErrorMsg('Failed to create message.');
-      setSending(false);
+    },
+    [conversationID]
+  );
+
+  const onUpdateMessage = async (new_text: string) => {
+    if (!editMessage) return;
+    const message_obj = editMessage;
+    const api_url =
+      process.env.EXPO_PUBLIC_API_BASE_URL +
+      `/wp-json/lux/v1/conversations/${message_obj.conversation_id}/messages/${message_obj.id}`;
+    try {
+      const headers = {
+        Authorization: 'Basic ' + btoa(_userContext.user.user_login + ':' + _userContext.userApplicationPassword),
+      };
+      const payload: any = {
+        message: new_text,
+      };
+      if (message_obj.reactions != null) {
+        payload.reactions =
+          typeof message_obj.reactions === 'string' ? message_obj.reactions : JSON.stringify(message_obj.reactions);
+      }
+      await axios.put(api_url, payload, { headers });
+      const now = new Date().toISOString();
+      setMessages((prev) =>
+        prev.map((m) => (m.id == message_obj.id ? { ...m, message: new_text, updated_at: now } : m))
+      );
+      setEditMessage(null);
+      setCreateMessageStr('');
+      setFocusedMessage(null);
+    } catch (err) {
+      console.error('Failed to update message:', err);
+      Alert.alert('Update failed', 'Could not update the message. Please try again.');
     }
-  }, [conversationID]);
+  };
 
   const messageSelectOption = async (message_obj: any, selectedValue: any) => {
     if (selectedValue == 'edit') {
       setCreateMessageStr(message_obj.message);
       setEditMessage(message_obj);
+      refRBSheet?.current?.close();
+      return;
     } else if (selectedValue == 'copy') {
       Clipboard.setString(message_obj.message);
       Alert.alert('Copied', 'Copied message.');
@@ -233,24 +334,30 @@ export default function ConversationScreen({route, navigation }) {
     } else if (selectedValue == 'mark_unread') {
       Alert.alert('To do', 'Mark Unread');
     } else if (selectedValue == 'delete') {
-      await axios.delete(process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v1/conversations/${message_obj.conversation_id}/messages/${message_obj.id}`,
-        {
-          headers: {
-            'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword)
-          },
-        }
-      ).then((res) => {
-        const new_messages = messages.filter(message => parseInt(message.id) != parseInt(message_obj.id));
-        setMessages(new_messages);
-        resetFocusedMessage();
-      }).catch((err) => {
-        console.error(err);
-        resetFocusedMessage();
-      });
+      await axios
+        .delete(
+          process.env.EXPO_PUBLIC_API_BASE_URL +
+            `/wp-json/lux/v1/conversations/${message_obj.conversation_id}/messages/${message_obj.id}`,
+          {
+            headers: {
+              Authorization: 'Basic ' + btoa(_userContext.user.user_login + ':' + _userContext.userApplicationPassword),
+            },
+          }
+        )
+        .then(() => {
+          const new_messages = messages.filter((message) => parseInt(message.id) != parseInt(message_obj.id));
+          setMessages(new_messages);
+          resetFocusedMessage();
+        })
+        .catch((err) => {
+          console.error(err);
+          resetFocusedMessage();
+        });
     }
   }
 
   function resetFocusedMessage() {
+    setFocusedMessage(null);
     refRBSheet?.current?.close();
   }
 
@@ -319,15 +426,21 @@ export default function ConversationScreen({route, navigation }) {
     };
   }, [keyboardHeight]);
 
-  const onScrollMessages = (event) => {
-    if (event.nativeEvent.contentOffset.y === 0) {
-      if (paged == 0) {
-        setPaged(2);
-      } else {
-        setPaged(count => count + 1);
-      }
+  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
+    scrollOffsetRef.current = contentOffset.y;
+    contentHeightRef.current = contentSize.height;
+    viewportHeightRef.current = layoutMeasurement.height;
+    const padding = 20;
+    const nearBottom = contentOffset.y + layoutMeasurement.height >= contentSize.height - padding;
+    setIsAtBottom(nearBottom);
+    if (contentOffset.y <= 0 && !noMoreMessages) {
+      if (paged === 0) setPaged(2);
+      else setPaged((p) => p + 1);
     }
   };
+
+  const keyExtractor = useCallback((item: any) => `${item.id}-${item.updated_at ?? ''}`, []);
 
   const handleShowBottomSheetMessageOptions = () => {
     setBottomSheetView('message_options');
@@ -394,68 +507,75 @@ export default function ConversationScreen({route, navigation }) {
   }
 
   return (
-    <Animated.View 
-      style={[
-        styles.container,
-        {
-          backgroundColor: (theme == 'dark' ? '#080808' :'#f2f2f2'),
-          paddingBottom: keyboardHeight
-        }
-      ]}
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? headerHeight : 0}
     >
-      {loading && (
-        <View style={styles.loadingContainer}>
-          <Text style={{ color: text_color }}>Loading....</Text>
-        </View>
-      )}
-      {(!loading && messages && messages.length == 0) && (
-        <View style={styles.loadingContainer}>
-          <Text style={{ color: text_color }}>No messages yet...</Text>
-        </View>
-      )}
-      {(!loading && messages && messages.length > 0) && (
-        <FlatList
-          ref={refMessagesList}
-          data={messages}
-          renderItem={({ item }) => {
-            if (item.deleted_at) {
-              return null; // Skip rendering this item
-            }            
-            return (
-              <Message 
-                data={item}
-                message={item.message} 
-                currentUserID={_userContext.user.ID}
-                emojis={messageEmojis}
-                // focus={focus}
-                // setFocus={setFocus}
-                focusedMessage={focusedMessage}
-                setFocusedMessage={setFocusedMessage}
-                setShowOptions={handleShowBottomSheetMessageOptions}
-              />
-            );
-          }}
-          keyExtractor={item => item.id.toString() + (Math.floor(Math.random() * 1000) + 1)}
-          contentContainerStyle={styles.messagesList}
-          style={styles.messagesContainerList}
-          /*
-          onContentSizeChange={() => 
-            refMessagesList?.current?.scrollToEnd({animated: true})
-          }
-          onLayout={() => 
-            refMessagesList?.current?.scrollToEnd({animated: true})
-          }
-          */
-          onScroll={onScrollMessages}
+      <View
+        style={[
+          styles.container,
+          {
+            backgroundColor: theme === 'dark' ? '#080808' : '#f2f2f2',
+          },
+        ]}
+      >
+        {loading && (
+          <View style={styles.loadingContainer}>
+            <Text style={{ color: text_color }}>Loading....</Text>
+          </View>
+        )}
+        {!loading && messagesLoaded && messages.length === 0 && (
+          <View style={styles.loadingContainer}>
+            <Text style={{ color: text_color }}>No messages yet...</Text>
+          </View>
+        )}
+        {!loading && messages.length > 0 && (
+          <>
+            <FlatList
+              ref={refMessagesList}
+              data={messages}
+              keyExtractor={keyExtractor}
+              renderItem={({ item }) => {
+                if (item.deleted_at) return null;
+                return (
+                  <Message
+                    data={item}
+                    message={item.message}
+                    currentUserID={_userContext.user.ID}
+                    emojis={messageEmojis}
+                    focusedMessage={focusedMessage}
+                    setFocusedMessage={setFocusedMessage}
+                    setShowOptions={handleShowBottomSheetMessageOptions}
+                  />
+                );
+              }}
+              contentContainerStyle={[styles.messagesList, { rowGap: 12 }]}
+              style={styles.messagesContainerList}
+              keyboardShouldPersistTaps="handled"
+              initialNumToRender={20}
+              windowSize={10}
+              removeClippedSubviews
+              onScroll={onScroll}
+              scrollEventThrottle={16}
+              ListFooterComponent={<View style={{ height: keyboardVisible ? 12 : 4 }} />}
+              onContentSizeChange={() => {
+                if (isAtBottom) {
+                  scrollToEnd(false);
+                }
+              }}
+            />
+          </>
+        )}
+        <CreateMessage
+          handleCreate={onSendMessage}
+          sending={sending}
+          handleUpdate={onUpdateMessage}
+          defaultMessageStr={createMessageStr}
+          editMessage={editMessage}
+          setEditMessage={setEditMessage}
+          onMessageChange={(text: string) => setCreateMessageStr(text)}
         />
-      )}
-      <CreateMessage 
-        handleCreate={onSendMessage} 
-        sending={sending} 
-        defaultMessageStr={createMessageStr} 
-        editMessage={editMessage} 
-        setEditMessage={setEditMessage}
-      />
       <ConfirmModal 
         text="Are you sure you want to block this person? Blocking prevents all messaging between you and them."
         visible={confirmModalShow} 
@@ -469,19 +589,10 @@ export default function ConversationScreen({route, navigation }) {
       />
       <RBSheet
         ref={refRBSheet}
-        closeOnDragDown={true}
-        closeOnPressMask={true}
         customStyles={{
-          wrapper: {
-            backgroundColor: "transparent",
-          },
-          draggableIcon: {
-            backgroundColor: "#000",
-          },
-          container: {
-            borderTopLeftRadius: 16,
-            borderTopRightRadius: 16,
-          },
+          wrapper: { backgroundColor: 'transparent' },
+          draggableIcon: { backgroundColor: '#000' },
+          container: { borderTopLeftRadius: 16, borderTopRightRadius: 16 },
         }}
         height={256}
         onClose={() => {
@@ -508,22 +619,45 @@ export default function ConversationScreen({route, navigation }) {
               <FlatList
                 horizontal
                 data={messageEmojis}
-                renderItem={({ item }) => (
-                  <Pressable style={[
-                      styles.emojiItem,
-                      (myFocusedMessageReaction != null && myFocusedMessageReaction == item ? styles.emojiItemDisabled : styles.emojiItemNotDisabled),
-                    ]} 
-                    onPress={async () => {
-                      await onEmojiSelect(item)
-                      console.log(item)
-                      // onHandleSelect(item);
-                    }}
-                    // disabled={myEmoji == item}
-                  >
-                    <Text>{item}</Text>
-                  </Pressable>
-                )}
-                keyExtractor={(item, index) => index.toString()}
+                renderItem={({ item }) => {
+                  if (item === '+') {
+                    return (
+                      <Pressable
+                        style={[
+                          styles.emojiItem,
+                          {
+                            backgroundColor: theme === 'dark' ? 'rgba(255, 255, 255, 0.125)' : 'rgba(0, 0, 0, 0.125)',
+                          },
+                        ]}
+                        onPress={() => {
+                          setBottomSheetView('emoji_input');
+                        }}
+                      >
+                        <Text style={{ fontSize: 20 }}>➕</Text>
+                      </Pressable>
+                    );
+                  }
+                  return (
+                    <Pressable
+                      style={[
+                        styles.emojiItem,
+                        {
+                          backgroundColor: theme === 'dark' ? 'rgba(255, 255, 255, 0.125)' : 'rgba(0, 0, 0, 0.125)',
+                        },
+                        myFocusedMessageReaction != null && myFocusedMessageReaction == item
+                          ? styles.emojiItemDisabled
+                          : styles.emojiItemNotDisabled,
+                      ]}
+                      onPress={async () => {
+                        await onEmojiSelect(item);
+                      }}
+                      disabled={myFocusedMessageReaction == item}
+                    >
+                      <Text style={{ fontSize: 20 }}>{item}</Text>
+                    </Pressable>
+                  );
+                }}
+                keyExtractor={(_, index) => index.toString()}
                 contentContainerStyle={styles.emojisList}
               />
               <FlatList
@@ -540,12 +674,15 @@ export default function ConversationScreen({route, navigation }) {
                     return null;
                   }
                   return (
-                    <Pressable style={styles.sheetMessageOption}
+                    <Pressable style={[
+                        styles.sheetMessageOption,
+                        { backgroundColor: theme === 'dark' ? 'rgba(255, 255, 255, 0.125)' : 'rgba(0, 0, 0, 0.125)' },
+                      ]}
                       onPress={() => {
                         messageSelectOption(focusedMessage, item.value);
                       }}
                     >
-                      <Ionicons name={item.icon} style={{ fontSize: 16, color: text_color }}/>
+                      <Ionicons name={item.icon as any} style={{ fontSize: 16, color: text_color }}/>
                       <Text style={{ color: text_color }}>{item.label}</Text>
                     </Pressable>
                   );
@@ -554,9 +691,45 @@ export default function ConversationScreen({route, navigation }) {
               />
             </View>
           )}
+          {bottomSheetView === 'emoji_input' && (
+            <View style={{ padding: 16 }}>
+              <Text style={{ color: text_color, fontSize: 16, marginBottom: 8 }}>Type an emoji:</Text>
+              <TextInput
+                style={{
+                  backgroundColor: theme === 'dark' ? '#222' : '#eee',
+                  color: text_color,
+                  padding: 12,
+                  borderRadius: 8,
+                  fontSize: 24,
+                }}
+                maxLength={2}
+                autoFocus
+                keyboardType="default"
+                onChangeText={(emoji) => setMyFocusedMessageReaction(emoji)}
+                value={myFocusedMessageReaction || ''}
+              />
+              <Pressable
+                style={{
+                  marginTop: 16,
+                  backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                  padding: 12,
+                  borderRadius: 8,
+                  alignItems: 'center',
+                }}
+                onPress={async () => {
+                  if (myFocusedMessageReaction) {
+                    await onEmojiSelect(myFocusedMessageReaction);
+                  }
+                }}
+              >
+                <Text style={{ color: '#fff', fontWeight: 'bold' }}>Add Reaction</Text>
+              </Pressable>
+            </View>
+          )}
         </View>
       </RBSheet>
-    </Animated.View>
+      </View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -584,19 +757,19 @@ const styles = StyleSheet.create({
   emojisList: {
     flexDirection: 'row',
     columnGap: 8,
-    height: 28,
+    height: 40,
   },
   emojiItem: {
-    padding: 6,
-    backgroundColor: 'rgba(255, 255, 255, 0.125)',
+    padding: 8,
     borderRadius: 32,
   },
+  emojiItemNotDisabled: {},
   emojiItemDisabled: {
     opacity: 0.5,
   },
-  // sheetMessageList: {
-  //   rowGap: 8,
-  // },
+  sheetMessageList: {
+    rowGap: 8,
+  },
   sheetMessageOption: {
     flexDirection: 'row',
     columnGap: 8,

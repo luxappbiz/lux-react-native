@@ -3,7 +3,7 @@ import { useColorScheme, View, TextInput, Text, StyleSheet } from 'react-native'
 import { Button } from 'react-native-paper';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
-const CreateMessage = ({ handleCreate, sending, defaultMessageStr, editMessage = null, setEditMessage }) => {
+const CreateMessage = ({ handleCreate, sending, handleUpdate, defaultMessageStr, editMessage = null, setEditMessage, onMessageChange }) => {
   const theme = useColorScheme();
   const [message, setMessage] = useState(defaultMessageStr);
 
@@ -13,13 +13,24 @@ const CreateMessage = ({ handleCreate, sending, defaultMessageStr, editMessage =
 
   const handleSendMessage = () => {
     if (message.trim() === '') return;
-    handleCreate(message);
+    if (editMessage && handleUpdate) {
+      handleUpdate(message);
+    } else {
+      handleCreate(message);
+    }
     setMessage('');
   };
 
   const onCancelEditMessage = () => {
     setEditMessage(null);
     setMessage('');
+  }
+
+  const handleMessageChange = (text: string) => {
+    setMessage(text);
+    if (onMessageChange) {
+      onMessageChange(text);
+    }
   }
 
   return (
@@ -43,7 +54,7 @@ const CreateMessage = ({ handleCreate, sending, defaultMessageStr, editMessage =
             { color: (theme === 'dark' ? '#fff' : '#000') },
           ]}
           value={message}
-          onChangeText={setMessage}
+          onChangeText={handleMessageChange}
           placeholder="Start typing..."
           multiline={true}
           autoFocus
@@ -53,7 +64,7 @@ const CreateMessage = ({ handleCreate, sending, defaultMessageStr, editMessage =
           disabled={(!message.trim().length) || sending} 
           style={{ color: (theme === 'dark' ? '#fff' : '#000') }}
           mode="outlined"
-        >{sending ? 'Sending' : 'Send'}</Button>
+        >{editMessage ? 'Update' : (sending ? 'Sending' : 'Send')}</Button>
       </View>
     </View>
   );
