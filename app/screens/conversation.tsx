@@ -209,15 +209,14 @@ export default function ConversationScreen({ route, navigation }: { route: any, 
       });
   };
 
-  const onSendMessage = async (new_message: string) => {
+  const onSendMessage = async (new_message: string, mediaFile: any = null) => {
     if (conversationID !== null) {
-      sendMessage(new_message);
+      await sendMessage(new_message, mediaFile);
     } else {
-      // conversationID is null
       await createConversation();
-      sendMessage(new_message);
+      await sendMessage(new_message, mediaFile);
     }
-  }
+  };
 
   function getCurrentDateTime() {
     const now = new Date();
@@ -231,37 +230,53 @@ export default function ConversationScreen({ route, navigation }: { route: any, 
   }
 
   const sendMessage = useCallback(
-    async (new_message_str: string) => {
-      if (new_message_str.trim() === '') return;
+    async (new_message_str: string, mediaFile: any = null) => {
+      if (new_message_str.trim() === '' && !mediaFile) return;
       setSending(true);
+      // 1) optimistic "sending" bubble
       const tempId = `temp-${Date.now()}`;
       const currentDateTime = getCurrentDateTime();
       const optimisticMsg = {
         id: tempId,
         conversation_id: conversationID,
         user_id: _userContext.user.ID,
-        message: new_message_str,
+        message: new_message_str,                  
         attachment_id: null,
+        image_url: null,
         reactions: null,
         updated_at: currentDateTime,
         created_at: currentDateTime,
-        status: 'sending' as const,
+        status: 'sending' as const,   
       };
       shouldAutoScrollRef.current = true;
       setMessages((prev) => [...prev, optimisticMsg]);
       try {
-        const res = await axios.post(
-          process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v1/conversations/${conversationID}/messages`,
-          {
+        let formData: any;
+        if (mediaFile) {
+          formData = new FormData();
+          formData.append('conversation_id', String(conversationID));
+          formData.append('user_id', String(_userContext.user.ID));
+          formData.append('message', new_message_str);
+          formData.append('media_file', {
+            uri: mediaFile.uri,
+            name: mediaFile.name,
+            type: mediaFile.type,
+          } as any);
+        } else {
+          formData = {
             conversation_id: conversationID,
             user_id: _userContext.user.ID,
             message: new_message_str,
-          },
-          {
-            headers: {
-              Authorization: 'Basic ' + btoa(_userContext.user.user_login + ':' + _userContext.userApplicationPassword),
-            },
-          }
+          };
+        }
+        const headers: any = {
+          Authorization: 'Basic ' + btoa(_userContext.user.user_login + ':' + _userContext.userToken),
+          ...(mediaFile ? { 'Content-Type': 'multipart/form-data' } : {}),
+        };
+        const res = await axios.post(
+          process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v1/conversations/${conversationID}/messages`,
+          formData,
+          { headers }
         );
         if (res.data.message_id) {
           const serverMsg = {
@@ -269,12 +284,14 @@ export default function ConversationScreen({ route, navigation }: { route: any, 
             conversation_id: conversationID,
             user_id: _userContext.user.ID,
             message: new_message_str,
-            attachment_id: null,
+            attachment_id: res.data.attachment_id,
+            image_url: res.data.attachment_id ? res.data.image_url : null,
             reactions: null,
             updated_at: currentDateTime,
             created_at: currentDateTime,
-            status: 'sent' as const,
+            status: 'sent' as const,   // <<< NEW
           };
+          // 2) replace optimistic with real one
           setMessages((prev) => prev.map((m) => (m.id === tempId ? serverMsg : m)));
         } else {
           throw new Error(res.data?.error || 'Unknown send error');
@@ -282,13 +299,16 @@ export default function ConversationScreen({ route, navigation }: { route: any, 
       } catch (error) {
         console.error(error);
         setErrorMsg('Failed to create message.');
-        setMessages((prev) => prev.map((m) => (m.id === tempId ? { ...m, status: 'failed' as const } : m)));
+        setMessages((prev) =>
+          prev.map((m) => (m.id === tempId ? { ...m, status: 'failed' as const } : m))
+        );
       } finally {
         setSending(false);
       }
     },
     [conversationID]
   );
+
 
   const onUpdateMessage = async (new_text: string) => {
     if (!editMessage) return;
