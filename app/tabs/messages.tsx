@@ -1,12 +1,11 @@
 import React, { useEffect, useState, useContext, useCallback, useLayoutEffect } from 'react';
-import { useColorScheme, StyleSheet, Text, ScrollView, View, KeyboardAvoidingView, ActivityIndicator } from 'react-native';
+import { useColorScheme, StyleSheet, Text, View, KeyboardAvoidingView, ActivityIndicator, FlatList, Alert } from 'react-native';
 import { IconButton, Button, Card } from 'react-native-paper';
 import axios from 'axios';
 import { UserContext } from '../context/user-context';
 import { RefreshControl } from 'react-native-gesture-handler';
 import { useFocusEffect } from '@react-navigation/native';
 
-// import SkeletonLoader from '@/components/SkeletonLoader';
 import ConversationItem from '@/components/messages/ConversationItem';
 import Search from '@/components/Search';
 import SellerItem from '@/components/messages/SellerItem';
@@ -19,7 +18,6 @@ export default function MessagesTab({ navigation }: any) {
   const { isValid: hasValidSubscription, isChecking, subscriptionData } = useSubscriptionValidator();
   const skipSubscriptionCheck = process.env.EXPO_PUBLIC_SKIP_SUBSCRIPTION_CHECK === 'true';
 
-  // const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(true);
   const [conversations, setConversations] = useState([]);
   const [errorMsg, setErrorMsg] = useState('');
@@ -28,10 +26,8 @@ export default function MessagesTab({ navigation }: any) {
   const [sellers, setSellers] = useState([]);
   const [blocked, setBlocked] = useState([]);
 
-  // Check subscription status when screen focuses
   useFocusEffect(
     useCallback(() => {
-      // If no valid subscription, don't load anything
       if (hasValidSubscription === false) {
         setRefreshing(false);
         return;
@@ -40,12 +36,10 @@ export default function MessagesTab({ navigation }: any) {
   );
 
   useEffect(() => {
-    // Only fetch conversations if user has valid subscription
     if (hasValidSubscription) {
       getConversations();
       getBlocked();
     } else if (hasValidSubscription === false) {
-      // Clear conversations if no subscription
       setConversations([]);
       setRefreshing(false);
     }
@@ -67,7 +61,6 @@ export default function MessagesTab({ navigation }: any) {
 
   useLayoutEffect(() => {
     navigation.setOptions({
-      // title: res.data.name,
       headerRight: () => {
         return hasValidSubscription ? (
           <IconButton
@@ -95,7 +88,6 @@ export default function MessagesTab({ navigation }: any) {
         'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword)
       },
     }).then((res) => {
-      // console.log(res.data);
       setConversations(res.data.conversations);
       if (res.data.conversations.length == 0) {
         setShowSellers(true);
@@ -103,7 +95,6 @@ export default function MessagesTab({ navigation }: any) {
     }).catch((err) => {
       setErrorMsg('Error failed to load conversations.');
     }).finally(() => {
-      // setLoading(false);
       setRefreshing(false);
     });
   }
@@ -113,7 +104,6 @@ export default function MessagesTab({ navigation }: any) {
   }
 
   const getSellers = () => {
-    // setLoading(true);
     setRefreshing(true);
     const time = new Date().getTime();
     let api_url = process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/lux/v1/sellers?timestamp=' + time + '&exclude=' + _userContext.user.ID;
@@ -129,7 +119,6 @@ export default function MessagesTab({ navigation }: any) {
     }).catch((err) => {
       alert('Error failed to load members.');
     }).finally(() => {
-      // setLoading(false);
       setRefreshing(false);
     });
   }
@@ -156,11 +145,44 @@ export default function MessagesTab({ navigation }: any) {
         setBlocked(blocked_ar_number);
       }
     }).catch((err) => {
-      Alert.alert('Error', 'Failed to get blocked users.');
+      alert('Error: Failed to get blocked users.');
     });
   }
+  const handleSoftDelete = async (conversationId: any) => {
+    if (!_userContext || !_userContext.user) return;
+    Alert.alert(
+      'Delete conversation?',
+      'Are you sure you want to delete this conversation?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: async () => {
+            const previousConversations = conversations;
+            // Optimistic UI
+            setConversations(prevList =>
+              prevList.filter(c => parseInt(c.id) !== parseInt(String(conversationId)))
+            );
+            try {
+              const url = `${process.env.EXPO_PUBLIC_API_BASE_URL}/wp-json/lux/v1/conversations/${conversationId}`;
+              const response = await axios.delete(url, {
+                headers: {
+                  Authorization: 'Basic ' + btoa(_userContext.user.user_login + ':' + _userContext.userToken),
+                },
+              });
+              console.log('Delete success:', response.data);
+            } catch (e) {
+              console.error('Delete error:', e);
+              setConversations(previousConversations); // rollback UI
+              Alert.alert('Error', 'Could not delete the conversation. Please try again.');
+            }
+          },
+        },
+      ]
+    );
+  };
 
-  // Show loading while checking subscription
   if (isChecking || hasValidSubscription === null) {
     return (
       <View style={[styles.container, styles.centerContent, { backgroundColor: theme === 'dark' ? '#000' : '#f2f2f2' }]}>
@@ -169,10 +191,34 @@ export default function MessagesTab({ navigation }: any) {
     );
   }
 
-  // Show MembershipScreen if no valid subscription
   if (hasValidSubscription === false && !skipSubscriptionCheck) {
     return <MembershipScreen />;
   }
+
+  const filteredConversations = conversations.filter(conversation => 
+    !blocked.includes(conversation.conversation_user_ids[1])
+  );
+
+  const renderSellerItem = ({ item, index }: any) => (
+    <View style={{ marginBottom: 16 }}>
+      <SellerItem seller={item} openConversation={openConversation} />
+    </View>
+  );
+
+  const renderConversationItem = ({ item }: any) => (
+    <View style={{ marginBottom: 8 }}>
+      <ConversationItem conversation={item} navigation={navigation} onDelete={handleSoftDelete}/>
+    </View>
+  );
+
+  const renderListHeader = () => (
+    showSellers && (
+      <View style={styles.searchContainer}>
+        <Search onSearch={handleSearch} searchText={searchStr} setSearchText={setSearchStr} />
+      </View>
+    )
+  );
+
   return (
     <KeyboardAvoidingView
       behavior="padding"
@@ -184,64 +230,30 @@ export default function MessagesTab({ navigation }: any) {
         { flex: 1 }
       ]}
     >
-      <ScrollView
+      <FlatList
+        data={showSellers ? sellers : filteredConversations}
+        renderItem={showSellers ? renderSellerItem : renderConversationItem}
+        keyExtractor={(item, index) => index.toString()}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
-      >
-        {showSellers && (
-          <>
-            <View style={styles.searchContainer}>
-              <Search onSearch={handleSearch} searchText={searchStr} setSearchText={setSearchStr} />
-            </View>
-            {(!refreshing && sellers.length > 0) && (
-              <View style={styles.sellersList}>
-                {sellers.map((seller, index) => {
-                  return (
-                    <View key={index} style={{ marginBottom: 16 }}>
-                      <SellerItem seller={seller} openConversation={openConversation} />
-                    </View>
-                  );
-                })}
-              </View>
-            )}
-          </>
-        )}
-        {(!refreshing && !showSellers && conversations.length > 0) && (
-          <View style={styles.conversationList}>
-            {conversations.map((conversation, index) => {
-              // Skip Blocked User Conversations
-              if (Array.isArray(blocked) && blocked.length > 0 && blocked.includes(conversation.conversation_user_ids[1])) {
-                return null
-              }
-              return (
-                <View key={index} style={{ marginBottom: 8 }}>
-                  <ConversationItem conversation={conversation} navigation={navigation} />
-                </View>
-              );
-            })}
-          </View>
-        )}
-      </ScrollView>
+        ListHeaderComponent={renderListHeader}
+        contentContainerStyle={{ flexGrow: 1 }}
+      />
     </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    padding: 16,
+    flex: 1,
   },
   centerContent: {
-    flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  skeletonLoaderItem: {
-    marginBottom: 16,
-  },
   searchContainer: {
+    padding: 16,
     marginBottom: 16,
-  },
-  sellersList: {
   },
 });
