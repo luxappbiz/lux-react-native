@@ -57,7 +57,6 @@ const MembershipScreen = () => {
   const navigation = useNavigation();
   const [membership, setMembership] = useState<Membership | null>(null);
   const [loading, setLoading] = useState(true);
-  const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [error, setError] = useState('');
   const _userContext = useContext(UserContext) as UserContextType;
   const [selectedPlan, setSelectedPlan] = useState<'monthly' | 'annual'>('annual');
