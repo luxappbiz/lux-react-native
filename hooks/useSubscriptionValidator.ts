@@ -24,8 +24,15 @@ export const useSubscriptionValidator = (checkInterval: number = 5 * 60 * 1000) 
   const [subscriptionData, setSubscriptionData] = useState<SubscriptionData | null>(null);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const _userContext = useContext(UserContext);
+  const skipCheck = process.env.EXPO_PUBLIC_SKIP_SUBSCRIPTION_CHECK === 'true';
 
   const validateSubscription = async () => {
+    // Skip validation if disabled via env
+    if (skipCheck) {
+      setIsValid(true);
+      setIsChecking(false);
+      return;
+    }
     if (!_userContext.user || !_userContext.userApplicationPassword) {
       setIsValid(false);
       return;

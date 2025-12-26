@@ -1,11 +1,10 @@
 import React, { useEffect, useState, useContext, useCallback, useLayoutEffect } from 'react';
-import { useColorScheme, StyleSheet, Text, ScrollView, View, FlatList, Image, Pressable, KeyboardAvoidingView, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { useColorScheme, StyleSheet, Text, ScrollView, View, KeyboardAvoidingView, ActivityIndicator } from 'react-native';
 import { IconButton, Button, Card } from 'react-native-paper';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import { UserContext } from '../context/user-context';
 import { RefreshControl } from 'react-native-gesture-handler';
-import { useNavigation, useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect } from '@react-navigation/native';
 
 // import SkeletonLoader from '@/components/SkeletonLoader';
 import ConversationItem from '@/components/messages/ConversationItem';
@@ -17,8 +16,8 @@ import MembershipScreen from '../screens/membership';
 export default function MessagesTab({ navigation }: any) {
   const theme = useColorScheme();
   const _userContext = useContext(UserContext);
-  const mainNavigation = useNavigation();
   const { isValid: hasValidSubscription, isChecking, subscriptionData } = useSubscriptionValidator();
+  const skipSubscriptionCheck = process.env.EXPO_PUBLIC_SKIP_SUBSCRIPTION_CHECK === 'true';
 
   // const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(true);
@@ -171,10 +170,9 @@ export default function MessagesTab({ navigation }: any) {
   }
 
   // Show MembershipScreen if no valid subscription
-  if (hasValidSubscription === false) {
+  if (hasValidSubscription === false && !skipSubscriptionCheck) {
     return <MembershipScreen />;
   }
-
   return (
     <KeyboardAvoidingView
       behavior="padding"
