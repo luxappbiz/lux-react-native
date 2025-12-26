@@ -1,31 +1,70 @@
-import { useState, useEffect, useContext } from 'react';
-import { useColorScheme, Text, View, StyleSheet, Pressable } from 'react-native';
-import axios from 'axios';
-import { UserContext } from '../../app/context/user-context';
+import React, { useState, useEffect } from 'react';
+import { Text, View, StyleSheet, Pressable, Image, Modal, Alert, useColorScheme } from 'react-native';
+import * as FileSystem from 'expo-file-system';
+import * as Sharing from 'expo-sharing';
+import { Button } from 'react-native-paper';
+import TypingBubble from './TypingBubble';
 
-import MessageEmojis from '@/components/messages/MessageEmojis';
-// import MessageOptions from '@/components/messages/MessageOptions';
+interface MessageData {
+  id: number | string;
+  user_id: number | string;
+  image_url?: string;
+  message: string;
+  reactions?: string;
+  updated_at?: string;
+  status?: 'sending' | 'sent' | 'failed';
+}
 
-// import { convertDateTimeTo12HourTime } from '@/constants/Utilities';
-
-export default function Message ({ data, message, currentUserID, emojis, focusedMessage, setFocusedMessage, setShowOptions }) {
+export default function Message ({
+  data,
+  message,
+  currentUserID,
+  emojis,
+  focusedMessage,
+  setFocusedMessage,
+  setShowOptions,
+  isTyping: isTypingProp,
+  userAvatar,
+  currentUserAvatar,
+}: {
+  data: MessageData;
+  message: string;
+  currentUserID: number | string;
+  emojis?: any;
+  focusedMessage: any;
+  setFocusedMessage: (message: any) => void;
+  setShowOptions: (value: boolean) => void;
+  isTyping: boolean;
+  userAvatar?: string;
+  currentUserAvatar?: string;
+}) {
   const theme = useColorScheme();
-  const _userContext = useContext(UserContext);
-  // const [showEmojis, setShowEmojis] = useState(false);
-  const [reactions, setReactions] = useState([]);
-  const [myReaction, setMyReaction] = useState(null);
+  const [reactions, setReactions] = useState<{ user_id: number | string; emoji: string }[]>([]);
+  const [myReaction, setMyReaction] = useState<string | null>(null);
+  const [showImagePreview, setShowImagePreview] = useState(false);
+  const [previewImageUri, setPreviewImageUri] = useState<string>('');
   const isCurrentUser = data.user_id == currentUserID;
   const textStyle = isCurrentUser ? styles.currentUserText : styles.otherUserText;
-
+  const [tempMessage, setTempMessage] = useState('');
+  const isTyping = !isCurrentUser && Boolean(isTypingProp);
+  const isSending = isCurrentUser && data?.status === 'sending';
+  
   useEffect(() => {
     try {
       if (data.reactions != null) {
-        setReactions(JSON.parse(data.reactions.trim().replace(/\\"/g, '"')));
+        const str = String(data.reactions).trim();
+        if (str && str !== 'null' && str !== 'undefined') {
+          setReactions(JSON.parse(str.replace(/\\"/g, '"')));
+        } else {
+          setReactions([]);
+        }
+      } else {
+        setReactions([]);
       }
     } catch (err) {
       console.error('Failed to parse JSON:', err);
     }
-  }, []);
+  }, [data.reactions]);
 
   useEffect(() => {
     const temp_my_reaction = reactions.find(reaction => reaction.user_id == currentUserID);
@@ -33,20 +72,30 @@ export default function Message ({ data, message, currentUserID, emojis, focused
   }, [reactions]);
 
   const handleLongPress = () => {
-    // setFocus(data.id);
     setFocusedMessage(data);
-    // setShowEmojis(true);
     setShowOptions(true);
   };
 
-  /*
-  const resetFocus = () => {
-    setShowEmojis(false);
-    // setShowOptions(false);
-    setFocus(0);
-    setFocusedMessage(null);
+  const handleDownloadImage = async () => {
+    if (!previewImageUri) return;
+    try {
+      const fileName = previewImageUri.split('/').pop();
+      if (!fileName || !FileSystem.documentDirectory) {
+        Alert.alert('Failed', 'Unable to download image.');
+        return;
+      }
+      const fileUri = FileSystem.documentDirectory + fileName;
+      await FileSystem.downloadAsync(previewImageUri, fileUri);
+      // Show the native share/save dialog
+      await Sharing.shareAsync(fileUri);
+    } catch (error) {
+      console.log(error);
+      Alert.alert('Failed', 'Download or share image.');
+    }
   };
-  */
+
+  const avatarUrl = isCurrentUser ? currentUserAvatar : userAvatar;
+  const showAvatar = avatarUrl && avatarUrl.length > 0;
 
   return (
     <View style={[
@@ -54,106 +103,227 @@ export default function Message ({ data, message, currentUserID, emojis, focused
       { alignItems: isCurrentUser ? 'flex-end' : 'flex-start' },
       (reactions.length > 0 ? styles.bubbleHasReaction : styles.bubbleNoReaction),
     ]}>
-      {/*(showEmojis && (focus != 0 && focus == data.id)) && (
-        <MessageEmojis showEmojis={showEmojis} emojis={emojis} handleSelect={onEmojiSelect} myEmoji={myReaction}/>
-      )*/}
-      <Pressable style={[
-        styles.bubble,
-        focusedMessage !== null && (focusedMessage.id === data.id ? styles.bubbleFocused : styles.bubbleNotFocused),
-        isCurrentUser ? styles.currentUserBubble : styles.otherUserBubble,
-      ]} onLongPress={handleLongPress}>
-        <Text style={[
-          { fontSize: 18 },
-          textStyle
-        ]}>{message}</Text>
-        {reactions.length > 0 && (
-          <View style={styles.reactions}>
-            {reactions.map((reaction, i) => (
-              <View style={[
-                styles.reaction,
-                (isCurrentUser ? styles.currentUserReaction : styles.otherUserReaction),
-              ]} key={i}>
-                <Text>{reaction.emoji}</Text>
-              </View>
-            ))}
-          </View>
+      <View style={[styles.messageRow, { flexDirection: isCurrentUser ? 'row-reverse' : 'row' }]}>
+        {showAvatar && (
+          <Image 
+            source={{ uri: avatarUrl }}
+            style={[styles.avatar, isCurrentUser ? styles.avatarRight : styles.avatarLeft]}
+          />
         )}
-        <View style={isCurrentUser ? styles.tailRight : styles.tailLeft} />
-      </Pressable>
-      {/*showTimestamp && (
-        <View style={styles.timestampContainer}>
-          <Text style={[
-            styles.timestampText,
-            (isCurrentUser ? styles.currentUserText : styles.otherUserText),
-            { color: (theme == 'dark' ? '#fff' : '#000') }
-          ]}>{convertDateTimeTo12HourTime(data.updated_at)}</Text>
+        <View style={{ flex: 1 }}>
+          {data.image_url && (
+            <Pressable
+              style={[
+                styles.imageWrapper,
+                { alignSelf: isCurrentUser ? 'flex-end' : 'flex-start' },
+              ]}
+              onPress={() => {
+                if (data.image_url) {
+                  setPreviewImageUri(data.image_url);
+                  setShowImagePreview(true);
+                }
+              }}
+              onLongPress={() => {
+                if (!isTyping) handleLongPress();  
+              }}
+            >
+              <Image 
+                source={{ uri: data.image_url }} 
+                resizeMode="cover" 
+                style={styles.messsageImage}
+              />
+              {reactions.length > 0 && (
+                <View style={styles.reactions}>
+                  {reactions.map((reaction, i) => (
+                    <View
+                      style={[
+                        styles.reaction,
+                        isCurrentUser ? styles.currentUserReaction : styles.otherUserReaction,
+                      ]}
+                      key={i}
+                    >
+                      <Text>{reaction.emoji}</Text>
+                    </View>
+                  ))}
+                </View>
+              )}
+            </Pressable>
+          )}
+          {(isTyping || (message ?? '').trim().length > 0) && (
+            <Pressable
+              style={[
+                styles.bubble,
+                focusedMessage !== null && (focusedMessage.id === data.id ? styles.bubbleFocused : styles.bubbleNotFocused),
+                isCurrentUser ? styles.currentUserBubble : styles.otherUserBubble,
+              ]}
+              onLongPress={() => {
+                if (!isTyping) handleLongPress();  
+              }}
+            >
+              {isTyping ? (
+                <TypingBubble dotColor="#fff" size={10} />
+              ) : (
+                <Text
+                  style={[
+                    { fontSize: 18, lineHeight: 24, opacity: isSending ? 0.5 : 1 },
+                    textStyle
+                  ]}
+                >
+                  {message.replace(/\\n/g, '\n')}
+                </Text>
+              )}
+              {reactions.length > 0 && (
+                <View style={styles.reactions}>
+                  {reactions.map((reaction, i) => (
+                    <View
+                      style={[
+                        styles.reaction,
+                        isCurrentUser ? styles.currentUserReaction : styles.otherUserReaction,
+                      ]}
+                      key={i}
+                    >
+                      <Text>{reaction.emoji}</Text>
+                    </View>
+                  ))}
+                </View>
+              )}
+              <View style={isCurrentUser ? styles.tailRight : styles.tailLeft} />
+            </Pressable>
+          )}
         </View>
-      )*/}
+      </View>
+      <Modal
+        visible={showImagePreview}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowImagePreview(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <Image 
+            source={{ uri: previewImageUri }}
+            style={{ width: '90%', height: '70%', resizeMode: 'contain' }}
+          />
+          <View style={{ flexDirection: 'row', justifyContent: 'flex-start', marginTop: 8 }}>
+            <Button
+              mode="outlined"
+              onPress={() => setShowImagePreview(false)}
+              style={{ marginHorizontal: 8 }}
+              textColor='#fff'
+            >
+              Close
+            </Button>
+            <Button
+              mode="contained"
+              onPress={handleDownloadImage}
+              style={{ marginHorizontal: 8 }}
+              buttonColor='#fff'
+              textColor='#000'
+            >
+              Download
+            </Button>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
-};
+}
 
 const styles = StyleSheet.create({
   bubbleContainer: {
     flex: 1,
-    marginBottom: 4,
+    marginBottom: 8,
   },
-  bubbleContainerTimestamp: {
-    flex: 1,
-    alignItems: 'center',
+  messageRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    columnGap: 16,
-    marginBottom: 16,
+    alignItems: 'flex-end',
+    justifyContent: 'flex-start',
+    gap: 8,
+  },
+  avatar: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+  },
+  avatarLeft: {
+    marginRight: 4,
+  },
+  avatarRight: {
+    marginLeft: 4,
   },
   bubble: {
     position: 'relative',
-    borderRadius: 20,
+    borderRadius: 16,
     paddingHorizontal: 16,
     paddingVertical: 8,
   },
   bubbleFocused: {
     borderRadius: 20,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
   },
   bubbleNotFocused: {
     opacity: 0.5,
   },
   currentUserBubble: {
-    backgroundColor: '#007AFF',
+    backgroundColor: '#9C27B0',
     alignSelf: 'flex-end',
     marginLeft: 16,
   },
   otherUserBubble: {
-    backgroundColor: '#fff',
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
     alignSelf: 'flex-start',
     marginRight: 16,
   },
   bubbleHasReaction: {
     marginBottom: 24,
   },
+  bubbleNoReaction: {
+    marginBottom: 0,
+  },
+  isGNetworkBubble: {
+    padding: 0,
+    paddingHorizontal: 0,
+    paddingVertical: 0,
+  },
+  linkPreviewImage: {
+    height: 80,
+    width: 256,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+  },
+  messsageImage: {
+    height: 96,
+    width: 96,
+    borderRadius: 20,
+    objectFit: 'contain',
+    marginBottom: 4,
+  },
+  imageWrapper: {
+    marginBottom: 4,
+  },
   tailRight: {
     position: 'absolute',
+    right: 10,
+    bottom: -6,
     width: 0,
     height: 0,
-    borderTopWidth: 16,
-    borderTopColor: '#007AFF',
-    borderLeftWidth: 16,
+    borderTopWidth: 8,
+    borderLeftWidth: 8,
+    borderRightWidth: 8,
     borderLeftColor: 'transparent',
-    right: 0,
-    bottom: 0,
+    borderRightColor: 'transparent',
+    borderTopColor: '#9C27B0',
   },
   tailLeft: {
     position: 'absolute',
+    left: 10,
+    bottom: -6,
     width: 0,
     height: 0,
-    borderTopWidth: 16,
-    borderTopColor: '#fff',
-    borderRightWidth: 16,
+    borderTopWidth: 8,
+    borderLeftWidth: 8,
+    borderRightWidth: 8,
+    borderLeftColor: 'transparent',
     borderRightColor: 'transparent',
-    left: 0,
-    bottom: 0,
+    borderTopColor: '#212121',
   },
   reactions: {
     position: 'absolute',
@@ -161,24 +331,23 @@ const styles = StyleSheet.create({
     columnGap: 4,
     left: 16,
     bottom: -20,
+    zIndex: 2,
   },
   reaction: {
     padding: 4,
-    borderRadius: '50%',
+    borderRadius: 50,
   },
   currentUserReaction: {
-    backgroundColor: 'rgba(255, 255, 255, 0.5)',
-    backgroundColor: '#fff',
+    backgroundColor: '#212121',
   },
   otherUserReaction: {
-    // backgroundColor: 'rgba(0, 122, 255, 0.5)',
-    backgroundColor: '#007AFF',
+    backgroundColor: '#9C27B0',
   },
   currentUserText: {
     color: 'white',
   },
   otherUserText: {
-    color: 'black',
+    color: '#fff',
     alignSelf: 'flex-start',
   },
   timestampContainer: {
@@ -191,4 +360,10 @@ const styles = StyleSheet.create({
     fontSize: 10,
     color: '#888',
   },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  }
 });
