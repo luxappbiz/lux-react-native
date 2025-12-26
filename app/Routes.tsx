@@ -15,6 +15,7 @@ import SellerProfileScreen from './screens/sellerProfile'
 import AccountSettingsScreen from './screens/accountSettings'
 // import ChatsScreen from './screens/chats';
 import ConversationScreen from './screens/conversation';
+import NewConversationScreen from './screens/newConversation';
 import EditProductScreen from './screens/products/edit'
 import { useContext } from 'react'
 import { UserContext } from './context/user-context'
@@ -117,6 +118,14 @@ export const Routes = ({ colorScheme }: any) => {
           title: 'Conversation',
           headerTitleAlign: 'center',
         })}
+      />
+      <Stack.Screen
+        name='NewConversationScreen'
+        component={NewConversationScreen}
+        options={{
+          title: 'New Conversation',
+          headerTitleAlign: 'center',
+        }}
       />
       <Stack.Screen
         name='SupportScreen'

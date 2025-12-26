@@ -64,21 +64,16 @@ export default function MessagesTab({ navigation }: any) {
       headerRight: () => {
         return hasValidSubscription ? (
           <IconButton
-            icon={!showSellers ? 'pencil' : 'cancel'}
+            icon="pencil"
             color="white"
             onPress={() => {
-              if (!showSellers) {
-                setShowSellers(true);
-              } else {
-                setShowSellers(false);
-                setRefreshing(false);
-              }
+              navigation.navigate('NewConversationScreen');
             }}
           />
         ) : null;
       },
     });
-  }, [navigation, showSellers, hasValidSubscription]);
+  }, [navigation, hasValidSubscription]);
 
   const getConversations = () => {
     const time = new Date().getTime();
