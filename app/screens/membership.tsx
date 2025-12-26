@@ -6,7 +6,6 @@ import {
   StyleSheet,
   ScrollView,
   useColorScheme,
-  Switch,
   Alert,
   Platform,
   Linking,
@@ -407,7 +406,9 @@ const MembershipScreen = () => {
       color: theme === 'dark' ? '#fff' : '#111',
     },
     planTitleSelected: {
-      color: '#F8BD2A',
+      // color: '#000000ff',
+      // elevation: 0,
+      // shadowOpacity: 0,
     },
     planSubtitle: {
       fontSize: 13,
@@ -415,7 +416,9 @@ const MembershipScreen = () => {
       marginTop: 2,
     },
     planSubtitleSelected: {
-      color: '#F8BD2A',
+      // color: '#000000ff',
+      // elevation: 0,
+      // shadowOpacity: 0,
     },
     noticeContainer: {
       alignItems: 'center',
