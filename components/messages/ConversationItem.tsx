@@ -90,7 +90,7 @@ export default function ConversationItem({ conversation, navigation, onDelete }:
                   ]}
                   source={{
                     uri: imgUrl.includes('.svg')
-                      ? 'https://api.gnetworkclub.com/wp-content/uploads/2025/07/gnetwork-placeholder-yqQf.webp'
+                      ? 'https://luxapp.biz/wp-content/uploads/2025/02/LUX-FAVICON.png'
                       : imgUrl,
                   }}
                 />
@@ -101,7 +101,7 @@ export default function ConversationItem({ conversation, navigation, onDelete }:
               style={styles.image}
               source={{
                 uri: conversation.image_url.includes('.svg')
-                  ? 'https://api.gnetworkclub.com/wp-content/uploads/2025/07/gnetwork-placeholder-yqQf.webp'
+                  ? 'https://luxapp.biz/wp-content/uploads/2025/02/LUX-FAVICON.png'
                   : conversation.image_url,
               }}
             />
