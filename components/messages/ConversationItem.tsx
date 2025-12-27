@@ -8,7 +8,6 @@ export default function ConversationItem({ conversation, navigation, onDelete }:
   const theme = useColorScheme();
   const [isSwipeOpen, setIsSwipeOpen] = useState(false);
   const swipeRef = useRef(null);
-
   useLayoutEffect(() => {
     if (swipeRef.current) {
       swipeRef.current.close();
@@ -100,7 +99,7 @@ export default function ConversationItem({ conversation, navigation, onDelete }:
             <Image
               style={styles.image}
               source={{
-                uri: conversation.image_url.includes('.svg')
+                uri: (conversation?.image_url && conversation?.image_url?.includes('.svg'))
                   ? 'https://luxapp.biz/wp-content/uploads/2025/02/LUX-FAVICON.png'
                   : conversation.image_url,
               }}
