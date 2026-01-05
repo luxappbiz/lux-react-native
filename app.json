@@ -2,7 +2,7 @@
   "expo": {
     "name": "LUX",
     "slug": "lux-app",
-    "version": "0.2.4",
+    "version": "0.2.5",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "backgroundColor": "#f2f2f2",
@@ -18,7 +18,7 @@
     },
     "ios": {
       "bundleIdentifier": "biz.luxapp",
-      "buildNumber": "0.2.4",
+      "buildNumber": "0.2.5",
       "supportsTablet": true,
       "userInterfaceStyle": "automatic",
       "infoPlist": {
