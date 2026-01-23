@@ -1,0 +1,13 @@
+name: Build
+
+on:
+  push:
+    branches:
+      - develop
+
+jobs:
+  build_ios:
+    name: Build iOS App
+    type: build
+    params:
+      platform: ios
