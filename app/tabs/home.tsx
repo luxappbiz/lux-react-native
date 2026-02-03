@@ -1,5 +1,5 @@
 import React, { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { FlatList, Pressable, RefreshControl, StyleSheet, useColorScheme, View, Alert, Dimensions } from 'react-native';
+import { FlatList, Pressable, RefreshControl, StyleSheet, useColorScheme, View, Alert, Dimensions, ImageBackground } from 'react-native';
 import { UserContext } from '../context/user-context';
 import { ActivityIndicator, Button, Card, Dialog, IconButton, List, Menu, Modal, RadioButton, Text } from 'react-native-paper';
 import axios from 'axios';
@@ -9,6 +9,7 @@ import Search from '@/components/Search';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import SelectOptionsDialog from '@/components/SelectOptionsDialog';
 import { breakpoints } from '@/constants/Utilities';
+import { BlurView } from 'expo-blur';
 
 const { width } = Dimensions.get('window');
 
@@ -233,80 +234,86 @@ export default function HomeTab({ navigation }: any) {
     });
   }
 
-  const bg_color = (theme == 'dark' ? '#000' : '#fff');
   const text_color = (theme == 'dark' ? '#fff' : '#000');
 
   return (
     <View style={[
-      {
-        backgroundColor: (theme == 'dark' ? '#000' : '#f2f2f2'),
-        minHeight: "100%",
-        flex: 1
-      }
+      styles.mainContainer,
+      { backgroundColor: theme === 'dark' ? '#0a0a0f' : '#f0f2f5' }
     ]}>
-      <View
+      <BlurView
+        intensity={theme === 'dark' ? 30 : 50}
+        tint={theme === 'dark' ? 'dark' : 'light'}
         style={[
-          { backgroundColor: (theme == 'dark' ? '#000' : '#f2f2f2') },
-          styles.productsFiltersContainer
+          styles.glassSearchBar,
+          {
+            backgroundColor: theme === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.6)',
+            borderColor: theme === 'dark' ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.06)',
+          }
         ]}
       >
         <View style={styles.searchContainer}>
           <Search onSearch={handleSearch} searchText={searchStr} setSearchText={setSearchStr} />
-          {/*
-          <ProductListSortFilters order={order} categories={categories} onSort={handleSort}/>
-          */}
         </View>
         <View style={styles.filterButtonsContainer}>
-          <Button
-            onPress={() => {
-              handleSort();
-            }}
-            icon={order === 'asc' ? 'sort-descending' : 'sort-ascending'}
+          <Pressable
+            onPress={handleSort}
             style={[
-              styles.priceButton,
-              { backgroundColor: bg_color },
-              { borderColor: (theme == 'dark' ? '#fff' : '#000') },
-            ]}
-            mode="outlined"
-          >
-            <Text style={{ margin: 0 }}>$</Text>
-          </Button>
-          <Button
-            onPress={() => {
-              setCategoriesDialogShow(true);
-            }}
-            icon="filter"
-            style={[
-              styles.priceButton,
-              { backgroundColor: bg_color },
-              { borderColor: (theme == 'dark' ? '#fff' : '#000') },
-            ]}
-            mode="outlined"
-          >
-            <Text style={{ margin: 0 }}>&#9871;</Text>
-          </Button>
-        </View>
-      </View>
-      {(!loading && products.length === 0) && (
-        <Text style={[
-          {
-            color: text_color,
-            marginHorizontal: 8
-          },
-        ]}>No products found.</Text>
-      )}
-      {(!loading && products.length !== 0) && (
-        <View style={{ marginHorizontal: 8 }}>
-          <Text
-            style={[
+              styles.glassButton,
               {
-                color: text_color
-              },
-              styles.resultsText
+                backgroundColor: theme === 'dark' ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)',
+                borderColor: theme === 'dark' ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.08)',
+              }
             ]}
-          >{results_text}</Text>
+          >
+            <Text style={[styles.glassButtonText, { color: text_color }]}>
+              {order === 'asc' ? '↑' : '↓'} $
+            </Text>
+          </Pressable>
+          <Pressable
+            onPress={() => setCategoriesDialogShow(true)}
+            style={[
+              styles.glassButton,
+              {
+                backgroundColor: theme === 'dark' ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)',
+                borderColor: theme === 'dark' ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.08)',
+              }
+            ]}
+          >
+            <Text style={[styles.glassButtonText, { color: text_color }]}>⚙</Text>
+          </Pressable>
+        </View>
+      </BlurView>
+
+      {(!loading && products.length === 0) && (
+        <BlurView
+          intensity={25}
+          tint={theme === 'dark' ? 'dark' : 'light'}
+          style={[
+            styles.glassEmptyState,
+            {
+              backgroundColor: theme === 'dark' ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.7)',
+              borderColor: theme === 'dark' ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)',
+            }
+          ]}
+        >
+          <Text style={[styles.emptyStateText, { color: text_color }]}>
+            No products found
+          </Text>
+        </BlurView>
+      )}
+
+      {(!loading && products.length !== 0) && (
+        <View style={styles.resultsContainer}>
+          <Text style={[
+            styles.resultsText,
+            { color: theme === 'dark' ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)' }
+          ]}>
+            {results_text}
+          </Text>
         </View>
       )}
+
       {loading ? (
         <LoadingSpinner />
       ) : (
@@ -316,57 +323,67 @@ export default function HomeTab({ navigation }: any) {
           onEndReached={fetchNextPage}
           onEndReachedThreshold={0.8}
           ListFooterComponent={ListEndLoader}
-          style={[
-            { backgroundColor: (theme == 'dark' ? '#000' : '#f2f2f2') },
-            styles.productsList,
-          ]}
+          style={styles.productsList}
           refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor={text_color}
+            />
           }
-          numColumns={width >= breakpoints.md ? '3' : '1'}
-          contentContainerStyle={{
-            flexGrow: 1,
-            rowGap: 8,
-            columnGap: 16,
-          }}
+          numColumns={width >= breakpoints.md ? 3 : 1}
+          contentContainerStyle={styles.productsListContent}
         />
       )}
+
       <RBSheet
         ref={refRBSheet}
         useNativeDriver={false}
         customStyles={{
           wrapper: {
-            backgroundColor: 'transparent',
+            backgroundColor: 'rgba(0,0,0,0.4)',
           },
           draggableIcon: {
-            backgroundColor: '#000',
+            backgroundColor: theme === 'dark' ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.2)',
+            width: 40,
+          },
+          container: {
+            borderTopLeftRadius: 24,
+            borderTopRightRadius: 24,
+            backgroundColor: 'transparent',
+            overflow: 'hidden',
           },
         }}
         customModalProps={{
           animationType: 'slide',
           statusBarTranslucent: true,
         }}
-        height={100}
+        height={140}
         customAvoidingViewProps={{
           enabled: false,
         }}>
-        <View
-          style={{
-            backgroundColor: bg_color,
-            flex: 1,
-            paddingHorizontal: 12
-          }}>
-          <List.Section>
-            <List.Item
-              title="Report"
-              left={() => <List.Icon icon="flag" />}
-              onPress={() => {
-                refRBSheet?.current?.close()
-                setReportModalVisible(true)
-              }}
-            />
-          </List.Section>
-        </View>
+        <BlurView
+          intensity={80}
+          tint={theme === 'dark' ? 'dark' : 'light'}
+          style={styles.glassBottomSheet}
+        >
+          <Pressable
+            onPress={() => {
+              refRBSheet?.current?.close()
+              setReportModalVisible(true)
+            }}
+            style={[
+              styles.glassSheetItem,
+              {
+                backgroundColor: theme === 'dark' ? 'rgba(15,15,20,0.95)' : 'rgba(240,240,245,0.95)',
+                borderColor: theme === 'dark' ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.06)',
+              }
+            ]}
+          >
+            <Text style={[styles.sheetItemIcon, { color: '#ff6b6b' }]}>⚑</Text>
+            <Text style={[styles.sheetItemText, { color: text_color }]}>Report Product</Text>
+          </Pressable>
+        </BlurView>
       </RBSheet>
       <Dialog
         visible={reportModalVisible}
@@ -417,38 +434,91 @@ export default function HomeTab({ navigation }: any) {
 }
 
 const styles = StyleSheet.create({
-  productsFiltersContainer: {
-    flexDirection: "row",
+  mainContainer: {
+    flex: 1,
+    minHeight: '100%',
+  },
+  glassSearchBar: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
-    padding: 8,
-    marginBottom: 8,
+    gap: 10,
+    padding: 12,
+    marginHorizontal: 12,
+    marginTop: 8,
+    marginBottom: 12,
+    borderRadius: 20,
+    borderWidth: 1,
+    overflow: 'hidden',
   },
   searchContainer: {
     flex: 1,
   },
   filterButtonsContainer: {
-    flexDirection: "row",
-    gap: 4,
+    flexDirection: 'row',
+    gap: 8,
   },
-  priceButton: {
-    borderRadius: 20,
-    minHeight: 40,
+  glassButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    borderWidth: 1,
     justifyContent: 'center',
-    alignItems: 'center'
+    alignItems: 'center',
+  },
+  glassButtonText: {
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  glassEmptyState: {
+    margin: 12,
+    padding: 32,
+    borderRadius: 20,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  emptyStateText: {
+    fontSize: 16,
+    fontWeight: '500',
+  },
+  resultsContainer: {
+    marginHorizontal: 16,
+    marginBottom: 8,
+  },
+  resultsText: {
+    fontSize: 13,
+    fontWeight: '500',
   },
   productsList: {
     flex: 1,
-    // width: '100%',
-    marginHorizontal: 8,
+    marginHorizontal: 12,
     marginBottom: 96,
   },
-  resultsText: {
-    fontSize: 12,
-    marginBottom: 8,
+  productsListContent: {
+    flexGrow: 1,
+    rowGap: 12,
+    columnGap: 12,
+    paddingBottom: 24,
   },
-  // skeletonLoaderItem: {
-  //   marginBottom: 16,
-  // },
+  glassBottomSheet: {
+    flex: 1,
+    padding: 16,
+    paddingTop: 8,
+  },
+  glassSheetItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 16,
+    borderRadius: 16,
+    borderWidth: 1,
+    gap: 12,
+  },
+  sheetItemIcon: {
+    fontSize: 20,
+  },
+  sheetItemText: {
+    fontSize: 16,
+    fontWeight: '500',
+  },
 });

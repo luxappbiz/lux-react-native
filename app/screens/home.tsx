@@ -1,17 +1,16 @@
 import React from 'react'
 import { RootStackParamList } from '@/constants/RootStackParamList'
-import { createNativeStackNavigator, type NativeStackScreenProps } from '@react-navigation/native-stack'
-import { useState, useContext } from 'react'
-import { useColorScheme, View, Text, StyleSheet } from 'react-native'
+import { type NativeStackScreenProps } from '@react-navigation/native-stack'
+import { useContext } from 'react'
+import { useColorScheme, View, Text, StyleSheet, Platform } from 'react-native'
 import { IconButton } from 'react-native-paper'
-import { NavigationContainer } from '@react-navigation/native'
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import Ionicons from 'react-native-vector-icons/Ionicons'
 import { createDrawerNavigator } from '@react-navigation/drawer'
+import { BlurView } from 'expo-blur'
 
 import ProfileTab from '../tabs/profile';
 import FavoritesTab from '../tabs/favorites';
-// import ProductListSortFilters from '@/components/ProductListSortFilters';
 import SettingsDrawer from '@/components/SettingsDrawer';
 import HomeTab from '../tabs/home';
 import MessagesTab from '../tabs/messages';
@@ -37,21 +36,55 @@ export default function HomeScreen({ navigation }: Props) {
   );
 }
 
-function TabNavigator({ navigation } : any) {
+function TabNavigator({ navigation }: any) {
   const colorScheme = useColorScheme();
   const mainNavigation = useNavigation();
   const _userContext = useContext(UserContext);
-  const text_color = colorScheme === 'dark' ? '#fff' : '#000';
+  const isDark = colorScheme === 'dark';
+  const textColor = isDark ? '#fff' : '#000';
+  const inactiveColor = isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.4)';
+
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: true,
-        tabBarActiveTintColor: text_color,
-        tabBarInactiveTintColor: colorScheme === 'dark' ? '#aaa' : '#888',
+        tabBarActiveTintColor: textColor,
+        tabBarInactiveTintColor: inactiveColor,
         headerStyle: {
-          backgroundColor: (colorScheme === 'dark' ? '#000' : '#fff'),
+          backgroundColor: isDark ? 'rgba(10,10,15,0.9)' : 'rgba(240,242,245,0.9)',
+          borderBottomWidth: 1,
+          borderBottomColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)',
+          elevation: 0,
+          shadowOpacity: 0,
         },
-        headerTintColor:  text_color,
+        headerTitleStyle: {
+          fontWeight: '600',
+          fontSize: 17,
+        },
+        headerTintColor: textColor,
+        tabBarStyle: {
+          position: 'absolute',
+          backgroundColor: isDark ? 'rgba(10,10,15,0.85)' : 'rgba(255,255,255,0.85)',
+          borderTopWidth: 1,
+          borderTopColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)',
+          paddingTop: 8,
+          paddingBottom: Platform.OS === 'ios' ? 24 : 8,
+          height: Platform.OS === 'ios' ? 88 : 64,
+          elevation: 0,
+          shadowOpacity: 0,
+        },
+        tabBarLabelStyle: {
+          fontSize: 11,
+          fontWeight: '500',
+          marginTop: 2,
+        },
+        tabBarBackground: () => (
+          <BlurView
+            intensity={isDark ? 40 : 60}
+            tint={isDark ? 'dark' : 'light'}
+            style={StyleSheet.absoluteFill}
+          />
+        ),
       })}
     >
       <Tab.Screen
@@ -62,23 +95,26 @@ function TabNavigator({ navigation } : any) {
           headerLeft: () => (
             <IconButton
               icon="menu"
-              onPress={() => {
-                navigation.openDrawer()
-              }}
-              iconColor={text_color}
+              onPress={() => navigation.openDrawer()}
+              iconColor={textColor}
+              style={styles.headerButton}
             />
           ),
           headerRight: () => (
             <IconButton
               icon="plus"
-              onPress={() => {
-                mainNavigation.navigate("CreateProductScreen");
-              }}
+              onPress={() => mainNavigation.navigate("CreateProductScreen")}
+              iconColor={textColor}
+              style={styles.headerButton}
             />
           ),
           tabBarLabel: 'Explore',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="home" color={text_color} size={size} />
+          tabBarIcon: ({ focused, size }) => (
+            <Ionicons
+              name={focused ? "home" : "home-outline"}
+              color={focused ? textColor : inactiveColor}
+              size={size}
+            />
           ),
         })}
       />
@@ -88,16 +124,19 @@ function TabNavigator({ navigation } : any) {
         options={{
           headerTitle: 'Favorites',
           tabBarLabel: 'Favorites',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="star" color={text_color} size={size} />
+          tabBarIcon: ({ focused, size }) => (
+            <Ionicons
+              name={focused ? "star" : "star-outline"}
+              color={focused ? textColor : inactiveColor}
+              size={size}
+            />
           ),
           headerLeft: () => (
             <IconButton
               icon="menu"
-              onPress={() => {
-                navigation.openDrawer()
-              }}
-              iconColor={text_color}
+              onPress={() => navigation.openDrawer()}
+              iconColor={textColor}
+              style={styles.headerButton}
             />
           ),
         }}
@@ -107,12 +146,19 @@ function TabNavigator({ navigation } : any) {
         component={MessagesTab}
         options={{
           tabBarLabel: 'Messages',
-          tabBarIcon: ({ color, size }) => (
+          tabBarIcon: ({ focused, size }) => (
             <View style={{ position: 'relative' }}>
-              <Ionicons name={true ? 'chatbubbles' : 'chatbubbles-outline'} color={text_color} size={size} />
+              <Ionicons
+                name={focused ? 'chatbubbles' : 'chatbubbles-outline'}
+                color={focused ? textColor : inactiveColor}
+                size={size}
+              />
               {_userContext?.user?.unread_messages_count > 0 && (
-                <View style={styles.unreadMessages}>
-                  <Text style={[styles.unreadMessagesText, { color: text_color }]}>
+                <View style={[
+                  styles.unreadBadge,
+                  { backgroundColor: isDark ? '#0A84FF' : '#007AFF' }
+                ]}>
+                  <Text style={styles.unreadBadgeText}>
                     {_userContext.user.unread_messages_count}
                   </Text>
                 </View>
@@ -122,10 +168,9 @@ function TabNavigator({ navigation } : any) {
           headerLeft: () => (
             <IconButton
               icon="menu"
-              onPress={() => {
-                navigation.openDrawer()
-              }}
-              iconColor={text_color}
+              onPress={() => navigation.openDrawer()}
+              iconColor={textColor}
+              style={styles.headerButton}
             />
           ),
         }}
@@ -135,16 +180,19 @@ function TabNavigator({ navigation } : any) {
         component={ProfileTab}
         options={{
           tabBarLabel: 'Profile',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="person" color={text_color} size={size} />
+          tabBarIcon: ({ focused, size }) => (
+            <Ionicons
+              name={focused ? "person" : "person-outline"}
+              color={focused ? textColor : inactiveColor}
+              size={size}
+            />
           ),
           headerLeft: () => (
             <IconButton
               icon="menu"
-              onPress={() => {
-                navigation.openDrawer()
-              }}
-              iconColor={text_color}
+              onPress={() => navigation.openDrawer()}
+              iconColor={textColor}
+              style={styles.headerButton}
             />
           ),
         }}
@@ -154,21 +202,23 @@ function TabNavigator({ navigation } : any) {
 }
 
 const styles = StyleSheet.create({
-  unreadMessages: {
+  headerButton: {
+    marginHorizontal: 4,
+  },
+  unreadBadge: {
     position: 'absolute',
-    top: -10,
-    right: -12,
-    textAlign: 'center',
-    backgroundColor: '#007AFF',
-    padding: 4,
-    width: 20,
-    borderRadius: '50%',
-    display: 'flex',
+    top: -6,
+    right: -10,
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: 4,
   },
-  unreadMessagesText: {
+  unreadBadgeText: {
     color: '#fff',
     fontSize: 10,
+    fontWeight: '700',
   },
 });
