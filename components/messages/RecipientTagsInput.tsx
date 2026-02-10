@@ -1,8 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { StyleSheet, View, Text, TextInput, Pressable, useColorScheme, Platform } from 'react-native';
+import { StyleSheet, View, Text, TextInput, Pressable, useColorScheme } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { BlurView } from 'expo-blur';
-
 interface Tag {
   id: string;
   label: string;
