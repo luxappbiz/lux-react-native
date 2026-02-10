@@ -28,31 +28,41 @@ export default function MessagesTab({ navigation }: any) {
 
   useFocusEffect(
     useCallback(() => {
-      setRefreshing(false);
-    }, [])
+      if (hasValidSubscription === false) {
+        setRefreshing(false);
+        return;
+      }
+    }, [hasValidSubscription])
   );
 
   useEffect(() => {
-    getConversations();
-    getBlocked();
-  }, []);
+    if (hasValidSubscription) {
+      getConversations();
+      getBlocked();
+    } else if (hasValidSubscription === false) {
+      setConversations([]);
+      setRefreshing(false);
+    }
+  }, [hasValidSubscription]);
 
   const onRefresh = useCallback(() => {
-    if (_userContext.userToken) {
+    if (_userContext.userToken && hasValidSubscription) {
       getConversations();
     } else {
       setRefreshing(false);
     }
-  }, []);
+  }, [hasValidSubscription]);
 
   useEffect(() => {
-    getSellers();
-  }, [showSellers]);
+    if (hasValidSubscription) {
+      getSellers();
+    }
+  }, [showSellers, hasValidSubscription]);
 
   useLayoutEffect(() => {
     navigation.setOptions({
       headerRight: () => {
-        return (
+        return hasValidSubscription ? (
           <IconButton
             icon="pencil"
             color="white"
@@ -60,10 +70,10 @@ export default function MessagesTab({ navigation }: any) {
               navigation.navigate('NewConversationScreen');
             }}
           />
-        );
+        ) : null;
       },
     });
-  }, [navigation]);
+  }, [navigation, hasValidSubscription]);
 
   const getConversations = () => {
     const time = new Date().getTime();
@@ -174,6 +184,10 @@ export default function MessagesTab({ navigation }: any) {
         <ActivityIndicator size="large" color={theme === 'dark' ? '#fff' : '#000'} />
       </View>
     );
+  }
+
+  if (hasValidSubscription === false && !skipSubscriptionCheck) {
+    return <MembershipScreen />;
   }
 
   const filteredConversations = conversations.filter(conversation => 
