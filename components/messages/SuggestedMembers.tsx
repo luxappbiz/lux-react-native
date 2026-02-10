@@ -89,7 +89,7 @@ export default function SuggestedMembers({
             </Text>
           </View>
         )}
-        {item.is_verified && (
+        {Number(item.is_verified) === 1 && (
           <View style={styles.verifiedBadge}>
             <Ionicons name="checkmark-circle" size={14} color="#00c951" />
           </View>
