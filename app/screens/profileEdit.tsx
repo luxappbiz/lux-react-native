@@ -33,7 +33,13 @@ export default function ProfileEditScreen({ navigation }: any) {
   }, []);
 
   useEffect(() => {
-    setSellerName(user?.user?.display_name || '');
+    if (user?.display_name) {
+      setSellerName(user.display_name);
+    } else if (user?.name) {
+      setSellerName(user.name);
+    } else if (user?.user?.display_name) {
+      setSellerName(user.user.display_name);
+    }
   }, [user])
 
   async function loadUserData() {
@@ -48,6 +54,9 @@ export default function ProfileEditScreen({ navigation }: any) {
     }).then((res) => {
       if (res.data) {
         setUserProfile(res.data);
+        if (res.data.name || res.data.display_name) {
+          setSellerName(res.data.name || res.data.display_name || '');
+        }
         if (res.data.mpp_avatar) {
           const avatarUri = typeof res.data.mpp_avatar.full === 'string'
             ? res.data.mpp_avatar.full
