@@ -2,20 +2,23 @@ import { RootStackParamList } from '@/constants/RootStackParamList';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import axios from 'axios';
 import { useContext, useEffect, useState, useRef } from 'react';
-import { StyleSheet, Pressable, View, useColorScheme, ScrollView, Alert } from 'react-native';
-import { Button, Card, Dialog, Text, TextInput } from 'react-native-paper';
+import { StyleSheet, Pressable, View, useColorScheme, ScrollView, Alert, Platform, Dimensions } from 'react-native';
+import { Button, Dialog, Text, TextInput } from 'react-native-paper';
 import * as ImagePicker from 'expo-image-picker';
 import { Image } from 'react-native';
 import { UserContext } from '@/app/context/user-context';
 import SelectOptionsModal from '@/components/SelectOptionsModal';
-import { ThemeStyles } from '@/constants/Theme';
 import React from 'react';
 import { PaperSelect } from 'react-native-paper-select';
+import { Ionicons } from '@expo/vector-icons';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'CreateProductScreen'>;
 
+const GALLERY_SIZE = (Dimensions.get('window').width - 24 - 24 - 10) / 3;
+
 export default function CreateProductScreen({route, navigation}:Props) {
   const theme = useColorScheme();
+  const isDark = theme === 'dark';
   const _user = useContext(UserContext);
 
   const [selectOptionsModalShow, setSelectOptionsModalShow] = useState(false);
@@ -23,7 +26,7 @@ export default function CreateProductScreen({route, navigation}:Props) {
   const [name, setName] = useState('');
   const [price, setPrice] = useState('');
   const [creatingProduct, setCreatingProduct] = useState(false);
-  const [category, setCategory] = useState(16); // Uncategorized
+  const [category, setCategory] = useState(16);
   const [categoryName, setCategoryName] = useState(null);
   const [galleryImages, setGalleryImages] = useState([]) as any;
   const [galleryImageDialogueImageId, setGalleryImageDialogueImageId] = useState(null);
@@ -67,10 +70,9 @@ export default function CreateProductScreen({route, navigation}:Props) {
   const transmissionSelectRef = useRef();
 
   const categories = [
-    { label: 'Real Estate', value: 33 },
-    // { label: 'Uncategorized', value: 16 },
-    { label: 'Vehicles', value: 32 },
-    { label: 'Watches', value: 21 },
+    { label: 'Real Estate', value: 33, icon: 'home-outline' },
+    { label: 'Vehicles', value: 32, icon: 'car-outline' },
+    { label: 'Watches', value: 21, icon: 'watch-outline' },
   ];
 
   const hideGalleryImageDialogue = () => {
@@ -83,7 +85,7 @@ export default function CreateProductScreen({route, navigation}:Props) {
       setCategoryName(_selectedCategory.label);
     }
   }, [category]);
-  
+
   const createProductWithImage = async ()=>{
     if (!thumbnail || !name || !price) {
       Alert.alert('Error', 'Name, Price and Image are required.');
@@ -125,12 +127,11 @@ export default function CreateProductScreen({route, navigation}:Props) {
         'Authorization': 'Basic ' + btoa(_user.user.user_login + ":" + _user.userApplicationPassword)
       },
     }).then((res) => {
-      // console.log(res)
       setName('');
       setPrice('');
       setCategory(16);
       setThumbnail({})
-      Alert.alert('Success 🎉', 'Product submitted for review.');
+      Alert.alert('Success', 'Product submitted for review.');
       navigation.replace('Home')
     }).catch((err) => {
       console.log("err.response");
@@ -144,7 +145,7 @@ export default function CreateProductScreen({route, navigation}:Props) {
   const selectImage = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== 'granted') {
-      Alert.alert('Permission Error', 'Mdia library access is required.');
+      Alert.alert('Permission Error', 'Media library access is required.');
       return;
     }
     const result = await ImagePicker.launchImageLibraryAsync({
@@ -160,7 +161,7 @@ export default function CreateProductScreen({route, navigation}:Props) {
   const selectGalleryImage = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== 'granted') {
-      Alert.alert('Permission Error', 'Mdia library access is required.');
+      Alert.alert('Permission Error', 'Media library access is required.');
       return;
     }
     const result = await ImagePicker.launchImageLibraryAsync({
@@ -176,170 +177,268 @@ export default function CreateProductScreen({route, navigation}:Props) {
     setGalleryImages(_galleryImages);
   };
 
-
   function handleSelectCategory(category_id: number) {
     setCategory(category_id);
   }
 
   function removeGalleryImage() {
     const _galleryImages = [...galleryImages]
-    _galleryImages.splice(galleryImageDialogueImageId, 1); 
+    _galleryImages.splice(galleryImageDialogueImageId, 1);
     setGalleryImageDialogueImageId(null);
     setGalleryImages(_galleryImages);
   }
 
+  const textColor = isDark ? '#fff' : '#1a1a1a';
+  const cardBg = isDark ? '#16161e' : '#fff';
+  const inputBg = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.03)';
+  const borderColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)';
+  const mutedText = isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.4)';
+
+  const inputTheme = {
+    colors: {
+      primary: isDark ? '#fff' : '#1a1a1a',
+      onSurfaceVariant: mutedText,
+      surfaceVariant: inputBg,
+    },
+    roundness: 12,
+  };
+
   return (
-    <ScrollView style={styles.container}>
-      <Pressable onPress={selectImage}>
-        {(thumbnail && thumbnail.uri) ? (
-          <Image style={{width: '100%', height: 400}} source={{ uri: thumbnail.uri }} />
-        ) : (
-          <View style={{
-            padding: 96,
-          }}>
-            <Button icon="plus" mode="contained">Select Image</Button>
+    <View style={[styles.screen, { backgroundColor: isDark ? '#0a0a0f' : '#f2f3f7' }]}>
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        <Pressable onPress={selectImage}>
+          {(thumbnail && thumbnail.uri) ? (
+            <View style={[styles.imageCard, { backgroundColor: cardBg, ...cardShadow(isDark) }]}>
+              <Image
+                style={styles.thumbnailImage}
+                source={{ uri: thumbnail.uri }}
+                resizeMode="cover"
+              />
+              <Pressable
+                onPress={() => setThumbnail(null)}
+                style={[styles.removeImageBtn, { backgroundColor: isDark ? 'rgba(0,0,0,0.6)' : 'rgba(0,0,0,0.5)' }]}
+              >
+                <Ionicons name="close" size={18} color="#fff" />
+              </Pressable>
+            </View>
+          ) : (
+            <View style={[
+              styles.imagePlaceholder,
+              {
+                backgroundColor: cardBg,
+                borderColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)',
+                ...cardShadow(isDark),
+              }
+            ]}>
+              <View style={[styles.imagePlaceholderIcon, { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.03)' }]}>
+                <Ionicons name="camera-outline" size={32} color={mutedText} />
+              </View>
+              <Text style={[styles.imagePlaceholderTitle, { color: textColor }]}>
+                Add Cover Photo
+              </Text>
+              <Text style={[styles.imagePlaceholderSub, { color: mutedText }]}>
+                Tap to upload
+              </Text>
+            </View>
+          )}
+        </Pressable>
+
+        <View style={[styles.section, { backgroundColor: cardBg, ...cardShadow(isDark) }]}>
+          <Text style={[styles.sectionTitle, { color: textColor }]}>Details</Text>
+
+          <TextInput
+            label="Product Name"
+            value={name}
+            onChangeText={setName}
+            mode="flat"
+            style={[styles.input, { backgroundColor: inputBg }]}
+            theme={inputTheme}
+            textColor={textColor}
+            underlineColor="transparent"
+            activeUnderlineColor={isDark ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.2)'}
+          />
+
+          <TextInput
+            label="Price"
+            value={price}
+            keyboardType="numeric"
+            onChangeText={text => setPrice(text.replace(/[^0-9]/g, ''))}
+            left={<TextInput.Icon icon="currency-usd" />}
+            maxLength={10}
+            mode="flat"
+            style={[styles.input, { backgroundColor: inputBg }]}
+            theme={inputTheme}
+            textColor={textColor}
+            underlineColor="transparent"
+            activeUnderlineColor={isDark ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.2)'}
+          />
+        </View>
+        <View style={[styles.section, { backgroundColor: cardBg, ...cardShadow(isDark) }]}>
+          <Text style={[styles.sectionTitle, { color: textColor }]}>Category</Text>
+          <View style={styles.categoryChips}>
+            {categories.map((cat) => {
+              const isActive = category === cat.value;
+              return (
+                <Pressable
+                  key={cat.value}
+                  onPress={() => handleSelectCategory(cat.value)}
+                  style={[
+                    styles.categoryChip,
+                    {
+                      backgroundColor: isActive
+                        ? (isDark ? '#fff' : '#1a1a1a')
+                        : (isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.03)'),
+                      borderColor: isActive
+                        ? 'transparent'
+                        : borderColor,
+                    }
+                  ]}
+                >
+                  <Ionicons
+                    name={cat.icon as any}
+                    size={16}
+                    color={isActive ? (isDark ? '#0a0a0f' : '#fff') : mutedText}
+                  />
+                  <Text style={[
+                    styles.categoryChipText,
+                    { color: isActive ? (isDark ? '#0a0a0f' : '#fff') : (isDark ? 'rgba(255,255,255,0.7)' : 'rgba(0,0,0,0.6)') }
+                  ]}>
+                    {cat.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
           </View>
-        )}
-      </Pressable>
-      {(thumbnail && thumbnail.uri) && (
-        <Button 
-          icon='close'
-          onPress={() => {
-            setThumbnail(null)
-          }}
-          mode="outlined"
-          style={[
-            (theme == 'dark' ? {backgroundColor : '#000'} : {backgroundColor : '#ffffff'}),
-            { marginVertical: 16 }
-          ]}
-        >Remove Image</Button>
-      )}
-      <View style={{ marginBottom: 16 }}>
-        <TextInput
-          label="Name"
-          value={name}
-          onChangeText={text => setName(text)}
-          style={(theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight)}
-          placeholderTextColor="#000000"
-        />
-      </View>
-      <View>
-        <TextInput
-          label="Price"
-          value={price}
-          keyboardType='numeric'
-          onChangeText={text => setPrice(text.replace(/[^0-9]/g, ''))}
-          left={<TextInput.Icon icon="currency-usd" />}
-          maxLength={10}
-          style={(theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight)}
-          placeholderTextColor="#000000"
-        />
-      </View>
-      <View style={{ marginVertical: 16 }}>
-        <SelectOptionsModal
-          text="Select Category" 
-          visible={selectOptionsModalShow} 
-          options={categories}
-          defaultSelected={category ? category : { 'value': 0 }}
-          onConfirm={async (value) => {
-            setSelectOptionsModalShow(false);
-            handleSelectCategory(value);
-          }}
-          onCancel={() => {
-            setSelectOptionsModalShow(false);
-          }}
-        />
-        <Button 
-          mode="outlined" 
-          onPress={() => {
-            setSelectOptionsModalShow(true);
-          }}
-          style={(theme == 'dark' ? {backgroundColor : '#000'} : {backgroundColor : '#ffffff'})}
-        >
-          {categoryName ? 'Selected Category: ' + categoryName : 'Select Category'}
-        </Button>
-      </View>
-      {category === 32 && (
-        <>
-          <View style={{ marginBottom: 16 }}>
-            <TextInput
-              label="Mileage"
-              value={mileage}
-              onChangeText={setMileage}
-              keyboardType="numeric"
-              style={theme === 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight}
-              placeholderTextColor="#000000"
-            />
-          </View>
-          <View style={{ marginBottom: 16 }}>
-            <TextInput
-              label="Horsepower (HP)"
-              value={horsepower}
-              onChangeText={setHorsepower}
-              keyboardType="numeric"
-              style={theme === 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight}
-              placeholderTextColor="#000000"
-            />
-          </View>
-          <View style={{ marginBottom: 16 }}>
-            <TextInput
-              label="Interior Color"
-              value={interiorColor}
-              onChangeText={setInteriorColor}
-              style={theme === 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight}
-              placeholderTextColor="#000000"
-            />
-          </View>
-          <View style={{ marginBottom: 16 }}>
-            <TextInput
-              label="Exterior Color"
-              value={exteriorColor}
-              onChangeText={setExteriorColor}
-              style={theme === 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight}
-              placeholderTextColor="#000000"
-            />
-          </View>
-          <View style={{ marginBottom: 16 }}>
-            <PaperSelect
-              inputRef={yearSelectRef}
-              label="Select Year"
-              value={yearData.value}
-              onSelection={(value: any) => {
-                setYearData({
-                  ...yearData,
-                  value: value.text,
-                  selectedList: value.selectedList,
-                  error: '',
-                });
-                setYear(value.text);
-              }}
-              arrayList={[...yearData.list]}
-              selectedArrayList={[...yearData.selectedList]}
-              errorText={yearData.error}
-              multiEnable={false}
-              hideSearchBox={true}
-              textInputMode="outlined"
-            />
-          </View>
-          <View style={{ marginBottom: 16 }}>
-            <TextInput
-              label="Make"
-              value={make}
-              onChangeText={setMake}
-              style={theme === 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight}
-              placeholderTextColor="#000000"
-            />
-          </View>
-          <View style={{ marginBottom: 16 }}>
-            <TextInput
-              label="Model"
-              value={model}
-              onChangeText={setModel}
-              style={theme === 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight}
-              placeholderTextColor="#000000"
-            />
-          </View>
-          <View style={{ marginBottom: 16 }}>
+          <SelectOptionsModal
+            text="Select Category"
+            visible={selectOptionsModalShow}
+            options={categories}
+            defaultSelected={category ? category : { 'value': 0 }}
+            onConfirm={async (value) => {
+              setSelectOptionsModalShow(false);
+              handleSelectCategory(value);
+            }}
+            onCancel={() => {
+              setSelectOptionsModalShow(false);
+            }}
+          />
+        </View>
+        {category === 32 && (
+          <View style={[styles.section, { backgroundColor: cardBg, ...cardShadow(isDark) }]}>
+            <Text style={[styles.sectionTitle, { color: textColor }]}>Vehicle Details</Text>
+
+            <View style={styles.inputRow}>
+              <View style={{ flex: 1 }}>
+                <TextInput
+                  label="Mileage"
+                  value={mileage}
+                  onChangeText={setMileage}
+                  keyboardType="numeric"
+                  mode="flat"
+                  style={[styles.input, { backgroundColor: inputBg }]}
+                  theme={inputTheme}
+                  textColor={textColor}
+                  underlineColor="transparent"
+                  activeUnderlineColor={isDark ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.2)'}
+                />
+              </View>
+              <View style={{ flex: 1 }}>
+                <TextInput
+                  label="Horsepower"
+                  value={horsepower}
+                  onChangeText={setHorsepower}
+                  keyboardType="numeric"
+                  mode="flat"
+                  style={[styles.input, { backgroundColor: inputBg }]}
+                  theme={inputTheme}
+                  textColor={textColor}
+                  underlineColor="transparent"
+                  activeUnderlineColor={isDark ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.2)'}
+                />
+              </View>
+            </View>
+            <View style={styles.inputRow}>
+              <View style={{ flex: 1 }}>
+                <TextInput
+                  label="Make"
+                  value={make}
+                  onChangeText={setMake}
+                  mode="flat"
+                  style={[styles.input, { backgroundColor: inputBg }]}
+                  theme={inputTheme}
+                  textColor={textColor}
+                  underlineColor="transparent"
+                  activeUnderlineColor={isDark ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.2)'}
+                />
+              </View>
+              <View style={{ flex: 1 }}>
+                <TextInput
+                  label="Model"
+                  value={model}
+                  onChangeText={setModel}
+                  mode="flat"
+                  style={[styles.input, { backgroundColor: inputBg }]}
+                  theme={inputTheme}
+                  textColor={textColor}
+                  underlineColor="transparent"
+                  activeUnderlineColor={isDark ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.2)'}
+                />
+              </View>
+            </View>
+            <View style={styles.inputRow}>
+              <View style={{ flex: 1 }}>
+                <TextInput
+                  label="Interior Color"
+                  value={interiorColor}
+                  onChangeText={setInteriorColor}
+                  mode="flat"
+                  style={[styles.input, { backgroundColor: inputBg }]}
+                  theme={inputTheme}
+                  textColor={textColor}
+                  underlineColor="transparent"
+                  activeUnderlineColor={isDark ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.2)'}
+                />
+              </View>
+              <View style={{ flex: 1 }}>
+                <TextInput
+                  label="Exterior Color"
+                  value={exteriorColor}
+                  onChangeText={setExteriorColor}
+                  mode="flat"
+                  style={[styles.input, { backgroundColor: inputBg }]}
+                  theme={inputTheme}
+                  textColor={textColor}
+                  underlineColor="transparent"
+                  activeUnderlineColor={isDark ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.2)'}
+                />
+              </View>
+            </View>
+            <View style={{ marginTop: 4 }}>
+              <PaperSelect
+                inputRef={yearSelectRef}
+                label="Select Year"
+                value={yearData.value}
+                onSelection={(value: any) => {
+                  setYearData({
+                    ...yearData,
+                    value: value.text,
+                    selectedList: value.selectedList,
+                    error: '',
+                  });
+                  setYear(value.text);
+                }}
+                arrayList={[...yearData.list]}
+                selectedArrayList={[...yearData.selectedList]}
+                errorText={yearData.error}
+                multiEnable={false}
+                hideSearchBox={true}
+                textInputMode="outlined"
+              />
+            </View>
             <PaperSelect
               inputRef={transmissionSelectRef}
               label="Transmission Type"
@@ -361,87 +460,228 @@ export default function CreateProductScreen({route, navigation}:Props) {
               textInputMode="outlined"
             />
           </View>
-        </>
-      )}
-      <Text style={{ marginBottom: 8 }}>Gallery Images</Text>
-      <View style={styles.gallery}>
-        {galleryImages.map((galleryImage, galleryImageId) => {
-          return (
-            <View key={galleryImageId}>
-              <Card style={[
-                {...styles.galleryItem, padding:0 },
-                (theme === 'dark' ? {backgroundColor : '#000'} : {backgroundColor : '#ffffff'})
+        )}
+
+        <View style={[styles.section, { backgroundColor: cardBg, ...cardShadow(isDark) }]}>
+          <Text style={[styles.sectionTitle, { color: textColor }]}>Gallery</Text>
+          <Text style={[styles.sectionSub, { color: mutedText }]}>Add additional photos of your product</Text>
+          <View style={styles.gallery}>
+            {galleryImages.map((galleryImage: any, galleryImageId: number) => (
+              <Pressable
+                key={galleryImageId}
+                onPress={() => setGalleryImageDialogueImageId(galleryImageId)}
+                style={[styles.galleryItem, { borderColor }]}
+              >
+                <Image
+                  source={{ uri: galleryImage.uri }}
+                  style={styles.galleryImage}
+                  resizeMode="cover"
+                />
+              </Pressable>
+            ))}
+            <Pressable
+              onPress={selectGalleryImage}
+              style={[
+                styles.galleryItem,
+                styles.galleryAddItem,
+                {
+                  borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.1)',
+                  backgroundColor: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.02)',
+                }
               ]}
-              onPress={()=>{
-                setGalleryImageDialogueImageId(galleryImageId)
-              }}>
-                <Card.Cover 
-                  source={{ uri: galleryImage.uri }} 
-                  style={{ width: 156, height: 156 }}/>
-              </Card>              
-            </View>
-          );
-        })}
-        <Button icon="plus" style={[
-          styles.galleryItem,
-          styles.addGalleryItem,
-          (theme == 'dark' ? { backgroundColor: '#000' } : { backgroundColor: '#fff' }),
-          (theme == 'dark' ? { borderColor: '#fff' } : { borderColor: '#d8d8d8' }),
-        ]} onPress={selectGalleryImage}>Add</Button>
-      </View>
-      <Button
-        loading={creatingProduct} 
-        disabled={creatingProduct} 
-        mode="contained" 
-        onPress={createProductWithImage}
-        style={{
-          marginBottom: 56
-        }}
-      >
-        Submit For Review
-      </Button>
+            >
+              <Ionicons name="add" size={24} color={mutedText} />
+            </Pressable>
+          </View>
+        </View>
+        <Pressable
+          onPress={createProductWithImage}
+          disabled={creatingProduct}
+          style={[
+            styles.submitButton,
+            {
+              backgroundColor: isDark ? '#fff' : '#1a1a1a',
+              opacity: creatingProduct ? 0.6 : 1,
+            }
+          ]}
+        >
+          {creatingProduct ? (
+            <Text style={[styles.submitButtonText, { color: isDark ? '#0a0a0f' : '#fff' }]}>
+              Submitting...
+            </Text>
+          ) : (
+            <>
+              <Ionicons name="checkmark-circle-outline" size={20} color={isDark ? '#0a0a0f' : '#fff'} />
+              <Text style={[styles.submitButtonText, { color: isDark ? '#0a0a0f' : '#fff' }]}>
+                Submit For Review
+              </Text>
+            </>
+          )}
+        </Pressable>
+
+        <View style={{ height: 40 }} />
+      </ScrollView>
       <Dialog visible={galleryImageDialogueImageId != null} onDismiss={hideGalleryImageDialogue}>
         <Dialog.Content>
           {galleryImageDialogueImageId != null && (
-            <Card>
-              <Card.Cover 
-                source={{ uri: galleryImages[galleryImageDialogueImageId].uri }} 
-                style={{ width: '100%' }}/>
-            </Card>
+            <Image
+              source={{ uri: galleryImages[galleryImageDialogueImageId].uri }}
+              style={{ width: '100%', height: 300, borderRadius: 12 }}
+              resizeMode="cover"
+            />
           )}
         </Dialog.Content>
         <Dialog.Actions>
-          <Button onPress={removeGalleryImage} mode="outlined">Remove</Button>
-          <Button onPress={hideGalleryImageDialogue} mode="outlined">Close</Button>
+          <Button onPress={removeGalleryImage} textColor="#ef4444">Remove</Button>
+          <Button onPress={hideGalleryImageDialogue}>Close</Button>
         </Dialog.Actions>
       </Dialog>
-    </ScrollView>
+    </View>
   )
 }
 
+function cardShadow(isDark: boolean) {
+  return Platform.select({
+    ios: {
+      shadowColor: isDark ? '#000' : 'rgba(0,0,0,0.06)',
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: isDark ? 0.3 : 1,
+      shadowRadius: 12,
+    },
+    android: {
+      elevation: isDark ? 0 : 3,
+    },
+  });
+}
+
 const styles = StyleSheet.create({
-  container: {
-    padding: 16,
+  screen: {
+    flex: 1,
   },
-  gallery: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    flexDirection: 'row',
-    alignItems:'flex-start',
-    justifyContent:'flex-start',
-    rowGap: 16,
-    columnGap: 16,
-    marginBottom: 16,
+  scrollView: {
+    flex: 1,
   },
-  galleryItem: {
-    display: 'flex',
+  scrollContent: {
+    padding: 12,
+    gap: 12,
+  },
+  imageCard: {
+    borderRadius: 18,
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  thumbnailImage: {
+    width: '100%',
+    height: 280,
+  },
+  removeImageBtn: {
+    position: 'absolute',
+    top: 12,
+    right: 12,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 8,
-    width: 156,
-    height: 156,
   },
-  addGalleryItem: {
+  imagePlaceholder: {
+    borderRadius: 18,
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 48,
+    gap: 10,
+  },
+  imagePlaceholderIcon: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 4,
+  },
+  imagePlaceholderTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  imagePlaceholderSub: {
+    fontSize: 13,
+    fontWeight: '400',
+  },
+  section: {
+    borderRadius: 18,
+    padding: 16,
+    gap: 12,
+  },
+  sectionTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    marginBottom: 2,
+  },
+  sectionSub: {
+    fontSize: 13,
+    fontWeight: '400',
+    marginTop: -8,
+  },
+  input: {
+    borderRadius: 12,
+    fontSize: 15,
+  },
+  inputRow: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  categoryChips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  categoryChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 12,
     borderWidth: 1,
+  },
+  categoryChipText: {
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  gallery: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 5,
+  },
+  galleryItem: {
+    width: GALLERY_SIZE,
+    height: GALLERY_SIZE,
+    borderRadius: 12,
+    overflow: 'hidden',
+  },
+  galleryImage: {
+    width: '100%',
+    height: '100%',
+  },
+  galleryAddItem: {
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  submitButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 16,
+    borderRadius: 16,
+    marginTop: 4,
+  },
+  submitButtonText: {
+    fontSize: 16,
+    fontWeight: '700',
   },
 });

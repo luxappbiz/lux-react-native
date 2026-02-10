@@ -1,10 +1,11 @@
 import React, { useEffect, useState, useContext, useCallback, useLayoutEffect } from 'react';
-import { useColorScheme, StyleSheet, Text, View, KeyboardAvoidingView, ActivityIndicator, FlatList, Alert } from 'react-native';
+import { useColorScheme, StyleSheet, Text, View, KeyboardAvoidingView, ActivityIndicator, FlatList, Alert, Platform } from 'react-native';
 import { IconButton, Button, Card } from 'react-native-paper';
 import axios from 'axios';
 import { UserContext } from '../context/user-context';
 import { RefreshControl } from 'react-native-gesture-handler';
 import { useFocusEffect } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import ConversationItem from '@/components/messages/ConversationItem';
 import Search from '@/components/Search';
@@ -14,6 +15,9 @@ import MembershipScreen from '../screens/membership';
 
 export default function MessagesTab({ navigation }: any) {
   const theme = useColorScheme();
+  const insets = useSafeAreaInsets();
+  const tabBarHeight = Platform.OS === 'ios' ? 88 : 64;
+  const bottomPadding = tabBarHeight + insets.bottom + 40;
   const _userContext = useContext(UserContext);
   const { isValid: hasValidSubscription, isChecking, subscriptionData } = useSubscriptionValidator();
   const skipSubscriptionCheck = process.env.EXPO_PUBLIC_SKIP_SUBSCRIPTION_CHECK === 'true';
@@ -214,6 +218,10 @@ export default function MessagesTab({ navigation }: any) {
     )
   );
 
+  const renderListFooter = () => (
+    <View style={{ height: bottomPadding }} />
+  );
+
   return (
     <KeyboardAvoidingView
       behavior="padding"
@@ -233,7 +241,12 @@ export default function MessagesTab({ navigation }: any) {
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
         ListHeaderComponent={renderListHeader}
-        contentContainerStyle={{ flexGrow: 1 }}
+        ListFooterComponent={renderListFooter}
+        contentContainerStyle={{
+          paddingHorizontal: 12,
+          ...(filteredConversations.length === 0 && sellers.length === 0 && !refreshing ? { flexGrow: 1 } : {})
+        }}
+        style={{ flex: 1 }}
       />
     </KeyboardAvoidingView>
   );

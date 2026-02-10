@@ -10,6 +10,7 @@ import LoadingSpinner from '@/components/LoadingSpinner';
 import SelectOptionsDialog from '@/components/SelectOptionsDialog';
 import { breakpoints } from '@/constants/Utilities';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const { width } = Dimensions.get('window');
 
@@ -17,6 +18,9 @@ export default function HomeTab({ navigation }: any) {
   const theme = useColorScheme();
   const isDark = theme === 'dark';
   const _userContext = useContext(UserContext);
+  const insets = useSafeAreaInsets();
+  const tabBarHeight = Platform.OS === 'ios' ? 88 : 64;
+  const bottomPadding = tabBarHeight + insets.bottom + 20;
   const [loading, setLoading] = useState(true)
   const [products, setProducts] = useState([]);
   const [searchStr, setSearchStr] = useState(null);
@@ -361,12 +365,12 @@ export default function HomeTab({ navigation }: any) {
           ]}>
             <View style={[
               styles.emptyIconContainer,
-              { backgroundColor: isDark ? 'rgba(167,139,250,0.1)' : 'rgba(124,58,237,0.06)' }
+              { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.04)' }
             ]}>
               <Ionicons
                 name="search-outline"
                 size={32}
-                color={isDark ? '#a78bfa' : '#7c3aed'}
+                color={isDark ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.35)'}
               />
             </View>
             <Text style={[styles.emptyTitle, { color: text_color }]}>
@@ -394,7 +398,7 @@ export default function HomeTab({ navigation }: any) {
             />
           }
           numColumns={width >= breakpoints.md ? 3 : 1}
-          contentContainerStyle={styles.productsListContent}
+          contentContainerStyle={[styles.productsListContent, { paddingBottom: bottomPadding }]}
         />
       )}
 
@@ -504,7 +508,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    paddingHorizontal: 16,
+    paddingHorizontal: 12,
     paddingTop: 12,
   },
   iconButton: {
@@ -525,7 +529,7 @@ const styles = StyleSheet.create({
     marginTop: 14,
   },
   chipScrollContent: {
-    paddingHorizontal: 16,
+    paddingHorizontal: 12,
     gap: 8,
   },
   chip: {
@@ -542,7 +546,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   resultsContainer: {
-    paddingHorizontal: 18,
+    paddingHorizontal: 14,
     paddingTop: 16,
     paddingBottom: 4,
   },
@@ -560,12 +564,11 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     rowGap: 16,
     columnGap: 12,
-    paddingHorizontal: 16,
-    paddingBottom: 24,
+    paddingHorizontal: 12,
     paddingTop: 4,
   },
   emptyState: {
-    marginHorizontal: 16,
+    marginHorizontal: 12,
     marginTop: 24,
     padding: 40,
     borderRadius: 20,

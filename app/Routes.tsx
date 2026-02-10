@@ -79,16 +79,32 @@ export const Routes = ({ colorScheme }: any) => {
         name='CreateProductScreen'
         component={CreateProductScreen}
         options={{
-          title: 'Create Product',
+          title: 'New Listing',
           headerTitleAlign: 'center',
+          headerStyle: {
+            backgroundColor: colorScheme === 'dark' ? '#0a0a0f' : '#f2f3f7',
+          },
+          headerShadowVisible: false,
+          headerTitleStyle: {
+            fontWeight: '700',
+            fontSize: 18,
+          },
         }}
       />
       <Stack.Screen
         name='EditProductScreen'
         component={EditProductScreen}
         options={({ route }) => ({
-          title: route.params?.name,
+          title: route.params?.name || 'Edit Listing',
           headerTitleAlign: 'center',
+          headerStyle: {
+            backgroundColor: colorScheme === 'dark' ? '#0a0a0f' : '#f2f3f7',
+          },
+          headerShadowVisible: false,
+          headerTitleStyle: {
+            fontWeight: '700',
+            fontSize: 18,
+          },
         })}
       />
       <Stack.Screen
@@ -107,6 +123,14 @@ export const Routes = ({ colorScheme }: any) => {
         options={{
           title: 'Account Settings',
           headerTitleAlign: 'center',
+          headerStyle: {
+            backgroundColor: colorScheme === 'dark' ? '#0a0a0f' : '#f2f3f7',
+          },
+          headerShadowVisible: false,
+          headerTitleStyle: {
+            fontWeight: '700',
+            fontSize: 18,
+          },
         }}
       />
       <Stack.Screen
@@ -125,6 +149,14 @@ export const Routes = ({ colorScheme }: any) => {
         options={{
           title: 'New Conversation',
           headerTitleAlign: 'center',
+          headerStyle: {
+            backgroundColor: colorScheme === 'dark' ? '#0a0a0f' : '#f2f3f7',
+          },
+          headerShadowVisible: false,
+          headerTitleStyle: {
+            fontWeight: '700',
+            fontSize: 18,
+          },
         }}
       />
       <Stack.Screen
@@ -133,6 +165,14 @@ export const Routes = ({ colorScheme }: any) => {
         options={{
           title: 'Support',
           headerTitleAlign: 'center',
+          headerStyle: {
+            backgroundColor: colorScheme === 'dark' ? '#0a0a0f' : '#f2f3f7',
+          },
+          headerShadowVisible: false,
+          headerTitleStyle: {
+            fontWeight: '700',
+            fontSize: 18,
+          },
         }}
       />
       <Stack.Screen
@@ -141,6 +181,14 @@ export const Routes = ({ colorScheme }: any) => {
         options={{
           title: 'Edit Profile',
           headerTitleAlign: 'center',
+          headerStyle: {
+            backgroundColor: colorScheme === 'dark' ? '#0a0a0f' : '#f2f3f7',
+          },
+          headerShadowVisible: false,
+          headerTitleStyle: {
+            fontWeight: '700',
+            fontSize: 18,
+          },
         }}
       />
     </RoutesContainer>
@@ -164,6 +212,14 @@ const RoutesContainer = ({ colorScheme, loggedIn, children }) => {
             options={{
               title: 'Membership',
               headerTitleAlign: 'center',
+              headerStyle: {
+                backgroundColor: colorScheme === 'dark' ? '#0a0a0f' : '#f2f3f7',
+              },
+              headerShadowVisible: false,
+              headerTitleStyle: {
+                fontWeight: '700',
+                fontSize: 18,
+              },
             }}
           />
         </Stack.Navigator>

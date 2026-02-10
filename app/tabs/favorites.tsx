@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-import { StyleSheet, Pressable, ScrollView, Text, View, useColorScheme, Dimensions } from 'react-native';
+import { StyleSheet, Pressable, ScrollView, Text, View, useColorScheme, Dimensions, Platform } from 'react-native';
 import { RefreshControl } from 'react-native-gesture-handler';
 import ProductCardFavorite from '@/components/ProductCardFavorite';
 import SkeletonLoader from '@/components/SkeletonLoader';
@@ -7,12 +7,16 @@ import { FavoriteContext } from '../context/favorite-context';
 import { breakpoints } from '@/constants/Utilities';
 import { BlurView } from 'expo-blur';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const { width } = Dimensions.get('window');
 
 export default function FavoritesTab({ navigation }: any) {
   const theme = useColorScheme();
   const isDark = theme === 'dark';
+  const insets = useSafeAreaInsets();
+  const tabBarHeight = Platform.OS === 'ios' ? 88 : 64;
+  const bottomPadding = tabBarHeight + insets.bottom + 20;
   const textColor = isDark ? '#fff' : '#000';
   const { loadingFavorite, favorites, refreshingFavorite, removeFavorite, onFavoriteRefresh } = useContext(FavoriteContext);
 
@@ -23,7 +27,7 @@ export default function FavoritesTab({ navigation }: any) {
     ]}>
       <ScrollView
         style={styles.scrollContainer}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: bottomPadding }]}
         refreshControl={
           <RefreshControl
             refreshing={refreshingFavorite}
@@ -151,7 +155,6 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     padding: 12,
-    paddingBottom: 100,
   },
   loadingContainer: {
     gap: 12,

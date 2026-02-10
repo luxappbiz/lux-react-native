@@ -21,16 +21,29 @@ export function useIAP(options?: UseIapOptions) {
 
   useEffect(() => {
     const init = async () => {
+      const apiKey = Platform.OS === 'ios' ? REVENUECAT_API_KEY_IOS : REVENUECAT_API_KEY_ANDROID;
+      
+      if (!apiKey || apiKey.trim() === '') {
+        console.log('RevenueCat API key not configured. Skipping initialization.');
+        return;
+      }
+
       try {
         await Purchases.configure({
-          apiKey: Platform.OS === 'ios' ? REVENUECAT_API_KEY_IOS : REVENUECAT_API_KEY_ANDROID,
+          apiKey: apiKey,
         });
         setIsReady(true);
 
         const offeringsResult = await Purchases.getOfferings();
         setOfferings(offeringsResult.current ?? null);
       } catch (e: any) {
-        setError(e?.message || 'RevenueCat initialization failed');
+        const errorMessage = e?.message || 'RevenueCat initialization failed';
+        if (errorMessage.includes('Expo Go') || errorMessage.includes('Test Store')) {
+          console.log('RevenueCat not available in Expo Go. This is expected.');
+        } else {
+          console.warn('RevenueCat initialization error:', errorMessage);
+          setError(errorMessage);
+        }
       }
     };
     init();
@@ -89,6 +102,10 @@ export function useIAP(options?: UseIapOptions) {
     };
 
   const restorePurchases = useCallback(async () => {
+    if (!isReady) {
+      console.log('Store not ready');
+      return null;
+    }
     setError(null);
     try {
       setIsProcessing(true);
@@ -100,9 +117,12 @@ export function useIAP(options?: UseIapOptions) {
     } finally {
       setIsProcessing(false);
     }
-  }, []);
+  }, [isReady]);
 
   const getCustomerInfo = useCallback(async () => {
+    if (!isReady) {
+      return null;
+    }
     try {
       const info = await Purchases.getCustomerInfo();
       return info;
@@ -110,9 +130,12 @@ export function useIAP(options?: UseIapOptions) {
       setError(e?.message || 'Failed to get customer info');
       return null;
     }
-  }, []);
+  }, [isReady]);
 
   const hasActiveSubscription = useCallback(async () => {
+    if (!isReady) {
+      return { hasActive: false, info: null };
+    }
     try {
       const info: any = await Purchases.getCustomerInfo();
       // RevenueCat exposes active entitlements and activeSubscriptions
@@ -124,7 +147,7 @@ export function useIAP(options?: UseIapOptions) {
       setError(e?.message || 'Failed to check subscription');
       return { hasActive: false, info: null };
     }
-  }, []);
+  }, [isReady]);
 
   return {
     isReady,

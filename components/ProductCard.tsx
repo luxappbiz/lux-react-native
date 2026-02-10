@@ -53,7 +53,13 @@ export default function ProductCard ({ product, onProductClick, onMoreOptionClic
         {product?.author?.display_name && (
           <View style={styles.sellerRow}>
             {product?.author?.avatar_url ? (
-              <Image source={{ uri: product.author.avatar_url }} style={styles.sellerAvatar} />
+              <View style={styles.sellerAvatar}>
+                <Image 
+                  source={{ uri: product.author.avatar_url }} 
+                  style={styles.sellerAvatarImage}
+                  resizeMode="cover"
+                />
+              </View>
             ) : (
               <View style={[styles.sellerAvatar, { backgroundColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.06)' }]}>
                 <Text style={{ fontSize: 9, fontWeight: '700', color: isDark ? 'rgba(255,255,255,0.6)' : 'rgba(0,0,0,0.5)' }}>

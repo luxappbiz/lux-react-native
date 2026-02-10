@@ -1,15 +1,15 @@
-
 import React, { useContext, useEffect, useState } from 'react';
-import { useColorScheme, StyleSheet, Image, ImageBackground, Text, TextStyle, View, Dimensions, KeyboardAvoidingView, Platform, Alert } from 'react-native';
+import { useColorScheme, StyleSheet, Image, ImageBackground, Text, TextStyle, View, Dimensions, KeyboardAvoidingView, Platform, Alert, Pressable } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '@/constants/RootStackParamList';
 import * as Font from 'expo-font';
-import { Button, TextInput } from 'react-native-paper';
+import { TextInput } from 'react-native-paper';
 import axios from 'axios';
 import { ROOT_FONT_FAMILY } from '@/constants/RootStyles';
-import { ThemeStyles } from '@/constants/Theme';
 import { UserContext } from '../context/user-context';
 import { breakpoints } from '@/constants/Utilities';
+import { Ionicons } from '@expo/vector-icons';
+import { BlurView } from 'expo-blur';
 
 import ExternalWebLink from '@/components/ExternalWebLink';
 
@@ -19,6 +19,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Login'>;
 
 export default function LoginScreen({ navigation }: Props) {
   const theme = useColorScheme();
+  const isDark = theme === 'dark';
   const [login, onLoginChange] = useState('');
   const [password, onPasswordChange] = useState('');
   const [fontsLoaded, setFontsLoaded] = useState(false);
@@ -42,7 +43,6 @@ export default function LoginScreen({ navigation }: Props) {
       return;
     }
     setLoading(true);
-    console.log(process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v2/login`)
     axios.post(process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v2/login`, {
       login,
       password
@@ -52,7 +52,6 @@ export default function LoginScreen({ navigation }: Props) {
         'Content-Type': 'application/json'
       }
     }).then(async (res) => {
-      console.log(res)
       setLoading(false);
       let _data = res.data
       if (!_data.success) {
@@ -62,7 +61,6 @@ export default function LoginScreen({ navigation }: Props) {
       await setUser(_data.user);
       await setUserToken(_data.token);
       await setUserApplicationPassword(_data.application_password);
-      // navigation.replace('Home');
     }).catch((err) => {
       setLoading(false);
       Alert.alert('⚠️ Error', 'Check your internet connection & try again.');
@@ -74,7 +72,9 @@ export default function LoginScreen({ navigation }: Props) {
     return null;
   }
 
-  const text_color = (theme == 'dark' ? '#fff' : '#000');
+  const textColor = isDark ? '#fff' : '#1a1a1a';
+  const mutedText = isDark ? 'rgba(255,255,255,0.45)' : 'rgba(0,0,0,0.4)';
+  const inputBg = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.04)';
 
   return (
     <KeyboardAvoidingView
@@ -84,119 +84,97 @@ export default function LoginScreen({ navigation }: Props) {
       keyboardVerticalOffset={10}
     >
       <ImageBackground
-        source={(theme == 'dark' ? require('@/assets/images/black-marble-gold-accents.jpeg') : require('@/assets/images/white-marble-gold-accents.jpeg'))}
-        resizeMode="cover" // Or "contain" to fit the image within the view
+        source={(isDark ? require('@/assets/images/black-marble-gold-accents.jpeg') : require('@/assets/images/white-marble-gold-accents.jpeg'))}
+        resizeMode="cover"
         style={styles.imageBackground}
       >
-        <View style={[
-          (theme == 'dark' ? styles.containerDark : styles.containerLight),
-          styles.container
-        ]}>
-          <View style={width >= breakpoints.md ? styles.innerContainerMd : styles.innerContainer}>
-            <Text style={(theme == 'dark' ? HeadingStyle : HeadingStyleDark)}>LUX</Text>
+        <BlurView
+          intensity={isDark ? 40 : 60}
+          tint={isDark ? 'dark' : 'light'}
+          style={styles.blurOverlay}
+        >
+          <View style={[styles.container, width >= breakpoints.md ? styles.innerContainerMd : styles.innerContainer]}>
+            <Text style={[styles.heading, { color: textColor }]}>LUX</Text>
             <Image
               source={require('@/assets/images/lux-logo.png')}
               resizeMode='contain'
               style={styles.logo}
             />
-            <View style={{ marginHorizontal: 16 }}>
-              <TextInput
-                onChangeText={onLoginChange}
-                value={login}
-                label='Username or Email Address'
+            <View style={styles.formContainer}>
+              <View style={[styles.inputWrapper, { backgroundColor: inputBg }]}>
+                <Ionicons name="person-outline" size={20} color={mutedText} style={styles.inputIcon} />
+                <TextInput
+                  onChangeText={onLoginChange}
+                  value={login}
+                  placeholder='Username or Email Address'
+                  placeholderTextColor={mutedText}
+                  style={styles.input}
+                  contentStyle={{ color: textColor }}
+                  mode="flat"
+                />
+              </View>
+              <View style={[styles.inputWrapper, { backgroundColor: inputBg }]}>
+                <Ionicons name="lock-closed-outline" size={20} color={mutedText} style={styles.inputIcon} />
+                <TextInput
+                  onChangeText={onPasswordChange}
+                  secureTextEntry={!passwordVisible}
+                  value={password}
+                  placeholder='Password'
+                  placeholderTextColor={mutedText}
+                  style={styles.input}
+                  contentStyle={{ color: textColor }}
+                  mode="flat"
+                  right={
+                    <TextInput.Icon
+                      icon={passwordVisible ? 'eye' : 'eye-off'}
+                      onPress={() => setPasswordVisible(!passwordVisible)}
+                      iconColor={mutedText}
+                    />
+                  }
+                />
+              </View>
+              <Pressable
+                onPress={onLogin}
+                disabled={loading}
                 style={[
-                  (theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight),
-                  { marginBottom: 16 },
+                  styles.loginButton,
+                  {
+                    backgroundColor: isDark ? '#fff' : '#1a1a1a',
+                    opacity: loading ? 0.6 : 1,
+                  }
                 ]}
-                underlineColor={text_color}
-                activeUnderlineColor={text_color}
-              // placeholderTextColor="#000"
-              />
-              <TextInput
-                onChangeText={onPasswordChange}
-                secureTextEntry={!passwordVisible}
-                value={password}
-                label='Password'
-                style={[
-                  (theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight),
-                  { marginBottom: 16 },
-                ]}
-                // placeholderTextColor="#000"
-                underlineColor={text_color}
-                activeUnderlineColor={text_color}
-                right={
-                  <TextInput.Icon
-                    icon={passwordVisible ? 'eye' : 'eye-off'}
-                    onPress={() => {
-                      setPasswordVisible((!passwordVisible))
-                    }}
-                  />
-                }
-              />
-            </View>
-            <Button
-              mode="contained"
-              onPress={() => onLogin()}
-              loading={loading}
-              disabled={loading}
-              style={[
-                ThemeStyles.buttonLight,
-                { marginHorizontal: 16, marginBottom: 16, }
-              ]}
-            >
-              Login
-            </Button>
-            <View style={{ marginBottom: 16 }}>
-              <ExternalWebLink url={`${process.env.EXPO_PUBLIC_API_BASE_URL}/wp-login.php?action=lostpassword`} text="Forgot Password" />
-            </View>
-            <Text style={[
-              (theme == 'dark' ? ThemeStyles.textWhite : ThemeStyles.textBlack),
-              { textAlign: 'center', marginBottom: 16 }
-            ]}
-            >or</Text>
-            <View
-              style={{
-                marginHorizontal: 16,
-              }}>
-              <Button
-                mode="outlined"
-                onPress={() => navigation.navigate('Register')}
-                style={(theme == 'dark' ? ThemeStyles.buttonOutlineWhite : ThemeStyles.buttonOutlineBlack)}
               >
-                Register
-              </Button>
+                {loading ? (
+                  <Text style={[styles.loginButtonText, { color: isDark ? '#0a0a0f' : '#fff' }]}>Logging in...</Text>
+                ) : (
+                  <>
+                    <Ionicons name="log-in-outline" size={18} color={isDark ? '#0a0a0f' : '#fff'} />
+                    <Text style={[styles.loginButtonText, { color: isDark ? '#0a0a0f' : '#fff' }]}>Login</Text>
+                  </>
+                )}
+              </Pressable>
+              <View style={styles.linkContainer}>
+                <ExternalWebLink url={`${process.env.EXPO_PUBLIC_API_BASE_URL}/wp-login.php?action=lostpassword`} text="Forgot Password" />
+              </View>
+              <View style={styles.divider}>
+                <View style={[styles.dividerLine, { backgroundColor: mutedText }]} />
+                <Text style={[styles.dividerText, { color: mutedText }]}>or</Text>
+                <View style={[styles.dividerLine, { backgroundColor: mutedText }]} />
+              </View>
+              <Pressable
+                onPress={() => navigation.navigate('Register')}
+                style={[styles.registerButton, { borderColor: isDark ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.15)' }]}
+              >
+                <Ionicons name="person-add-outline" size={18} color={textColor} />
+                <Text style={[styles.registerButtonText, { color: textColor }]}>Register</Text>
+              </Pressable>
+              <Text style={[styles.footer, { color: mutedText }]}>2024 &copy; LUX App</Text>
             </View>
-            <Text style={{
-              textAlign: 'center',
-              marginVertical: 16,
-              color: (theme == 'dark' ? '#fff' : '#000'),
-            }}>2024 &copy; LUX App</Text>
           </View>
-        </View>
+        </BlurView>
       </ImageBackground>
     </KeyboardAvoidingView>
   );
-}
-
-const ImageBackGroundStyle = {
-  flex: 1,
-  justifyContent: 'flex-start',
-  alignItems: 'center',
-  width: '100%'
-}
-
-const HeadingStyle: TextStyle = {
-  color: '#fff',
-  textAlign: 'center',
-  alignContent: 'center',
-  fontSize: 96,
-  marginTop: 32,
-  fontFamily: ROOT_FONT_FAMILY
-}
-
-const HeadingStyleDark: TextStyle = {
-  ...HeadingStyle,
-  color: '#000',
 }
 
 const styles = StyleSheet.create({
@@ -205,30 +183,102 @@ const styles = StyleSheet.create({
     width: '100%',
     height: height,
   },
+  blurOverlay: {
+    flex: 1,
+    width: '100%',
+  },
   container: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  containerDark: {
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-  },
-  containerLight: {
-    backgroundColor: 'rgba(255, 255, 255, 0.5)',
+    paddingHorizontal: 20,
   },
   innerContainer: {
-    flex: 1,
-    justifyContent: 'center',
     width: '100%',
   },
   innerContainerMd: {
-    flex: 1,
-    justifyContent: 'center',
     width: '66.66%',
+  },
+  heading: {
+    textAlign: 'center',
+    fontSize: 72,
+    marginBottom: 16,
+    fontFamily: ROOT_FONT_FAMILY,
+    fontWeight: '400',
   },
   logo: {
     width: "100%",
-    height: 128,
+    height: 100,
     alignSelf: 'center',
+    marginBottom: 32,
+  },
+  formContainer: {
+    width: '100%',
+    gap: 16,
+  },
+  inputWrapper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 4,
+    gap: 10,
+  },
+  inputIcon: {
+    marginRight: 4,
+  },
+  input: {
+    flex: 1,
+    backgroundColor: 'transparent',
+    fontSize: 15,
+  },
+  loginButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 16,
+    borderRadius: 14,
+    marginTop: 8,
+  },
+  loginButtonText: {
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  linkContainer: {
+    alignItems: 'center',
+    marginVertical: 8,
+  },
+  divider: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginVertical: 8,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+  },
+  dividerText: {
+    fontSize: 14,
+    fontWeight: '500',
+  },
+  registerButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 14,
+    borderRadius: 14,
+    borderWidth: 1.5,
+  },
+  registerButtonText: {
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  footer: {
+    textAlign: 'center',
+    fontSize: 12,
+    marginTop: 8,
   },
 });
