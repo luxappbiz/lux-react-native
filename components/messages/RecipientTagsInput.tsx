@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { StyleSheet, View, Text, TextInput, Pressable, useColorScheme } from 'react-native';
+import { StyleSheet, View, Text, TextInput, Pressable, useColorScheme, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { BlurView } from 'expo-blur';
 
 interface Tag {
   id: string;
@@ -28,6 +29,7 @@ export default function RecipientTagsInput({
   clearInputTrigger
 }: RecipientTagsInputProps) {
   const theme = useColorScheme();
+  const isDark = theme === 'dark';
   const [inputValue, setInputValue] = useState('');
   const inputRef = useRef<TextInput | null>(null);
   const debounceTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -53,7 +55,8 @@ export default function RecipientTagsInput({
   };
 
   const handleRemoveTag = (tagId: string) => {
-    const updatedTags = tags.filter(tag => tag.id !== tagId);
+    const tagIdStr = String(tagId);
+    const updatedTags = tags.filter(tag => String(tag.id) !== tagIdStr);
     onTagsChange(updatedTags);
   };
 
@@ -63,37 +66,48 @@ export default function RecipientTagsInput({
     }
   }, [clearInputTrigger]);
 
-  const isDark = theme === 'dark';
+  const textColor = isDark ? '#fff' : '#1a1a1a';
+  const mutedText = isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.4)';
+  const inputBg = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.03)';
 
   return (
     <View style={styles.container}>
       <View style={[
         styles.tagsContainer,
         {
-          backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.05)',
-          borderColor: isDark ? '#444' : '#ccc'
+          backgroundColor: inputBg,
+          borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)',
         }
       ]}>
         {tags.map((tag) => (
-          <View 
-            key={tag.id} 
+          <View
+            key={String(tag.id)}
             style={[
               styles.tag,
-              { backgroundColor: isDark ? 'rgba(0, 201, 81, 0.2)' : 'rgba(0, 201, 81, 0.1)' }
+              {
+                backgroundColor: isDark ? '#fff' : '#1a1a1a',
+              }
             ]}
+            pointerEvents="box-none"
           >
-            <Text style={[styles.tagText, { color: isDark ? '#fff' : '#000' }]}>
+            <Text style={[styles.tagText, { color: isDark ? '#0a0a0f' : '#fff' }]}>
               {tag.label}
             </Text>
             {!disabled && (
               <Pressable
-                style={[
+                onPress={() => {
+                  if (tag && tag.id) {
+                    handleRemoveTag(tag.id);
+                  }
+                }}
+                style={({ pressed }) => [
                   styles.removeButton,
-                  { backgroundColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)' }
+                  { opacity: pressed ? 0.6 : 1 }
                 ]}
-                onPress={() => handleRemoveTag(tag.id)}
+                android_ripple={{ color: isDark ? 'rgba(0,0,0,0.1)' : 'rgba(255,255,255,0.2)' }}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               >
-                <Ionicons name="close" size={14} color={isDark ? '#fff' : '#000'} />
+                <Ionicons name="close" size={14} color={isDark ? '#0a0a0f' : '#fff'} />
               </Pressable>
             )}
           </View>
@@ -104,13 +118,12 @@ export default function RecipientTagsInput({
             style={[
               styles.input,
               {
-                color: isDark ? '#fff' : '#000',
-                placeholderTextColor: isDark ? '#666' : '#999'
+                color: textColor,
               },
               disabled && styles.inputDisabled
             ]}
             placeholder={placeholder}
-            placeholderTextColor={isDark ? '#666' : '#999'}
+            placeholderTextColor={mutedText}
             value={inputValue}
             onChangeText={handleInputChange}
             editable={!disabled}
@@ -131,36 +144,36 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
-    borderRadius: 12,
-    padding: 8,
+    borderRadius: 14,
+    padding: 10,
     borderWidth: 1,
-    minHeight: 48,
+    minHeight: 52,
+    gap: 6,
   },
   tag: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 16,
-    paddingHorizontal: 12,
+    borderRadius: 12,
+    paddingHorizontal: 10,
     paddingVertical: 6,
-    margin: 2,
+    gap: 6,
   },
   tagText: {
-    fontSize: 14,
-    fontWeight: '500',
-    marginRight: 6,
+    fontSize: 13,
+    fontWeight: '600',
   },
   removeButton: {
-    width: 18,
-    height: 18,
-    borderRadius: 9,
+    width: 16,
+    height: 16,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },
   input: {
     flex: 1,
-    fontSize: 16,
+    fontSize: 15,
     paddingVertical: 8,
-    paddingHorizontal: 12,
+    paddingHorizontal: 8,
     minWidth: 120,
   },
   inputDisabled: {

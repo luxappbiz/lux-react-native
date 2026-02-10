@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Text, View, StyleSheet, Pressable, Image, Modal, Alert, useColorScheme } from 'react-native';
+import { Text, View, StyleSheet, Pressable, Image, Modal, Alert, useColorScheme, Platform } from 'react-native';
 import * as FileSystem from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { Button } from 'react-native-paper';
+import { BlurView } from 'expo-blur';
 import TypingBubble from './TypingBubble';
+import { Ionicons } from '@expo/vector-icons';
 
 interface MessageData {
   id: number | string;
@@ -39,16 +41,16 @@ export default function Message ({
   currentUserAvatar?: string;
 }) {
   const theme = useColorScheme();
+  const isDark = theme === 'dark';
   const [reactions, setReactions] = useState<{ user_id: number | string; emoji: string }[]>([]);
   const [myReaction, setMyReaction] = useState<string | null>(null);
   const [showImagePreview, setShowImagePreview] = useState(false);
   const [previewImageUri, setPreviewImageUri] = useState<string>('');
   const isCurrentUser = data.user_id == currentUserID;
-  const textStyle = isCurrentUser ? styles.currentUserText : styles.otherUserText;
   const [tempMessage, setTempMessage] = useState('');
   const isTyping = !isCurrentUser && Boolean(isTypingProp);
   const isSending = isCurrentUser && data?.status === 'sending';
-  
+
   useEffect(() => {
     try {
       if (data.reactions != null) {
@@ -86,7 +88,6 @@ export default function Message ({
       }
       const fileUri = FileSystem.documentDirectory + fileName;
       await FileSystem.downloadAsync(previewImageUri, fileUri);
-      // Show the native share/save dialog
       await Sharing.shareAsync(fileUri);
     } catch (error) {
       console.log(error);
@@ -99,18 +100,18 @@ export default function Message ({
 
   return (
     <View style={[
-      styles.bubbleContainer, 
+      styles.bubbleContainer,
       { alignItems: isCurrentUser ? 'flex-end' : 'flex-start' },
       (reactions.length > 0 ? styles.bubbleHasReaction : styles.bubbleNoReaction),
     ]}>
       <View style={[styles.messageRow, { flexDirection: isCurrentUser ? 'row-reverse' : 'row' }]}>
         {showAvatar && (
-          <Image 
+          <Image
             source={{ uri: avatarUrl }}
             style={[styles.avatar, isCurrentUser ? styles.avatarRight : styles.avatarLeft]}
           />
         )}
-        <View style={{ flex: 1 }}>
+        <View style={{ flex: 1, maxWidth: '75%' }}>
           {data.image_url && (
             <Pressable
               style={[
@@ -124,12 +125,12 @@ export default function Message ({
                 }
               }}
               onLongPress={() => {
-                if (!isTyping) handleLongPress();  
+                if (!isTyping) handleLongPress();
               }}
             >
-              <Image 
-                source={{ uri: data.image_url }} 
-                resizeMode="cover" 
+              <Image
+                source={{ uri: data.image_url }}
+                resizeMode="cover"
                 style={styles.messsageImage}
               />
               {reactions.length > 0 && (
@@ -138,11 +139,13 @@ export default function Message ({
                     <View
                       style={[
                         styles.reaction,
-                        isCurrentUser ? styles.currentUserReaction : styles.otherUserReaction,
+                        {
+                          backgroundColor: isDark ? 'rgba(0,0,0,0.6)' : 'rgba(255,255,255,0.9)',
+                        }
                       ]}
                       key={i}
                     >
-                      <Text>{reaction.emoji}</Text>
+                      <Text style={{ fontSize: 14 }}>{reaction.emoji}</Text>
                     </View>
                   ))}
                 </View>
@@ -155,18 +158,26 @@ export default function Message ({
                 styles.bubble,
                 focusedMessage !== null && (focusedMessage.id === data.id ? styles.bubbleFocused : styles.bubbleNotFocused),
                 isCurrentUser ? styles.currentUserBubble : styles.otherUserBubble,
+                {
+                  backgroundColor: isCurrentUser
+                    ? (isDark ? '#fff' : '#1a1a1a')
+                    : (isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)'),
+                }
               ]}
               onLongPress={() => {
-                if (!isTyping) handleLongPress();  
+                if (!isTyping) handleLongPress();
               }}
             >
               {isTyping ? (
-                <TypingBubble dotColor="#fff" size={10} />
+                <TypingBubble dotColor={isCurrentUser ? (isDark ? '#0a0a0f' : '#fff') : '#fff'} size={8} />
               ) : (
                 <Text
                   style={[
-                    { fontSize: 18, lineHeight: 24, opacity: isSending ? 0.5 : 1 },
-                    textStyle
+                    styles.messageText,
+                    {
+                      color: isCurrentUser ? (isDark ? '#0a0a0f' : '#fff') : (isDark ? '#fff' : '#1a1a1a'),
+                      opacity: isSending ? 0.6 : 1,
+                    }
                   ]}
                 >
                   {message.replace(/\\n/g, '\n')}
@@ -178,16 +189,17 @@ export default function Message ({
                     <View
                       style={[
                         styles.reaction,
-                        isCurrentUser ? styles.currentUserReaction : styles.otherUserReaction,
+                        {
+                          backgroundColor: isDark ? 'rgba(0,0,0,0.6)' : 'rgba(255,255,255,0.9)',
+                        }
                       ]}
                       key={i}
                     >
-                      <Text>{reaction.emoji}</Text>
+                      <Text style={{ fontSize: 14 }}>{reaction.emoji}</Text>
                     </View>
                   ))}
                 </View>
               )}
-              <View style={isCurrentUser ? styles.tailRight : styles.tailLeft} />
             </Pressable>
           )}
         </View>
@@ -198,31 +210,28 @@ export default function Message ({
         animationType="fade"
         onRequestClose={() => setShowImagePreview(false)}
       >
-        <View style={styles.modalOverlay}>
-          <Image 
+        <BlurView intensity={80} tint="dark" style={styles.modalOverlay}>
+          <Image
             source={{ uri: previewImageUri }}
-            style={{ width: '90%', height: '70%', resizeMode: 'contain' }}
+            style={styles.previewImage}
           />
-          <View style={{ flexDirection: 'row', justifyContent: 'flex-start', marginTop: 8 }}>
-            <Button
-              mode="outlined"
+          <View style={styles.modalActions}>
+            <Pressable
               onPress={() => setShowImagePreview(false)}
-              style={{ marginHorizontal: 8 }}
-              textColor='#fff'
+              style={[styles.modalButton, { backgroundColor: 'rgba(255,255,255,0.2)' }]}
             >
-              Close
-            </Button>
-            <Button
-              mode="contained"
+              <Ionicons name="close" size={20} color="#fff" />
+              <Text style={styles.modalButtonText}>Close</Text>
+            </Pressable>
+            <Pressable
               onPress={handleDownloadImage}
-              style={{ marginHorizontal: 8 }}
-              buttonColor='#fff'
-              textColor='#000'
+              style={[styles.modalButton, { backgroundColor: '#fff' }]}
             >
-              Download
-            </Button>
+              <Ionicons name="download-outline" size={20} color="#1a1a1a" />
+              <Text style={[styles.modalButtonText, { color: '#1a1a1a' }]}>Download</Text>
+            </Pressable>
           </View>
-        </View>
+        </BlurView>
       </Modal>
     </View>
   );
@@ -231,7 +240,8 @@ export default function Message ({
 const styles = StyleSheet.create({
   bubbleContainer: {
     flex: 1,
-    marginBottom: 8,
+    marginBottom: 12,
+    paddingHorizontal: 12,
   },
   messageRow: {
     flexDirection: 'row',
@@ -243,127 +253,115 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
+    borderWidth: 1.5,
+    borderColor: 'rgba(255,255,255,0.1)',
   },
   avatarLeft: {
-    marginRight: 4,
+    marginRight: 6,
   },
   avatarRight: {
-    marginLeft: 4,
+    marginLeft: 6,
   },
   bubble: {
     position: 'relative',
-    borderRadius: 16,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
+    borderRadius: 18,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    ...Platform.select({
+      ios: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 4,
+      },
+      android: {
+        elevation: 2,
+      },
+    }),
   },
   bubbleFocused: {
     borderRadius: 20,
+    transform: [{ scale: 1.02 }],
   },
   bubbleNotFocused: {
     opacity: 0.5,
   },
   currentUserBubble: {
-    backgroundColor: '#9C27B0',
     alignSelf: 'flex-end',
-    marginLeft: 16,
   },
   otherUserBubble: {
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
     alignSelf: 'flex-start',
-    marginRight: 16,
   },
   bubbleHasReaction: {
-    marginBottom: 24,
+    marginBottom: 28,
   },
   bubbleNoReaction: {
     marginBottom: 0,
   },
-  isGNetworkBubble: {
-    padding: 0,
-    paddingHorizontal: 0,
-    paddingVertical: 0,
-  },
-  linkPreviewImage: {
-    height: 80,
-    width: 256,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-  },
   messsageImage: {
-    height: 96,
-    width: 96,
-    borderRadius: 20,
-    objectFit: 'contain',
+    height: 200,
+    width: 200,
+    borderRadius: 18,
     marginBottom: 4,
   },
   imageWrapper: {
     marginBottom: 4,
   },
-  tailRight: {
-    position: 'absolute',
-    right: 10,
-    bottom: -6,
-    width: 0,
-    height: 0,
-    borderTopWidth: 8,
-    borderLeftWidth: 8,
-    borderRightWidth: 8,
-    borderLeftColor: 'transparent',
-    borderRightColor: 'transparent',
-    borderTopColor: '#9C27B0',
-  },
-  tailLeft: {
-    position: 'absolute',
-    left: 10,
-    bottom: -6,
-    width: 0,
-    height: 0,
-    borderTopWidth: 8,
-    borderLeftWidth: 8,
-    borderRightWidth: 8,
-    borderLeftColor: 'transparent',
-    borderRightColor: 'transparent',
-    borderTopColor: '#212121',
-  },
   reactions: {
     position: 'absolute',
     flexDirection: 'row',
     columnGap: 4,
-    left: 16,
-    bottom: -20,
+    left: 14,
+    bottom: -22,
     zIndex: 2,
   },
   reaction: {
-    padding: 4,
-    borderRadius: 50,
+    paddingHorizontal: 6,
+    paddingVertical: 3,
+    borderRadius: 12,
+    ...Platform.select({
+      ios: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.2,
+        shadowRadius: 2,
+      },
+      android: {
+        elevation: 2,
+      },
+    }),
   },
-  currentUserReaction: {
-    backgroundColor: '#212121',
-  },
-  otherUserReaction: {
-    backgroundColor: '#9C27B0',
-  },
-  currentUserText: {
-    color: 'white',
-  },
-  otherUserText: {
-    color: '#fff',
-    alignSelf: 'flex-start',
-  },
-  timestampContainer: {
-    height: '100%',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 2,
-  },
-  timestampText: {
-    fontSize: 10,
-    color: '#888',
+  messageText: {
+    fontSize: 15,
+    lineHeight: 20,
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.6)',
     justifyContent: 'center',
     alignItems: 'center',
-  }
+  },
+  previewImage: {
+    width: '90%',
+    height: '70%',
+    resizeMode: 'contain',
+    borderRadius: 12,
+  },
+  modalActions: {
+    flexDirection: 'row',
+    gap: 12,
+    marginTop: 20,
+  },
+  modalButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    borderRadius: 12,
+  },
+  modalButtonText: {
+    color: '#fff',
+    fontSize: 15,
+    fontWeight: '600',
+  },
 });

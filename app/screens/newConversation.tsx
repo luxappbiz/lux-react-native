@@ -1,9 +1,12 @@
-import React, { useState, useEffect, useContext } from 'react';
-import { StyleSheet, View, Text, ScrollView, Alert, Pressable, useColorScheme, ActivityIndicator } from 'react-native';
+import React, { useState, useEffect, useContext, useLayoutEffect } from 'react';
+import { StyleSheet, View, Text, ScrollView, Alert, Pressable, useColorScheme, Platform } from 'react-native';
 import axios from 'axios';
 import { UserContext } from '../context/user-context';
 import RecipientTagsInput from '@/components/messages/RecipientTagsInput';
 import SuggestedMembers from '@/components/messages/SuggestedMembers';
+import { Ionicons } from '@expo/vector-icons';
+import LoadingSpinner from '@/components/LoadingSpinner';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface Tag {
   id: string;
@@ -24,13 +27,36 @@ interface Member {
 
 export default function NewConversationScreen({ route, navigation }: { route: any, navigation: any }) {
   const theme = useColorScheme();
+  const isDark = theme === 'dark';
+  const insets = useSafeAreaInsets();
   const { user, userToken, userApplicationPassword } = useContext(UserContext);
+  const pageBg = isDark ? '#0a0a0f' : '#f2f3f7';
+  const cardBg = isDark ? '#16161e' : '#fff';
+  const textColor = isDark ? '#fff' : '#1a1a1a';
+  const mutedText = isDark ? 'rgba(255,255,255,0.45)' : 'rgba(0,0,0,0.4)';
   const [loading, setLoading] = useState(false);
   const [recipients, setRecipients] = useState<Tag[]>([]);
   const [suggestedMembers, setSuggestedMembers] = useState<Member[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [loadingSuggestions, setLoadingSuggestions] = useState(false);
   const [clearInputTrigger, setClearInputTrigger] = useState(0);
+
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerStyle: {
+        backgroundColor: pageBg,
+        borderBottomWidth: 0,
+        elevation: 0,
+        shadowOpacity: 0,
+      },
+      headerShadowVisible: false,
+      headerTitleStyle: {
+        fontWeight: '700',
+        fontSize: 18,
+      },
+      headerTintColor: textColor,
+    });
+  }, [navigation, pageBg, textColor]);
 
   useEffect(() => {
     loadSuggestedMembers();
@@ -121,13 +147,14 @@ export default function NewConversationScreen({ route, navigation }: { route: an
   };
 
   const handleMemberSelect = (member: Member) => {
-    const isAlreadySelected = recipients.some(r => r.id === member.id.toString());
+    const memberIdStr = String(member.id);
+    const isAlreadySelected = recipients.some(r => String(r.id) === memberIdStr);
     if (isAlreadySelected) {
       Alert.alert('Already Selected', 'This member is already in your recipients list.');
       return;
     }
     const newTag: Tag = {
-      id: member.id.toString(),
+      id: memberIdStr,
       label: member.name || member.user_nicename,
       value: member.user_nicename,
     };
@@ -188,17 +215,26 @@ export default function NewConversationScreen({ route, navigation }: { route: an
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: theme === 'dark' ? '#000000' : '#f2f2f2' }]}>
+    <View style={[styles.container, { backgroundColor: pageBg }]}>
       {loading && (
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={theme === 'dark' ? '#fff' : '#000'} />
+          <LoadingSpinner />
         </View>
       )}
       {!loading && (
         <>
-          <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
-            <View style={styles.section}>
-              <Text style={[styles.sectionLabel, { color: theme === 'dark' ? '#fff' : '#000' }]}>To:</Text>
+          <ScrollView
+            style={styles.scrollView}
+            contentContainerStyle={[styles.scrollContent, { paddingBottom: insets.bottom + 100 }]}
+            showsVerticalScrollIndicator={false}
+          >
+            <View style={[styles.section, { backgroundColor: cardBg, ...cardShadow(isDark) }]}>
+              <View style={styles.sectionHeader}>
+                <View style={[styles.sectionIcon, { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.03)' }]}>
+                  <Ionicons name="person-add-outline" size={20} color={textColor} />
+                </View>
+                <Text style={[styles.sectionTitle, { color: textColor }]}>Recipients</Text>
+              </View>
               <RecipientTagsInput
                 tags={recipients}
                 onTagsChange={setRecipients}
@@ -215,18 +251,31 @@ export default function NewConversationScreen({ route, navigation }: { route: an
               selectedMemberIds={recipients.map(r => r.id)}
             />
           </ScrollView>
-          <View style={[styles.buttonContainer, { backgroundColor: theme === 'dark' ? '#1a1a1a' : '#fff' }]}>
+          <View style={[styles.buttonContainer, { backgroundColor: cardBg, borderTopColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)', paddingBottom: Math.max(insets.bottom, 12) }]}>
             <Pressable
               style={[
                 styles.createButton,
-                recipients.length > 0
-                  ? { backgroundColor: '#00c951' }
-                  : styles.createButtonDisabled
+                {
+                  backgroundColor: recipients.length > 0
+                    ? (isDark ? '#fff' : '#1a1a1a')
+                    : (isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)'),
+                  opacity: recipients.length > 0 ? 1 : 0.5,
+                }
               ]}
               onPress={handleCreateConversation}
               disabled={recipients.length === 0}
             >
-              <Text style={styles.createButtonText}>Create Conversation</Text>
+              <Ionicons
+                name="chatbubbles-outline"
+                size={18}
+                color={recipients.length > 0 ? (isDark ? '#0a0a0f' : '#fff') : mutedText}
+              />
+              <Text style={[
+                styles.createButtonText,
+                { color: recipients.length > 0 ? (isDark ? '#0a0a0f' : '#fff') : mutedText }
+              ]}>
+                Create Conversation
+              </Text>
             </Pressable>
           </View>
         </>
@@ -235,52 +284,77 @@ export default function NewConversationScreen({ route, navigation }: { route: an
   );
 }
 
+function cardShadow(isDark: boolean) {
+  return Platform.select({
+    ios: {
+      shadowColor: isDark ? '#000' : 'rgba(0,0,0,0.06)',
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: isDark ? 0.35 : 1,
+      shadowRadius: 12,
+    },
+    android: {
+      elevation: isDark ? 0 : 4,
+    },
+  });
+}
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-  },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
-    padding: 16,
-    paddingBottom: 100,
-  },
-  section: {
-    marginBottom: 16,
-  },
-  sectionLabel: {
-    fontSize: 16,
-    fontWeight: '600',
-    marginBottom: 8,
   },
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
   },
+  scrollView: {
+    flex: 1,
+  },
+  scrollContent: {
+    padding: 12,
+    gap: 12,
+  },
+  section: {
+    borderRadius: 18,
+    padding: 16,
+    gap: 12,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginBottom: 4,
+  },
+  sectionIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  sectionTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+  },
   buttonContainer: {
     position: 'absolute',
     bottom: 0,
     left: 0,
     right: 0,
-    padding: 16,
+    paddingHorizontal: 12,
+    paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.1)',
   },
   createButton: {
-    borderRadius: 12,
-    padding: 16,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  createButtonDisabled: {
-    backgroundColor: '#333',
-    opacity: 0.5,
+    gap: 8,
+    paddingVertical: 16,
+    borderRadius: 16,
   },
   createButtonText: {
-    color: '#fff',
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '700',
   },
 });

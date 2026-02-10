@@ -28,41 +28,31 @@ export default function MessagesTab({ navigation }: any) {
 
   useFocusEffect(
     useCallback(() => {
-      if (hasValidSubscription === false) {
-        setRefreshing(false);
-        return;
-      }
-    }, [hasValidSubscription])
+      setRefreshing(false);
+    }, [])
   );
 
   useEffect(() => {
-    if (hasValidSubscription) {
-      getConversations();
-      getBlocked();
-    } else if (hasValidSubscription === false) {
-      setConversations([]);
-      setRefreshing(false);
-    }
-  }, [hasValidSubscription]);
+    getConversations();
+    getBlocked();
+  }, []);
 
   const onRefresh = useCallback(() => {
-    if (_userContext.userToken && hasValidSubscription) {
+    if (_userContext.userToken) {
       getConversations();
     } else {
       setRefreshing(false);
     }
-  }, [hasValidSubscription]);
+  }, []);
 
   useEffect(() => {
-    if (hasValidSubscription) {
-      getSellers();
-    }
-  }, [showSellers, hasValidSubscription]);
+    getSellers();
+  }, [showSellers]);
 
   useLayoutEffect(() => {
     navigation.setOptions({
       headerRight: () => {
-        return hasValidSubscription ? (
+        return (
           <IconButton
             icon="pencil"
             color="white"
@@ -70,10 +60,10 @@ export default function MessagesTab({ navigation }: any) {
               navigation.navigate('NewConversationScreen');
             }}
           />
-        ) : null;
+        );
       },
     });
-  }, [navigation, hasValidSubscription]);
+  }, [navigation]);
 
   const getConversations = () => {
     const time = new Date().getTime();
@@ -186,10 +176,6 @@ export default function MessagesTab({ navigation }: any) {
     );
   }
 
-  if (hasValidSubscription === false && !skipSubscriptionCheck) {
-    return <MembershipScreen />;
-  }
-
   const filteredConversations = conversations.filter(conversation => 
     !blocked.includes(conversation.conversation_user_ids[1])
   );
@@ -233,7 +219,7 @@ export default function MessagesTab({ navigation }: any) {
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
         ListHeaderComponent={renderListHeader}
-        contentContainerStyle={{ flexGrow: 1 }}
+        contentContainerStyle={[styles.listContent, { paddingHorizontal: 12, paddingTop: 12, paddingBottom: 12 }]}
       />
     </KeyboardAvoidingView>
   );
@@ -250,5 +236,8 @@ const styles = StyleSheet.create({
   searchContainer: {
     padding: 16,
     marginBottom: 16,
+  },
+  listContent: {
+    flexGrow: 1,
   },
 });

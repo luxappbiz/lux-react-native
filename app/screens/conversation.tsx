@@ -1,21 +1,24 @@
-
-import { useState, useLayoutEffect, useEffect, useContext, useCallback, useRef, createRef } from 'react';
-import { useColorScheme, StyleSheet, ScrollView, View, Text, FlatList, Clipboard, KeyboardAvoidingView, Platform, Animated, Keyboard, Alert, InteractionManager, Pressable, TextInput, NativeSyntheticEvent, NativeScrollEvent } from 'react-native';
+import { useState, useLayoutEffect, useEffect, useContext, useCallback, useRef } from 'react';
+import { useColorScheme, StyleSheet, View, Text, FlatList, Clipboard, KeyboardAvoidingView, Platform, Animated, Keyboard, Alert, Pressable, TextInput, NativeSyntheticEvent, NativeScrollEvent } from 'react-native';
 import { useHeaderHeight } from '@react-navigation/elements';
-import { IconButton, List } from 'react-native-paper';
+import { IconButton } from 'react-native-paper';
 import axios from 'axios';
 import { UserContext } from '../context/user-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import RBSheet from 'react-native-raw-bottom-sheet';
+import { BlurView } from 'expo-blur';
 
 import Message from '@/components/messages/Message';
 import CreateMessage from '@/components/messages/CreateMessage';
 import ConfirmModal from '@/components/ConfirmModal';
 import React from 'react';
+import LoadingSpinner from '@/components/LoadingSpinner';
 
 export default function ConversationScreen({ route, navigation }: { route: any, navigation: any }) {
   const theme = useColorScheme();
-  const text_color = theme === 'dark' ? '#fff' : '#000';
+  const isDark = theme === 'dark';
+  const textColor = isDark ? '#fff' : '#1a1a1a';
+  const pageBg = isDark ? '#0a0a0f' : '#f2f3f7';
   const headerHeight = useHeaderHeight();
   const _userContext = useContext(UserContext);
   const [loading, setLoading] = useState(true);
@@ -82,7 +85,7 @@ export default function ConversationScreen({ route, navigation }: { route: any, 
     if (conversationID == null) {
       return;
     }
-    getMessages(); // Get Messages & Mark Unread Messages as Read
+    getMessages();
   }, [conversationID, paged]);
 
   useEffect(() => {
@@ -121,20 +124,29 @@ export default function ConversationScreen({ route, navigation }: { route: any, 
   useLayoutEffect(() => {
     navigation.setOptions({
       title: route.params.conversation ? route.params.conversation?.name : 'Conversation',
+      headerStyle: {
+        backgroundColor: pageBg,
+        borderBottomWidth: 0,
+        elevation: 0,
+        shadowOpacity: 0,
+      },
+      headerShadowVisible: false,
+      headerTitleStyle: {
+        fontWeight: '700',
+        fontSize: 18,
+      },
       headerRight: () => (
-        <Ionicons 
-          name='ellipsis-vertical-outline' 
-          color={theme == 'dark' ? '#fff' : '#000'} 
+        <IconButton
+          icon='dots-vertical'
+          iconColor={textColor}
           onPress={() => {
             setBottomSheetView('conversation_options');
             refRBSheet?.current?.open();
           }}
-          size={20}
-          style={{ marginRight: 16 }}
         />
       ),
     });
-  }, [navigation]);
+  }, [navigation, pageBg, textColor]);
 
   const createConversation = async () => {
     try {
@@ -147,7 +159,7 @@ export default function ConversationScreen({ route, navigation }: { route: any, 
         {
           headers: {
             'Authorization': 'Basic ' + btoa(_userContext.user.user_login + ":" + _userContext.userApplicationPassword)
-          },          
+          },
         }
       );
       if (res.data.conversation_id) {
@@ -156,7 +168,6 @@ export default function ConversationScreen({ route, navigation }: { route: any, 
         console.error(res.data);
         setErrorMsg('Failed to create conversation.');
       }
-      // setLoading(false);
     } catch (error) {
       console.error(error);
       setErrorMsg(String(error));
@@ -221,7 +232,7 @@ export default function ConversationScreen({ route, navigation }: { route: any, 
   function getCurrentDateTime() {
     const now = new Date();
     const year = now.getFullYear();
-    const month = String(now.getMonth() + 1).padStart(2, '0'); // January is 0!
+    const month = String(now.getMonth() + 1).padStart(2, '0');
     const day = String(now.getDate()).padStart(2, '0');
     const hours = String(now.getHours()).padStart(2, '0');
     const minutes = String(now.getMinutes()).padStart(2, '0');
@@ -233,20 +244,19 @@ export default function ConversationScreen({ route, navigation }: { route: any, 
     async (new_message_str: string, mediaFile: any = null) => {
       if (new_message_str.trim() === '' && !mediaFile) return;
       setSending(true);
-      // 1) optimistic "sending" bubble
       const tempId = `temp-${Date.now()}`;
       const currentDateTime = getCurrentDateTime();
       const optimisticMsg = {
         id: tempId,
         conversation_id: conversationID,
         user_id: _userContext.user.ID,
-        message: new_message_str,                  
+        message: new_message_str,
         attachment_id: null,
         image_url: null,
         reactions: null,
         updated_at: currentDateTime,
         created_at: currentDateTime,
-        status: 'sending' as const,   
+        status: 'sending' as const,
       };
       shouldAutoScrollRef.current = true;
       setMessages((prev) => [...prev, optimisticMsg]);
@@ -289,9 +299,8 @@ export default function ConversationScreen({ route, navigation }: { route: any, 
             reactions: null,
             updated_at: currentDateTime,
             created_at: currentDateTime,
-            status: 'sent' as const,   // <<< NEW
+            status: 'sent' as const,
           };
-          // 2) replace optimistic with real one
           setMessages((prev) => prev.map((m) => (m.id === tempId ? serverMsg : m)));
         } else {
           throw new Error(res.data?.error || 'Unknown send error');
@@ -308,7 +317,6 @@ export default function ConversationScreen({ route, navigation }: { route: any, 
     },
     [conversationID]
   );
-
 
   const onUpdateMessage = async (new_text: string) => {
     if (!editMessage) return;
@@ -349,7 +357,7 @@ export default function ConversationScreen({ route, navigation }: { route: any, 
       return;
     } else if (selectedValue == 'copy') {
       Clipboard.setString(message_obj.message);
-      Alert.alert('Copied', 'Copied message.');
+      Alert.alert('Copied', 'Message copied to clipboard.');
       resetFocusedMessage();
     } else if (selectedValue == 'mark_unread') {
       Alert.alert('To do', 'Mark Unread');
@@ -415,18 +423,21 @@ export default function ConversationScreen({ route, navigation }: { route: any, 
   }
 
   useEffect(() => {
+    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+    
     const keyboardWillShow = (event) => {
       Animated.parallel([
         Animated.timing(keyboardHeight, {
-          duration: event.duration || 300, // Default duration if not provided
+          duration: event.duration || 300,
           toValue: event.endCoordinates.height,
-          useNativeDriver: false, // Cannot use native driver for layout animations
+          useNativeDriver: false,
         }),
       ]).start();
       if (refMessagesList.current) {
-        setTimeout(()=>{
-          refMessagesList.current.scrollToEnd({ animated: true }); // this kinda works, not perfect
-        },200)
+        setTimeout(() => {
+          refMessagesList.current.scrollToEnd({ animated: true });
+        }, 200)
       }
     };
     const keyboardWillHide = (event) => {
@@ -438,8 +449,8 @@ export default function ConversationScreen({ route, navigation }: { route: any, 
         }),
       ]).start();
     };
-    const keyboardWillShowSub = Keyboard.addListener('keyboardWillShow', keyboardWillShow);
-    const keyboardWillHideSub = Keyboard.addListener('keyboardWillHide', keyboardWillHide);
+    const keyboardWillShowSub = Keyboard.addListener(showEvent, keyboardWillShow);
+    const keyboardWillHideSub = Keyboard.addListener(hideEvent, keyboardWillHide);
     return () => {
       keyboardWillShowSub.remove();
       keyboardWillHideSub.remove();
@@ -467,8 +478,7 @@ export default function ConversationScreen({ route, navigation }: { route: any, 
     refRBSheet?.current?.open();
   };
 
-
-  const onEmojiSelect = async (this_emoji: string) => { 
+  const onEmojiSelect = async (this_emoji: string) => {
     let new_reactions = [] as any
     const currentUserID = _userContext.user.ID
     const message_obj = focusedMessage
@@ -479,7 +489,6 @@ export default function ConversationScreen({ route, navigation }: { route: any, 
       ];
     } else if (reactions.length > 0) {
       let user_has_existing_reaction = false;
-      // Update existing user reaction if exists
       reactions.map((reaction) => {
         if (reaction.user_id == currentUserID) {
           reaction.emoji = this_emoji;
@@ -518,7 +527,7 @@ export default function ConversationScreen({ route, navigation }: { route: any, 
         setMessages(temp_messages)
       }).catch((err) => {
         console.error(err);
-      }).finally(()=>{
+      }).finally(() => {
         resetFocusedMessage();
       });
     } catch (err) {
@@ -532,60 +541,70 @@ export default function ConversationScreen({ route, navigation }: { route: any, 
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       keyboardVerticalOffset={Platform.OS === 'ios' ? headerHeight : 0}
     >
-      <View
-        style={[
-          styles.container,
-          {
-            backgroundColor: theme === 'dark' ? '#080808' : '#f2f2f2',
-          },
-        ]}
-      >
+      <Animated.View style={[styles.container, { backgroundColor: pageBg, paddingBottom: Platform.OS === 'android' ? keyboardHeight : 0 }]}>
         {loading && (
           <View style={styles.loadingContainer}>
-            <Text style={{ color: text_color }}>Loading....</Text>
+            <View style={styles.loadingContent}>
+              {[0, 1, 2, 3].map((index) => (
+                <View key={index} style={[styles.messageSkeleton, { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)' }]}>
+                  <View style={[styles.skeletonAvatar, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)' }]} />
+                  <View style={styles.skeletonMessageContent}>
+                    <View style={[styles.skeletonMessageLine, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)' }]} />
+                    <View style={[styles.skeletonMessageLineShort, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)' }]} />
+                  </View>
+                </View>
+              ))}
+            </View>
           </View>
         )}
         {!loading && messagesLoaded && messages.length === 0 && (
-          <View style={styles.loadingContainer}>
-            <Text style={{ color: text_color }}>No messages yet...</Text>
+          <View style={styles.emptyContainer}>
+            <View style={[styles.emptyIcon, { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.03)' }]}>
+              <Ionicons name="chatbubbles-outline" size={32} color={isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.4)'} />
+            </View>
+            <Text style={[styles.emptyText, { color: textColor }]}>No messages yet</Text>
+            <Text style={[styles.emptySub, { color: isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.4)' }]}>
+              Start the conversation
+            </Text>
           </View>
         )}
         {!loading && messages.length > 0 && (
-          <>
-            <FlatList
-              ref={refMessagesList}
-              data={messages}
-              keyExtractor={keyExtractor}
-              renderItem={({ item }) => {
-                if (item.deleted_at) return null;
-                return (
-                  <Message
-                    data={item}
-                    message={item.message}
-                    currentUserID={_userContext.user.ID}
-                    emojis={messageEmojis}
-                    focusedMessage={focusedMessage}
-                    setFocusedMessage={setFocusedMessage}
-                    setShowOptions={handleShowBottomSheetMessageOptions}
-                  />
-                );
-              }}
-              contentContainerStyle={[styles.messagesList, { rowGap: 12 }]}
-              style={styles.messagesContainerList}
-              keyboardShouldPersistTaps="handled"
-              initialNumToRender={20}
-              windowSize={10}
-              removeClippedSubviews
-              onScroll={onScroll}
-              scrollEventThrottle={16}
-              ListFooterComponent={<View style={{ height: keyboardVisible ? 12 : 4 }} />}
-              onContentSizeChange={() => {
-                if (isAtBottom) {
-                  scrollToEnd(false);
-                }
-              }}
-            />
-          </>
+          <FlatList
+            ref={refMessagesList}
+            data={messages}
+            keyExtractor={keyExtractor}
+            renderItem={({ item }) => {
+              if (item.deleted_at) return null;
+              return (
+                <Message
+                  data={item}
+                  message={item.message}
+                  currentUserID={_userContext.user.ID}
+                  emojis={messageEmojis}
+                  focusedMessage={focusedMessage}
+                  setFocusedMessage={setFocusedMessage}
+                  setShowOptions={handleShowBottomSheetMessageOptions}
+                  isTyping={false}
+                  userAvatar={route.params.conversation?.avatar}
+                  currentUserAvatar={_userContext.user?.avatar}
+                />
+              );
+            }}
+            contentContainerStyle={styles.messagesList}
+            style={styles.messagesContainerList}
+            keyboardShouldPersistTaps="handled"
+            initialNumToRender={20}
+            windowSize={10}
+            removeClippedSubviews
+            onScroll={onScroll}
+            scrollEventThrottle={16}
+            ListFooterComponent={<View style={{ height: keyboardVisible ? 12 : 4 }} />}
+            onContentSizeChange={() => {
+              if (isAtBottom) {
+                scrollToEnd(false);
+              }
+            }}
+          />
         )}
         <CreateMessage
           handleCreate={onSendMessage}
@@ -596,159 +615,165 @@ export default function ConversationScreen({ route, navigation }: { route: any, 
           setEditMessage={setEditMessage}
           onMessageChange={(text: string) => setCreateMessageStr(text)}
         />
-      <ConfirmModal 
-        text="Are you sure you want to block this person? Blocking prevents all messaging between you and them."
-        visible={confirmModalShow} 
-        onConfirm={async () => {
-          setConfirmModalShow(false);
-          await handleBlockUser();
-        }}
-        onCancel={() => {
-          setConfirmModalShow(false);
-        }}
-      />
-      <RBSheet
-        ref={refRBSheet}
-        customStyles={{
-          wrapper: { backgroundColor: 'transparent' },
-          draggableIcon: { backgroundColor: '#000' },
-          container: { borderTopLeftRadius: 16, borderTopRightRadius: 16 },
-        }}
-        height={256}
-        onClose={() => {
-          setFocusedMessage(null);
-        }}
-      >
-        <View 
-          style={[
-            styles.rbContainer, 
-            { backgroundColor: (theme == 'dark' ? '#333' : '#fff') }
-          ]}
+        <ConfirmModal
+          text="Are you sure you want to block this person? Blocking prevents all messaging between you and them."
+          visible={confirmModalShow}
+          onConfirm={async () => {
+            setConfirmModalShow(false);
+            await handleBlockUser();
+          }}
+          onCancel={() => {
+            setConfirmModalShow(false);
+          }}
+        />
+        <RBSheet
+          ref={refRBSheet}
+          customStyles={{
+            wrapper: { backgroundColor: 'rgba(0,0,0,0.5)' },
+            draggableIcon: {
+              backgroundColor: isDark ? 'rgba(255,255,255,0.25)' : 'rgba(0,0,0,0.15)',
+              width: 36,
+            },
+            container: {
+              borderTopLeftRadius: 24,
+              borderTopRightRadius: 24,
+              backgroundColor: isDark ? '#16161e' : '#fff',
+            },
+          }}
+          height={320}
+          onClose={() => {
+            setFocusedMessage(null);
+          }}
         >
-          {bottomSheetView == 'conversation_options' && (
-            <List.Section>
-              <List.Item
-                title={`Block ${route.params.conversation ? route.params.conversation?.name : 'Person'}`}
-                left={() => <List.Icon icon="account-cancel" />}
+          <View style={styles.rbContainer}>
+            {bottomSheetView == 'conversation_options' && (
+              <Pressable
                 onPress={onBlockPersonClick}
-              />
-            </List.Section>
-          )}
-          {bottomSheetView == 'message_options' && (
-            <View style={{ flex: 1 }}>
-              <FlatList
-                horizontal
-                data={messageEmojis}
-                renderItem={({ item }) => {
-                  if (item === '+') {
+                style={[styles.sheetOption, { backgroundColor: isDark ? 'rgba(239,68,68,0.1)' : 'rgba(239,68,68,0.05)' }]}
+              >
+                <View style={[styles.sheetOptionIcon, { backgroundColor: 'rgba(239,68,68,0.15)' }]}>
+                  <Ionicons name="ban-outline" size={20} color="#ef4444" />
+                </View>
+                <Text style={[styles.sheetOptionText, { color: '#ef4444' }]}>
+                  Block {route.params.conversation ? route.params.conversation?.name : 'Person'}
+                </Text>
+                <Ionicons name="chevron-forward" size={16} color={isDark ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.25)'} />
+              </Pressable>
+            )}
+            {bottomSheetView == 'message_options' && (
+              <View style={{ flex: 1 }}>
+                <FlatList
+                  horizontal
+                  data={messageEmojis}
+                  renderItem={({ item }) => {
+                    if (item === '+') {
+                      return (
+                        <Pressable
+                          style={[
+                            styles.emojiItem,
+                            { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)' },
+                          ]}
+                          onPress={() => {
+                            setBottomSheetView('emoji_input');
+                          }}
+                        >
+                          <Text style={{ fontSize: 20 }}>➕</Text>
+                        </Pressable>
+                      );
+                    }
                     return (
                       <Pressable
                         style={[
                           styles.emojiItem,
                           {
-                            backgroundColor: theme === 'dark' ? 'rgba(255, 255, 255, 0.125)' : 'rgba(0, 0, 0, 0.125)',
+                            backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)',
+                            opacity: myFocusedMessageReaction == item ? 0.5 : 1,
                           },
                         ]}
-                        onPress={() => {
-                          setBottomSheetView('emoji_input');
+                        onPress={async () => {
+                          await onEmojiSelect(item);
                         }}
+                        disabled={myFocusedMessageReaction == item}
                       >
-                        <Text style={{ fontSize: 20 }}>➕</Text>
+                        <Text style={{ fontSize: 20 }}>{item}</Text>
                       </Pressable>
                     );
-                  }
-                  return (
-                    <Pressable
-                      style={[
-                        styles.emojiItem,
-                        {
-                          backgroundColor: theme === 'dark' ? 'rgba(255, 255, 255, 0.125)' : 'rgba(0, 0, 0, 0.125)',
-                        },
-                        myFocusedMessageReaction != null && myFocusedMessageReaction == item
-                          ? styles.emojiItemDisabled
-                          : styles.emojiItemNotDisabled,
-                      ]}
-                      onPress={async () => {
-                        await onEmojiSelect(item);
-                      }}
-                      disabled={myFocusedMessageReaction == item}
-                    >
-                      <Text style={{ fontSize: 20 }}>{item}</Text>
-                    </Pressable>
-                  );
-                }}
-                keyExtractor={(_, index) => index.toString()}
-                contentContainerStyle={styles.emojisList}
-              />
-              <FlatList
-                data={messageOptions}
-                renderItem={({ item }) => {
-                  if (focusedMessage == null) {
-                    return null;
-                  }
-                  const isCurrentUser = (focusedMessage.user_id == _userContext.user.ID);
-                  if (isCurrentUser && item.value == 'mark_unread') {
-                    return null;
-                  }
-                  if (!isCurrentUser && (item.value == 'edit' || item.value == 'delete')) {
-                    return null;
-                  }
-                  return (
-                    <Pressable style={[
-                        styles.sheetMessageOption,
-                        { backgroundColor: theme === 'dark' ? 'rgba(255, 255, 255, 0.125)' : 'rgba(0, 0, 0, 0.125)' },
-                      ]}
-                      onPress={() => {
-                        messageSelectOption(focusedMessage, item.value);
-                      }}
-                    >
-                      <Ionicons name={item.icon as any} style={{ fontSize: 16, color: text_color }}/>
-                      <Text style={{ color: text_color }}>{item.label}</Text>
-                    </Pressable>
-                  );
-                }}
-                contentContainerStyle={styles.sheetMessageList}
-              />
-            </View>
-          )}
-          {bottomSheetView === 'emoji_input' && (
-            <View style={{ padding: 16 }}>
-              <Text style={{ color: text_color, fontSize: 16, marginBottom: 8 }}>Type an emoji:</Text>
-              <TextInput
-                style={{
-                  backgroundColor: theme === 'dark' ? '#222' : '#eee',
-                  color: text_color,
-                  padding: 12,
-                  borderRadius: 8,
-                  fontSize: 24,
-                }}
-                maxLength={2}
-                autoFocus
-                keyboardType="default"
-                onChangeText={(emoji) => setMyFocusedMessageReaction(emoji)}
-                value={myFocusedMessageReaction || ''}
-              />
-              <Pressable
-                style={{
-                  marginTop: 16,
-                  backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                  padding: 12,
-                  borderRadius: 8,
-                  alignItems: 'center',
-                }}
-                onPress={async () => {
-                  if (myFocusedMessageReaction) {
-                    await onEmojiSelect(myFocusedMessageReaction);
-                  }
-                }}
-              >
-                <Text style={{ color: '#fff', fontWeight: 'bold' }}>Add Reaction</Text>
-              </Pressable>
-            </View>
-          )}
-        </View>
-      </RBSheet>
-      </View>
+                  }}
+                  keyExtractor={(_, index) => index.toString()}
+                  contentContainerStyle={styles.emojisList}
+                />
+                <FlatList
+                  data={messageOptions}
+                  renderItem={({ item }) => {
+                    if (focusedMessage == null) {
+                      return null;
+                    }
+                    const isCurrentUser = (focusedMessage.user_id == _userContext.user.ID);
+                    if (isCurrentUser && item.value == 'mark_unread') {
+                      return null;
+                    }
+                    if (!isCurrentUser && (item.value == 'edit' || item.value == 'delete')) {
+                      return null;
+                    }
+                    return (
+                      <Pressable
+                        style={[
+                          styles.sheetOption,
+                          { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.03)' },
+                        ]}
+                        onPress={() => {
+                          messageSelectOption(focusedMessage, item.value);
+                        }}
+                      >
+                        <View style={[styles.sheetOptionIcon, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)' }]}>
+                          <Ionicons name={item.icon as any} size={18} color={textColor} />
+                        </View>
+                        <Text style={[styles.sheetOptionText, { color: textColor }]}>{item.label}</Text>
+                        <Ionicons name="chevron-forward" size={16} color={isDark ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.25)'} />
+                      </Pressable>
+                    );
+                  }}
+                  contentContainerStyle={styles.sheetMessageList}
+                />
+              </View>
+            )}
+            {bottomSheetView === 'emoji_input' && (
+              <View style={styles.emojiInputContainer}>
+                <Text style={[styles.emojiInputLabel, { color: textColor }]}>Type an emoji:</Text>
+                <TextInput
+                  style={[
+                    styles.emojiInput,
+                    {
+                      backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)',
+                      color: textColor,
+                    }
+                  ]}
+                  maxLength={2}
+                  autoFocus
+                  keyboardType="default"
+                  onChangeText={(emoji) => setMyFocusedMessageReaction(emoji)}
+                  value={myFocusedMessageReaction || ''}
+                />
+                <Pressable
+                  style={[
+                    styles.emojiInputButton,
+                    {
+                      backgroundColor: isDark ? '#fff' : '#1a1a1a',
+                    }
+                  ]}
+                  onPress={async () => {
+                    if (myFocusedMessageReaction) {
+                      await onEmojiSelect(myFocusedMessageReaction);
+                    }
+                  }}
+                >
+                  <Text style={[styles.emojiInputButtonText, { color: isDark ? '#0a0a0f' : '#fff' }]}>Add Reaction</Text>
+                </Pressable>
+              </View>
+            )}
+          </View>
+        </RBSheet>
+      </Animated.View>
     </KeyboardAvoidingView>
   );
 }
@@ -762,40 +787,121 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  loadingContent: {
+    width: '100%',
+    paddingHorizontal: 12,
+    gap: 16,
+  },
+  messageSkeleton: {
+    flexDirection: 'row',
+    gap: 12,
+    padding: 12,
+    borderRadius: 18,
+  },
+  skeletonAvatar: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+  },
+  skeletonMessageContent: {
+    flex: 1,
+    gap: 8,
+  },
+  skeletonMessageLine: {
+    height: 12,
+    borderRadius: 6,
+    width: '70%',
+  },
+  skeletonMessageLineShort: {
+    height: 12,
+    borderRadius: 6,
+    width: '40%',
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 12,
+  },
+  emptyIcon: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 4,
+  },
+  emptyText: {
+    fontSize: 18,
+    fontWeight: '700',
+  },
+  emptySub: {
+    fontSize: 14,
+  },
   messagesContainerList: {
     flex: 1,
   },
   messagesList: {
-    padding: 16,
+    paddingVertical: 12,
   },
   rbContainer: {
     flex: 1,
-    padding: 16,
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
+    padding: 20,
+  },
+  sheetOption: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    padding: 14,
+    borderRadius: 14,
+    marginBottom: 8,
+  },
+  sheetOptionIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  sheetOptionText: {
+    flex: 1,
+    fontSize: 15,
+    fontWeight: '600',
   },
   emojisList: {
     flexDirection: 'row',
     columnGap: 8,
-    height: 40,
+    marginBottom: 16,
   },
   emojiItem: {
-    padding: 8,
-    borderRadius: 32,
-  },
-  emojiItemNotDisabled: {},
-  emojiItemDisabled: {
-    opacity: 0.5,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   sheetMessageList: {
     rowGap: 8,
   },
-  sheetMessageOption: {
-    flexDirection: 'row',
-    columnGap: 8,
-    padding: 8,
-    backgroundColor: 'rgba(255, 255, 255, 0.125)',
-    borderRadius: 32,
-    marginBottom: 8,
+  emojiInputContainer: {
+    gap: 12,
+  },
+  emojiInputLabel: {
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  emojiInput: {
+    padding: 14,
+    borderRadius: 12,
+    fontSize: 24,
+  },
+  emojiInputButton: {
+    paddingVertical: 14,
+    borderRadius: 12,
+    alignItems: 'center',
+  },
+  emojiInputButtonText: {
+    fontSize: 15,
+    fontWeight: '700',
   },
 });

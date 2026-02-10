@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { useColorScheme, View, TextInput, Text, StyleSheet, Image, Alert } from 'react-native';
-import { Button } from 'react-native-paper';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { useColorScheme, View, TextInput, Text, StyleSheet, Image, Alert, Platform, Pressable } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
+import { BlurView } from 'expo-blur';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface CreateMessageProps {
   handleCreate: (message: string, image?: any) => void;
@@ -15,18 +16,19 @@ interface CreateMessageProps {
   onMessageChange?: (text: string) => void;
 }
 
-const CreateMessage = ({ 
-  handleCreate, 
-  sending, 
-  defaultMessageStr, 
-  handleUpdate, 
-  editMessage = null, 
-  setEditMessage, 
-  onHeightChange, 
-  onMessageChange 
+const CreateMessage = ({
+  handleCreate,
+  sending,
+  defaultMessageStr,
+  handleUpdate,
+  editMessage = null,
+  setEditMessage,
+  onHeightChange,
+  onMessageChange
 }: CreateMessageProps) => {
   const theme = useColorScheme();
   const isDark = theme === 'dark';
+  const insets = useSafeAreaInsets();
   const [message, setMessage] = useState(defaultMessageStr);
   const [selectedImage, setSelectedImage] = useState(null);
 
@@ -59,6 +61,11 @@ const CreateMessage = ({
 
   const handlePickImage = async () => {
     try {
+      const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (status !== 'granted') {
+        Alert.alert('Permission Error', 'Media library access is required.');
+        return;
+      }
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ImagePicker.MediaTypeOptions.Images,
         quality: 0.8,
@@ -74,129 +81,177 @@ const CreateMessage = ({
       }
     } catch (error) {
       console.error('Error selecting image:', error);
-      Alert.alert('Error Selecting Image', error?.message || 'An error occurred while selecting the image.');
+      Alert.alert('Error', 'An error occurred while selecting the image.');
     }
   };
 
   return (
-    <View
-      style={[
-        styles.container,
-        { backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.05)' }
-      ]}
-      onLayout={(event) => {
-        if (onHeightChange) {
-          const { height } = event.nativeEvent.layout;
-          onHeightChange(height);
-        }
-      }}
+    <BlurView
+      intensity={isDark ? 50 : 70}
+      tint={isDark ? 'dark' : 'light'}
+      style={styles.blurContainer}
     >
-      {(editMessage && editMessage != null) && (
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-          <View style={{ flexDirection: 'column' }}>
-            <Text style={{ color: '#007AFF' }}>Editing Message</Text>
-            <Text style={{ color: '#007AFF' }}>{editMessage.message}</Text>
+      <View
+        style={[styles.container, { paddingBottom: Math.max(insets.bottom, 12) }]}
+        onLayout={(event) => {
+          if (onHeightChange) {
+            const { height } = event.nativeEvent.layout;
+            onHeightChange(height);
+          }
+        }}
+      >
+        {(editMessage && editMessage != null) && (
+          <View style={[styles.editBanner, { backgroundColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)' }]}>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.editLabel, { color: isDark ? '#fff' : '#1a1a1a' }]}>Editing Message</Text>
+              <Text style={[styles.editText, { color: isDark ? 'rgba(255,255,255,0.7)' : 'rgba(0,0,0,0.6)' }]} numberOfLines={1}>
+                {editMessage.message}
+              </Text>
+            </View>
+            <Pressable onPress={onCancelEditMessage} style={styles.editClose}>
+              <Ionicons name="close" size={18} color={isDark ? '#fff' : '#1a1a1a'} />
+            </Pressable>
           </View>
-          <Ionicons 
-            name="close-outline" 
-            size={16}
-            color="#007AFF" 
-            onPress={onCancelEditMessage}
-            style={{ marginLeft: 8 }}
+        )}
+        <View style={[styles.inputContainer, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.04)' }]}>
+          {selectedImage ? (
+            <View style={styles.imagePreview}>
+              <Image
+                source={{ uri: selectedImage.uri }}
+                style={styles.previewImage}
+              />
+              <Pressable
+                onPress={() => setSelectedImage(null)}
+                style={styles.removeImage}
+              >
+                <Ionicons name="close-circle" size={20} color="#ef4444" />
+              </Pressable>
+            </View>
+          ) : (
+            <Pressable
+              onPress={handlePickImage}
+              style={[styles.imageButton, { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.03)' }]}
+            >
+              <Ionicons name="image-outline" size={20} color={isDark ? 'rgba(255,255,255,0.6)' : 'rgba(0,0,0,0.5)'} />
+            </Pressable>
+          )}
+          <TextInput
+            style={[
+              styles.input,
+              {
+                color: isDark ? '#fff' : '#1a1a1a',
+                backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.03)',
+              }
+            ]}
+            value={message}
+            onChangeText={handleChangeText}
+            placeholder="Type a message..."
+            placeholderTextColor={isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.4)'}
+            multiline={true}
+            autoFocus
           />
+          {(message.trim().length > 0 || selectedImage || sending) && (
+            <Pressable
+              onPress={handleSendMessage}
+              disabled={(!message.trim().length && !selectedImage) || sending}
+              style={[
+                styles.sendButton,
+                {
+                  backgroundColor: isDark ? '#fff' : '#1a1a1a',
+                  opacity: (!message.trim().length && !selectedImage) || sending ? 0.5 : 1,
+                }
+              ]}
+            >
+              {sending ? (
+                <Ionicons name="hourglass-outline" size={18} color={isDark ? '#0a0a0f' : '#fff'} />
+              ) : (
+                <Ionicons name="send" size={18} color={isDark ? '#0a0a0f' : '#fff'} />
+              )}
+            </Pressable>
+          )}
         </View>
-      )}
-      <View style={[
-        styles.inputContainer,
-        { backgroundColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.08)' }
-      ]}>
-        <TextInput
-          style={[
-            styles.input,
-            { 
-              color: isDark ? '#fff' : '#000',
-              borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)'
-            },
-          ]}
-          value={message}
-          onChangeText={handleChangeText}
-          placeholder="Message..."
-          placeholderTextColor={isDark ? '#888' : '#999'}
-          multiline={true}
-          autoFocus
-        />
-        {selectedImage ? (
-          <View style={{ position: 'relative', justifyContent: 'center', alignItems: 'center' }}>
-            <Image
-              source={{ uri: selectedImage.uri }}
-              style={{ width: 40, height: 40, borderRadius: 4 }}
-            />
-            <Ionicons
-              name="close-circle"
-              size={20}
-              color="#ff0000"
-              style={{ position: 'absolute', top: 0, right: 0 }}
-              onPress={() => setSelectedImage(null)}
-            />
-          </View>
-        ) : (
-          <Ionicons
-            name="image-outline"
-            size={40}
-            color={isDark ? '#888' : '#999'}
-            onPress={handlePickImage}
-            style={{ paddingHorizontal: 8 }}
-          />
-        )}
-        {(message.trim().length > 0 || selectedImage || sending) && (
-          <Button
-            onPress={handleSendMessage}
-            disabled={(!message.trim().length && !selectedImage) || sending}
-            style={styles.primaryButton}
-            mode="outlined"
-            textColor="#fff"
-          >
-            <Ionicons 
-              name={sending ? "send" : "send-outline"} 
-              size={20} 
-              color="#fff" 
-            />
-          </Button>
-        )}
       </View>
-    </View>
+    </BlurView>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flexDirection: 'column',
-    padding: 8,
-    paddingBottom: 16,
+  blurContainer: {
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.05)',
+    borderTopColor: 'rgba(255,255,255,0.08)',
+  },
+  container: {
+    paddingHorizontal: 12,
+    paddingTop: 8,
+  },
+  editBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 12,
+    marginBottom: 8,
+    gap: 8,
+  },
+  editLabel: {
+    fontSize: 12,
+    fontWeight: '600',
+    marginBottom: 2,
+  },
+  editText: {
+    fontSize: 13,
+  },
+  editClose: {
+    padding: 4,
   },
   inputContainer: {
     flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 24,
+  },
+  imageButton: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     alignItems: 'center',
-    columnGap: 8,
-    paddingVertical: 4,
-    paddingHorizontal: 6,
-    borderRadius: 32,
+    justifyContent: 'center',
+  },
+  imagePreview: {
+    position: 'relative',
+    width: 40,
+    height: 40,
+    borderRadius: 8,
+    overflow: 'hidden',
+  },
+  previewImage: {
+    width: '100%',
+    height: '100%',
+  },
+  removeImage: {
+    position: 'absolute',
+    top: -4,
+    right: -4,
+    backgroundColor: '#fff',
+    borderRadius: 10,
   },
   input: {
     flex: 1,
-    padding: 10,
-    borderWidth: 1,
-    borderRadius: 32,
-    minHeight: 40,
-    maxHeight: 120,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 20,
+    fontSize: 15,
+    maxHeight: 100,
     textAlignVertical: 'top',
   },
-  primaryButton: {
-    backgroundColor: '#00C951',
-    borderRadius: 32,
-    borderColor: '#00C951',
+  sendButton: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });
 
