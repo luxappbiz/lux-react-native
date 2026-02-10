@@ -100,7 +100,7 @@ const CreateMessage = ({
           }
         }}
       >
-        {(editMessage && editMessage != null) && (
+        {editMessage && (
           <View style={[styles.editBanner, { backgroundColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)' }]}>
             <View style={{ flex: 1 }}>
               <Text style={[styles.editLabel, { color: isDark ? '#fff' : '#1a1a1a' }]}>Editing Message</Text>
