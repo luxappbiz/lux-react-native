@@ -6,13 +6,11 @@ import axios from 'axios';
 import { UserContext } from '../context/user-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import RBSheet from 'react-native-raw-bottom-sheet';
-import { BlurView } from 'expo-blur';
 
 import Message from '@/components/messages/Message';
 import CreateMessage from '@/components/messages/CreateMessage';
 import ConfirmModal from '@/components/ConfirmModal';
 import React from 'react';
-import LoadingSpinner from '@/components/LoadingSpinner';
 
 export default function ConversationScreen({ route, navigation }: { route: any, navigation: any }) {
   const theme = useColorScheme();
