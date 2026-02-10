@@ -43,11 +43,9 @@ export default function Message ({
   const theme = useColorScheme();
   const isDark = theme === 'dark';
   const [reactions, setReactions] = useState<{ user_id: number | string; emoji: string }[]>([]);
-  const [myReaction, setMyReaction] = useState<string | null>(null);
   const [showImagePreview, setShowImagePreview] = useState(false);
   const [previewImageUri, setPreviewImageUri] = useState<string>('');
   const isCurrentUser = data.user_id == currentUserID;
-  const [tempMessage, setTempMessage] = useState('');
   const isTyping = !isCurrentUser && Boolean(isTypingProp);
   const isSending = isCurrentUser && data?.status === 'sending';
 
@@ -67,11 +65,6 @@ export default function Message ({
       console.error('Failed to parse JSON:', err);
     }
   }, [data.reactions]);
-
-  useEffect(() => {
-    const temp_my_reaction = reactions.find(reaction => reaction.user_id == currentUserID);
-    setMyReaction(temp_my_reaction ? temp_my_reaction.emoji : null);
-  }, [reactions]);
 
   const handleLongPress = () => {
     setFocusedMessage(data);
