@@ -1,50 +1,67 @@
-import { useCallback, useState } from 'react';
-import { useColorScheme, View, TextInput, StyleSheet, Text, Pressable, Dimensions } from 'react-native';
+import { useCallback } from 'react';
+import { useColorScheme, View, TextInput, StyleSheet, Text, Pressable, Dimensions, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { breakpoints } from '@/constants/Utilities';
 
 const { width } = Dimensions.get('window');
 
-const Search = ({ onSearch , searchText, setSearchText }) => {
+const Search = ({ onSearch, searchText, setSearchText }: any) => {
   const theme = useColorScheme();
+  const isDark = theme === 'dark';
+  const textColor = isDark ? '#fff' : '#000';
 
   const clearSearch = useCallback(() => {
-    setSearchText(null)
+    setSearchText(null);
     onSearch();
   }, []);
 
   return (
     <View style={[
       styles.container,
-      { backgroundColor: (theme == 'dark' ? '#000' : '#fff') },
+      {
+        backgroundColor: isDark ? 'rgba(255,255,255,0.07)' : '#fff',
+        ...Platform.select({
+          ios: {
+            shadowColor: isDark ? '#000' : 'rgba(0,0,0,0.08)',
+            shadowOffset: { width: 0, height: 2 },
+            shadowOpacity: isDark ? 0.3 : 1,
+            shadowRadius: 8,
+          },
+          android: {
+            elevation: isDark ? 0 : 2,
+          },
+        }),
+      },
     ]}>
       <View style={styles.searchContainer}>
-        {searchText && (
-          <Pressable onPress={clearSearch}>
-            <Ionicons name="close" size={24} color="#888" />            
-          </Pressable>
-        )}
+        <Ionicons
+          name="search"
+          size={18}
+          color={isDark ? 'rgba(255,255,255,0.35)' : 'rgba(0,0,0,0.3)'}
+          style={styles.searchIconLeft}
+        />
         <TextInput
           style={[
             styles.searchInput,
-            {
-              paddingLeft: (searchText ? 4 : 28),
-              color: (theme == 'dark' ? '#fff' : '#000'),
-            },
+            { color: textColor },
           ]}
-          placeholder="Search..."
+          placeholder="Search luxury items..."
+          placeholderTextColor={isDark ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.3)'}
           value={searchText}
           onChangeText={setSearchText}
           onSubmitEditing={onSearch}
           returnKeyType="search"
         />
-      </View>
-      <Pressable onPress={onSearch} style={styles.searchButton}>
-        <Ionicons name="search" size={16} color="#fff" style={styles.searchIcon} />
-        {width >= breakpoints.md && (
-          <Text style={{ color: '#fff', marginLeft: 4 }}>Search</Text>
+        {searchText && (
+          <Pressable onPress={clearSearch} style={styles.clearButton}>
+            <Ionicons
+              name="close-circle"
+              size={18}
+              color={isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.3)'}
+            />
+          </Pressable>
         )}
-      </Pressable>
+      </View>
     </View>
   );
 };
@@ -53,28 +70,25 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 4,
-    backgroundColor: '#fff',
-    borderColor: '#d8d8d8',
-    borderRadius: 25,
-    borderWidth: 1,
-    elevation: 2,
+    borderRadius: 14,
+    height: 48,
   },
   searchContainer: {
-    flex: 7,
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
   },
+  searchIconLeft: {
+    marginLeft: 14,
+  },
+  clearButton: {
+    paddingHorizontal: 12,
+  },
   searchInput: {
     flex: 1,
-    paddingVertical: 8
-  },
-  searchButton: {
-    flexDirection: 'row',
-    backgroundColor: '#000',
-    padding: 8,
-    borderRadius: 25,
-    marginLeft: 8,
+    paddingVertical: 12,
+    paddingHorizontal: 10,
+    fontSize: 15,
   },
 });
 
