@@ -9,7 +9,6 @@ import {
   Platform,
   Linking,
   Pressable,
-  Dimensions,
 } from 'react-native';
 import axios from 'axios';
 import { UserContext } from '../context/user-context';
