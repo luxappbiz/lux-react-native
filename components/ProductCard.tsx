@@ -1,77 +1,103 @@
 import React from 'react';
 import { formatCurrency } from '@/constants/Utilities';
-import { useColorScheme, View, Text, Image, StyleSheet, Pressable } from 'react-native';
+import { useColorScheme, View, Text, Image, StyleSheet, Pressable, Platform } from 'react-native';
 import { IconButton } from 'react-native-paper';
-import { BlurView } from 'expo-blur';
 
 export default function ProductCard ({ product, onProductClick, onMoreOptionClick, currentUser }: any) {
   const theme = useColorScheme();
   const isDark = theme === 'dark';
-  const textColor = isDark ? '#fff' : '#000';
+  const textColor = isDark ? '#f0f0f0' : '#1a1a1a';
 
   return (
-    <View style={[
-      styles.cardContainer,
-      {
-        backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.9)',
-        borderColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)',
-      }
-    ]}>
-      <Pressable onPress={() => onProductClick(product.id)}>
+    <Pressable
+      onPress={() => onProductClick(product.id)}
+      style={[
+        styles.cardContainer,
+        isDark ? styles.cardDark : styles.cardLight,
+      ]}
+    >
+      <View style={styles.imageContainer}>
         {(product.images && product?.images.length > 0) ? (
           <Image style={styles.productImage} source={{ uri: product.images[0] }} />
         ) : (product.gallery_image_urls && product?.gallery_image_urls.length > 0) ? (
           <Image style={styles.productImage} source={{ uri: product.gallery_image_urls[0] }} />
         ) : (
-          <View style={[styles.productImage, styles.placeholderImage]}>
-            <Text style={{ color: 'rgba(128,128,128,0.5)', fontSize: 12 }}>No Image</Text>
+          <View style={[styles.productImage, styles.placeholderImage, { backgroundColor: isDark ? '#1a1a24' : '#f0f0f4' }]}>
+            <Text style={{ color: 'rgba(128,128,128,0.35)', fontSize: 13, fontWeight: '500' }}>No Image</Text>
           </View>
         )}
-      </Pressable>
 
-      <BlurView
-        intensity={isDark ? 20 : 40}
-        tint={isDark ? 'dark' : 'light'}
-        style={styles.glassCardBody}
-      >
-        <Pressable style={{ flex: 1 }} onPress={() => onProductClick(product.id)}>
-          {product.stock_status === 'outofstock' && (
-            <View style={styles.soldBadge}>
-              <Text style={styles.soldBadgeText}>SOLD</Text>
-            </View>
-          )}
-          <Text style={[styles.cardTitle, { color: textColor }]} numberOfLines={2}>
-            {product.name}
-          </Text>
-          <Text style={[styles.cardPrice, { color: textColor }]}>
+        {product.stock_status === 'outofstock' && (
+          <View style={styles.soldBadge}>
+            <Text style={styles.soldBadgeText}>SOLD</Text>
+          </View>
+        )}
+
+        <View style={[
+          styles.priceTag,
+          { backgroundColor: isDark ? 'rgba(0,0,0,0.65)' : 'rgba(255,255,255,0.92)' }
+        ]}>
+          <Text style={[styles.cardPrice, { color: isDark ? '#fff' : '#1a1a1a' }]}>
             {formatCurrency(product.price)}
           </Text>
-        </Pressable>
-      </BlurView>
+        </View>
+      </View>
+
+      <View style={[
+        styles.cardBody,
+        { backgroundColor: isDark ? '#16161e' : '#fff' }
+      ]}>
+        <Text style={[styles.cardTitle, { color: textColor }]} numberOfLines={2}>
+          {product.name}
+        </Text>
+        {product?.author?.display_name && (
+          <View style={styles.sellerRow}>
+            {product?.author?.avatar_url ? (
+              <Image source={{ uri: product.author.avatar_url }} style={styles.sellerAvatar} />
+            ) : (
+              <View style={[styles.sellerAvatar, { backgroundColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.06)' }]}>
+                <Text style={{ fontSize: 9, fontWeight: '700', color: isDark ? 'rgba(255,255,255,0.6)' : 'rgba(0,0,0,0.5)' }}>
+                  {product.author.display_name.charAt(0).toUpperCase()}
+                </Text>
+              </View>
+            )}
+            <Text style={[styles.sellerName, { color: isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.4)' }]} numberOfLines={1}>
+              {product.author.display_name}
+            </Text>
+          </View>
+        )}
+      </View>
 
       {currentUser && product?.author?.id != currentUser.ID && (
         <View style={styles.moreOptionsContainer}>
-          <BlurView
-            intensity={60}
-            tint={isDark ? 'dark' : 'light'}
+          <View
             style={[
               styles.moreOptionsButton,
               {
-                backgroundColor: isDark ? 'rgba(0,0,0,0.3)' : 'rgba(255,255,255,0.6)',
+                backgroundColor: isDark ? 'rgba(0,0,0,0.5)' : 'rgba(255,255,255,0.88)',
+                ...Platform.select({
+                  ios: {
+                    shadowColor: '#000',
+                    shadowOffset: { width: 0, height: 2 },
+                    shadowOpacity: 0.15,
+                    shadowRadius: 4,
+                  },
+                  android: { elevation: 3 },
+                }),
               }
             ]}
           >
             <IconButton
               icon="dots-vertical"
-              size={18}
-              iconColor={textColor}
+              size={16}
+              iconColor={isDark ? '#fff' : '#333'}
               onPress={() => onMoreOptionClick(product.id)}
               style={{ margin: 0 }}
             />
-          </BlurView>
+          </View>
         </View>
       )}
-    </View>
+    </Pressable>
   );
 };
 
@@ -79,50 +105,111 @@ const styles = StyleSheet.create({
   cardContainer: {
     width: '100%',
     borderRadius: 18,
-    borderWidth: 1,
     overflow: 'hidden',
+  },
+  cardLight: {
+    backgroundColor: '#fff',
+    ...Platform.select({
+      ios: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 6 },
+        shadowOpacity: 0.08,
+        shadowRadius: 16,
+      },
+      android: {
+        elevation: 5,
+      },
+    }),
+  },
+  cardDark: {
+    backgroundColor: '#16161e',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.06)',
+    ...Platform.select({
+      ios: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.4,
+        shadowRadius: 16,
+      },
+      android: {
+        elevation: 8,
+      },
+    }),
+  },
+  imageContainer: {
+    position: 'relative',
   },
   productImage: {
     width: '100%',
-    height: 200,
-    backgroundColor: 'rgba(128,128,128,0.1)',
+    height: 220,
+    backgroundColor: 'rgba(128,128,128,0.06)',
   },
   placeholderImage: {
     justifyContent: 'center',
     alignItems: 'center',
   },
-  glassCardBody: {
-    padding: 14,
-    overflow: 'hidden',
+  priceTag: {
+    position: 'absolute',
+    bottom: 10,
+    left: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 10,
+  },
+  cardBody: {
+    paddingHorizontal: 14,
+    paddingTop: 12,
+    paddingBottom: 14,
   },
   cardTitle: {
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '600',
-    marginBottom: 6,
-    lineHeight: 22,
+    lineHeight: 21,
   },
   cardPrice: {
-    fontSize: 18,
-    fontWeight: '700',
+    fontSize: 16,
+    fontWeight: '800',
+  },
+  sellerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 10,
+  },
+  sellerAvatar: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  sellerName: {
+    fontSize: 12,
+    fontWeight: '500',
+    flex: 1,
   },
   soldBadge: {
-    backgroundColor: 'rgba(239, 68, 68, 0.9)',
+    position: 'absolute',
+    top: 10,
+    left: 10,
+    backgroundColor: '#ef4444',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 8,
-    alignSelf: 'flex-start',
-    marginBottom: 8,
+    zIndex: 1,
   },
   soldBadgeText: {
     color: '#fff',
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 1,
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 1.2,
   },
   moreOptionsContainer: {
     position: 'absolute',
     top: 10,
     right: 10,
+    zIndex: 2,
   },
   moreOptionsButton: {
     borderRadius: 20,

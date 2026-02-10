@@ -56,15 +56,14 @@ function TabNavigator({ navigation }: any) {
         tabBarActiveTintColor: textColor,
         tabBarInactiveTintColor: inactiveColor,
         headerStyle: {
-          backgroundColor: isDark ? 'rgba(10,10,15,0.9)' : 'rgba(240,242,245,0.9)',
-          borderBottomWidth: 1,
-          borderBottomColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)',
+          backgroundColor: isDark ? '#0a0a0f' : '#f2f3f7',
+          borderBottomWidth: 0,
           elevation: 0,
           shadowOpacity: 0,
         },
         headerTitleStyle: {
-          fontWeight: '600',
-          fontSize: 17,
+          fontWeight: '700',
+          fontSize: 20,
         },
         headerTintColor: textColor,
         tabBarStyle: {
@@ -85,7 +84,7 @@ function TabNavigator({ navigation }: any) {
         },
         tabBarBackground: () => (
           <BlurView
-            intensity={isDark ? 40 : 60}
+            intensity={isDark ? 50 : 70}
             tint={isDark ? 'dark' : 'light'}
             style={StyleSheet.absoluteFill}
           />

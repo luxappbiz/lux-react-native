@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { useColorScheme, View, TextInput, StyleSheet, Text, Pressable, Dimensions } from 'react-native';
+import { useColorScheme, View, TextInput, StyleSheet, Text, Pressable, Dimensions, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { breakpoints } from '@/constants/Utilities';
 
@@ -19,55 +19,49 @@ const Search = ({ onSearch, searchText, setSearchText }: any) => {
     <View style={[
       styles.container,
       {
-        backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.9)',
-        borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.08)',
+        backgroundColor: isDark ? 'rgba(255,255,255,0.07)' : '#fff',
+        ...Platform.select({
+          ios: {
+            shadowColor: isDark ? '#000' : 'rgba(0,0,0,0.08)',
+            shadowOffset: { width: 0, height: 2 },
+            shadowOpacity: isDark ? 0.3 : 1,
+            shadowRadius: 8,
+          },
+          android: {
+            elevation: isDark ? 0 : 2,
+          },
+        }),
       },
     ]}>
       <View style={styles.searchContainer}>
-        {!searchText && (
-          <Ionicons
-            name="search"
-            size={18}
-            color={isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.35)'}
-            style={styles.searchIconLeft}
-          />
-        )}
-        {searchText && (
-          <Pressable onPress={clearSearch} style={styles.clearButton}>
-            <Ionicons
-              name="close-circle"
-              size={20}
-              color={isDark ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.4)'}
-            />
-          </Pressable>
-        )}
+        <Ionicons
+          name="search"
+          size={18}
+          color={isDark ? 'rgba(255,255,255,0.35)' : 'rgba(0,0,0,0.3)'}
+          style={styles.searchIconLeft}
+        />
         <TextInput
           style={[
             styles.searchInput,
             { color: textColor },
           ]}
-          placeholder="Search products..."
-          placeholderTextColor={isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.35)'}
+          placeholder="Search luxury items..."
+          placeholderTextColor={isDark ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.3)'}
           value={searchText}
           onChangeText={setSearchText}
           onSubmitEditing={onSearch}
           returnKeyType="search"
         />
-      </View>
-      <Pressable
-        onPress={onSearch}
-        style={[
-          styles.searchButton,
-          {
-            backgroundColor: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.85)',
-          }
-        ]}
-      >
-        <Ionicons name="search" size={16} color="#fff" />
-        {width >= breakpoints.md && (
-          <Text style={styles.searchButtonText}>Search</Text>
+        {searchText && (
+          <Pressable onPress={clearSearch} style={styles.clearButton}>
+            <Ionicons
+              name="close-circle"
+              size={18}
+              color={isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.3)'}
+            />
+          </Pressable>
         )}
-      </Pressable>
+      </View>
     </View>
   );
 };
@@ -76,9 +70,8 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 4,
     borderRadius: 14,
-    borderWidth: 1,
+    height: 48,
   },
   searchContainer: {
     flex: 1,
@@ -86,30 +79,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   searchIconLeft: {
-    marginLeft: 10,
+    marginLeft: 14,
   },
   clearButton: {
-    marginLeft: 10,
+    paddingHorizontal: 12,
   },
   searchInput: {
     flex: 1,
-    paddingVertical: 10,
-    paddingHorizontal: 8,
+    paddingVertical: 12,
+    paddingHorizontal: 10,
     fontSize: 15,
-  },
-  searchButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 10,
-    paddingHorizontal: 14,
-    borderRadius: 10,
-    marginLeft: 4,
-  },
-  searchButtonText: {
-    color: '#fff',
-    marginLeft: 6,
-    fontWeight: '600',
-    fontSize: 14,
   },
 });
 

@@ -1,99 +1,131 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, Animated, useColorScheme, Text } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { BlurView } from 'expo-blur';
+import { View, StyleSheet, Animated, useColorScheme } from 'react-native';
 
 const LoadingSpinner = () => {
   const theme = useColorScheme();
   const isDark = theme === 'dark';
-  const [spinAnim] = useState(new Animated.Value(0));
-  const [pulseAnim] = useState(new Animated.Value(0.8));
+
+  const [shimmerAnims] = useState([
+    new Animated.Value(0),
+    new Animated.Value(0),
+    new Animated.Value(0),
+  ]);
 
   useEffect(() => {
-    Animated.loop(
-      Animated.timing(spinAnim, {
-        toValue: 1,
-        duration: 1200,
-        useNativeDriver: true,
-      })
-    ).start();
-
-    Animated.loop(
-      Animated.sequence([
-        Animated.timing(pulseAnim, {
-          toValue: 1,
-          duration: 800,
-          useNativeDriver: true,
-        }),
-        Animated.timing(pulseAnim, {
-          toValue: 0.8,
-          duration: 800,
-          useNativeDriver: true,
-        }),
-      ])
-    ).start();
+    shimmerAnims.forEach((anim, index) => {
+      Animated.loop(
+        Animated.sequence([
+          Animated.delay(index * 150),
+          Animated.timing(anim, {
+            toValue: 1,
+            duration: 1000,
+            useNativeDriver: true,
+          }),
+          Animated.timing(anim, {
+            toValue: 0,
+            duration: 1000,
+            useNativeDriver: true,
+          }),
+        ])
+      ).start();
+    });
   }, []);
 
-  const spin = spinAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['0deg', '360deg']
-  });
+  const renderSkeletonCard = (index: number) => {
+    const opacity = shimmerAnims[index % 3].interpolate({
+      inputRange: [0, 1],
+      outputRange: [0.3, 0.7],
+    });
 
-  return (
-    <View style={styles.container}>
-      <BlurView
-        intensity={isDark ? 30 : 50}
-        tint={isDark ? 'dark' : 'light'}
+    const baseColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)';
+    const shimmerColor = isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)';
+
+    return (
+      <View
+        key={index}
         style={[
-          styles.glassContainer,
-          {
-            backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.7)',
-            borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.06)',
-          }
+          styles.skeletonCard,
+          { backgroundColor: isDark ? '#16161e' : '#fff' }
         ]}
       >
         <Animated.View style={[
-          styles.loadingIcon,
-          { transform: [{ rotate: spin }, { scale: pulseAnim }] }
-        ]}>
-          <Ionicons
-            name="sync-outline"
-            size={48}
-            color={isDark ? 'rgba(255,255,255,0.6)' : 'rgba(0,0,0,0.4)'}
-          />
-        </Animated.View>
-        <Text style={[
-          styles.loadingText,
-          { color: isDark ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.4)' }
-        ]}>
-          Loading...
-        </Text>
-      </BlurView>
+          styles.skeletonImage,
+          { backgroundColor: baseColor, opacity: Animated.add(0.5, Animated.multiply(opacity, 0.5)) }
+        ]} />
+        <View style={styles.skeletonBody}>
+          <Animated.View style={[
+            styles.skeletonTitle,
+            { backgroundColor: shimmerColor, opacity }
+          ]} />
+          <Animated.View style={[
+            styles.skeletonTitleShort,
+            { backgroundColor: shimmerColor, opacity }
+          ]} />
+          <View style={styles.skeletonFooter}>
+            <Animated.View style={[
+              styles.skeletonAvatar,
+              { backgroundColor: shimmerColor, opacity }
+            ]} />
+            <Animated.View style={[
+              styles.skeletonName,
+              { backgroundColor: shimmerColor, opacity }
+            ]} />
+          </View>
+        </View>
+      </View>
+    );
+  };
+
+  return (
+    <View style={styles.container}>
+      {[0, 1, 2].map(renderSkeletonCard)}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingVertical: 48,
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    gap: 16,
   },
-  glassContainer: {
-    padding: 32,
-    borderRadius: 24,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+  skeletonCard: {
+    borderRadius: 18,
     overflow: 'hidden',
   },
-  loadingIcon: {
-    marginBottom: 12,
+  skeletonImage: {
+    width: '100%',
+    height: 220,
   },
-  loadingText: {
-    fontSize: 14,
-    fontWeight: '500',
+  skeletonBody: {
+    padding: 14,
+  },
+  skeletonTitle: {
+    height: 14,
+    borderRadius: 7,
+    width: '75%',
+    marginBottom: 10,
+  },
+  skeletonTitleShort: {
+    height: 14,
+    borderRadius: 7,
+    width: '45%',
+    marginBottom: 14,
+  },
+  skeletonFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  skeletonAvatar: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+  },
+  skeletonName: {
+    width: 80,
+    height: 10,
+    borderRadius: 5,
   },
 });
 
