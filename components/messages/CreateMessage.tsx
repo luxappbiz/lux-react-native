@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useColorScheme, View, TextInput, Text, StyleSheet, Image, Alert, Platform, Pressable } from 'react-native';
+import { useColorScheme, View, TextInput, Text, StyleSheet, Image, Alert, Pressable } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { BlurView } from 'expo-blur';
 import Ionicons from '@expo/vector-icons/Ionicons';
