@@ -1,6 +1,6 @@
 
 import React, { useContext, useEffect, useState } from 'react';
-import { StyleSheet, Image, ImageBackground, Pressable, View, TextStyle, useColorScheme, ScrollView, KeyboardAvoidingView, Platform, Dimensions, Linking, Alert } from 'react-native';
+import { StyleSheet, Image, ImageBackground, Pressable, View, TextStyle, useColorScheme, ScrollView, KeyboardAvoidingView, Platform, Dimensions, Linking, Alert, Animated } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '@/constants/RootStackParamList';
 import * as Font from 'expo-font';
@@ -8,10 +8,13 @@ import axios from 'axios';
 import { PageDarkStyle, PageLightStyle, ROOT_FONT_FAMILY } from '@/constants/RootStyles';
 import { UserContext } from '../context/user-context';
 import { breakpoints } from '@/constants/Utilities';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 
 import ExternalWebLink from '@/components/ExternalWebLink';
 import { ModernTextInput } from '@/components/ModernTextInput';
 import { ModernButton } from '@/components/ModernButton';
+import ModernText from '@/components/ModernText';
+import { ModernView } from '@/components/ModernView';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Register'>;
 
@@ -32,6 +35,9 @@ export default function RegisterScreen({ navigation }: Props) {
   const [emailError, setEmailError] = useState('');
   const [passwordError, setPasswordError] = useState('');
   const [confirmPasswordError, setConfirmPasswordError] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
+  const [fadeAnim] = useState(new Animated.Value(0));
+  const isDark = theme === 'dark';
 
   useEffect(() => {
     if (userToken) {
@@ -46,6 +52,17 @@ export default function RegisterScreen({ navigation }: Props) {
     }
     loadFonts();
   }, []);
+
+  // Animate success message
+  useEffect(() => {
+    if (successMessage) {
+      Animated.sequence([
+        Animated.timing(fadeAnim, { toValue: 1, duration: 300, useNativeDriver: true }),
+        Animated.delay(2000),
+        Animated.timing(fadeAnim, { toValue: 0, duration: 300, useNativeDriver: true }),
+      ]).start();
+    }
+  }, [successMessage, fadeAnim]);
 
   useEffect(() => {
     // Validate form
@@ -82,6 +99,8 @@ export default function RegisterScreen({ navigation }: Props) {
   const onRegister = () => {
     setEmailError('');
     setPasswordError('');
+    setErrorMsg('');
+    setSuccessMessage('');
     
     if (!email) {
       setEmailError('Email address is required');
@@ -126,6 +145,7 @@ export default function RegisterScreen({ navigation }: Props) {
         console.error(_data.error);
         return;
       }
+      setSuccessMessage('Account created successfully!');
       await setUser(_data.user);
       await setUserToken(_data.token);
       await setUserApplicationPassword(_data.application_password);
@@ -150,117 +170,142 @@ export default function RegisterScreen({ navigation }: Props) {
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
       <ImageBackground
         source={(theme == 'dark' ? require('@/assets/images/black-marble-gold-accents.jpeg') : require('@/assets/images/white-marble-gold-accents.jpeg'))}
-        resizeMode="cover" // Or "contain" to fit the image within the view
+        resizeMode="cover"
         style={styles.imageBackground}
       >
-        <View
-          style={[
-            (theme == 'dark' ? PageDarkStyle : PageLightStyle),
-            (theme == 'dark' ? styles.containerDark : styles.containerLight),
-            styles.container,
-          ]}>
-          <Text style={(theme == 'dark' ? HeadingStyle : HeadingStyleDark)}>LUX</Text>
-          <Image
-            source={require('@/assets/images/lux-logo.png')}
-            resizeMode='contain'
-            style={styles.logo}
-          />
-          <View style={{
+        <ScrollView 
+          contentContainerStyle={{ flexGrow: 1 }}
+          keyboardShouldPersistTaps="handled"
+        >
+          <View
+            style={[
+              (theme == 'dark' ? PageDarkStyle : PageLightStyle),
+              (theme == 'dark' ? styles.containerDark : styles.containerLight),
+              styles.container,
+            ]}>
+
+            {/* Success Message */}
+            {successMessage && (
+              <Animated.View style={[styles.successBanner, { opacity: fadeAnim }]}>
+                <MaterialCommunityIcons name="check-circle" size={20} color={isDark ? 'rgb(79, 216, 235)' : 'rgb(0, 104, 116)'} />
+                <ModernText variant="bodySmall" color="tertiary" style={{ marginLeft: 8 }}>
+                  {successMessage}
+                </ModernText>
+              </Animated.View>
+            )}
+
+            <ModernText variant="displayLarge" weight="bold" color={theme == 'dark' ? 'primary' : 'onSurface'} align="center">LUX</ModernText>
+            <Image
+              source={require('@/assets/images/lux-logo.png')}
+              resizeMode='contain'
+              style={styles.logo}
+            />
+            <ModernText variant="bodyMedium" color="onSurface" align="center" style={{ marginBottom: 24, opacity: 0.7 }}>
+              Create your account
+            </ModernText>
+
+            <View style={{
+                marginHorizontal: 16,
+              }}>
+
+              {/* Email Input */}
+              <ModernTextInput
+                label="Email Address"
+                placeholder="Enter your email"
+                value={email}
+                onChangeText={(value) => {
+                  const formatted_value = value.toLowerCase().replace(/\s/g, '').trim();
+                  setEmail(formatted_value);
+                }}
+                keyboardType="email-address"
+                error={emailError}
+                icon="email"
+                containerStyle={{ marginBottom: 16 }}
+              />
+
+              {/* Password Input */}
+              <ModernTextInput
+                label="Password"
+                placeholder="Enter your password"
+                value={password}
+                onChangeText={(value) => {
+                  const formatted_value = value.trim().replace(/\s/g, '');
+                  setPassword(formatted_value);
+                }}
+                secureTextEntry={!passwordVisible}
+                error={passwordError}
+                icon="lock"
+                rightIcon={passwordVisible ? 'eye' : 'eye-off'}
+                onRightIconPress={() => setPasswordVisible(!passwordVisible)}
+                containerStyle={{ marginBottom: 16 }}
+              />
+
+              {/* Confirm Password Input */}
+              <ModernTextInput
+                label="Confirm Password"
+                placeholder="Confirm your password"
+                value={confirmPassword}
+                onChangeText={(value) => {
+                  const formatted_value = value.trim().replace(/\s/g, '');
+                  setConfirmPassword(formatted_value);
+                }}
+                secureTextEntry={!confirmPasswordVisible}
+                error={confirmPasswordError}
+                icon="lock"
+                rightIcon={confirmPasswordVisible ? 'eye' : 'eye-off'}
+                onRightIconPress={() => setConfirmPasswordVisible(!confirmPasswordVisible)}
+                containerStyle={{ marginBottom: 24 }}
+              />
+            </View>
+
+            {/* Terms & Privacy */}
+            <View style={{ flexDirection: 'row', paddingHorizontal: 16, marginBottom: 24, flexWrap: 'wrap' }}>
+              <ModernText variant="bodySmall" color="onSurface">By signing up, you agree to our </ModernText>
+              <Pressable onPress={() => { handleExternalLinkPress(`${process.env.EXPO_PUBLIC_API_BASE_URL}/terms`) }}>
+                <ModernText variant="bodySmall" color="tertiary" style={{ textDecorationLine: 'underline' }}>Terms</ModernText>
+              </Pressable>
+              <ModernText variant="bodySmall" color="onSurface"> and </ModernText>
+              <Pressable onPress={() => { handleExternalLinkPress(`${process.env.EXPO_PUBLIC_API_BASE_URL}/privacy-policy`) }}>
+                <ModernText variant="bodySmall" color="tertiary" style={{ textDecorationLine: 'underline' }}>Privacy Policy</ModernText>
+              </Pressable>
+              <ModernText variant="bodySmall" color="onSurface">.</ModernText>
+            </View>
+
+            {/* Register Button */}
+            <View style={{
               marginHorizontal: 16,
+              marginBottom: 16,
             }}>
-            <ModernTextInput
-              label="Email Address"
-              placeholder="Enter your email"
-              value={email}
-              onChangeText={(value) => {
-                const formatted_value = value.toLowerCase().replace(/\s/g, '').trim();
-                setEmail(formatted_value);
-              }}
-              keyboardType="email-address"
-              error={emailError}
-              icon="email"
-              containerStyle={{ marginBottom: 16 }}
-            />
-            <ModernTextInput
-              label="Password"
-              placeholder="Enter your password"
-              value={password}
-              onChangeText={(value) => {
-                const formatted_value = value.trim().replace(/\s/g, '');
-                setPassword(formatted_value);
-              }}
-              secureTextEntry={!passwordVisible}
-              error={passwordError}
-              icon="lock"
-              rightIcon={passwordVisible ? 'eye' : 'eye-off'}
-              onRightIconPress={() => setPasswordVisible(!passwordVisible)}
-              containerStyle={{ marginBottom: 16 }}
-            />
-            <ModernTextInput
-              label="Confirm Password"
-              placeholder="Confirm your password"
-              value={confirmPassword}
-              onChangeText={(value) => {
-                const formatted_value = value.trim().replace(/\s/g, '');
-                setConfirmPassword(formatted_value);
-              }}
-              secureTextEntry={!confirmPasswordVisible}
-              error={confirmPasswordError}
-              icon="lock"
-              rightIcon={confirmPasswordVisible ? 'eye' : 'eye-off'}
-              onRightIconPress={() => setConfirmPasswordVisible(!confirmPasswordVisible)}
-              containerStyle={{ marginBottom: 24 }}
-            />
+              <ModernButton
+                label={loading ? "Creating Account..." : "Register"}
+                onPress={() => onRegister()}
+                loading={loading}
+                disabled={loading || !formValid}
+                fullWidth
+              />
+            </View>
+
+            <ModernText variant="bodyMedium" color="onSurface" align="center" style={{marginBottom: 16, opacity: 0.7}}>or</ModernText>
+
+            {/* Login Button */}
+            <View style={{
+                marginHorizontal: 16,
+                marginBottom: 24
+              }}>
+              <ModernButton
+                label="Login"
+                onPress={() => navigation.navigate('Login')}
+                variant="outline"
+                fullWidth
+              />
+            </View>
+
+            <ModernText variant="bodySmall" color="onSurface" align="center" style={{
+              marginVertical: 16,
+              opacity: 0.6
+            }}>2024 &copy; LUX App</ModernText>
           </View>
-          <View style={{ flexDirection: 'row', paddingHorizontal: 16, }}>
-            <Text style={{ color: (theme == 'dark' ? '#fff' : '#000') }}>By signing up, you agree to our </Text>
-            <Pressable onPress={() => { handleExternalLinkPress(`${process.env.EXPO_PUBLIC_API_BASE_URL}/terms`) }}>
-              <Text style={[
-                styles.link,
-                { color: (theme == 'dark' ? '#fff' : '#000') }
-              ]}>Terms</Text>
-            </Pressable>
-            <Text style={{ color: (theme == 'dark' ? '#fff' : '#000') }}> and </Text>
-            <Pressable onPress={() => { handleExternalLinkPress(`${process.env.EXPO_PUBLIC_API_BASE_URL}/privacy-policy`) }}>
-              <Text style={[
-                styles.link,
-                { color: (theme == 'dark' ? '#fff' : '#000') }
-              ]}>Privacy Policy</Text>
-            </Pressable>
-            <Text style={{ color: (theme == 'dark' ? '#fff' : '#000') }}>.</Text>
-          </View>
-          <View style={{
-            margin: 16,
-          }}>
-            <ModernButton
-              label="Register"
-              onPress={() => onRegister()}
-              loading={loading}
-              disabled={loading || !formValid}
-              fullWidth
-            />
-          </View>
-          <Text style={[
-            (theme == 'dark' ? { color: '#fff' } : { color: '#000' }),
-            { textAlign: 'center', marginBottom: 16 }
-          ]}>or</Text>
-          <View style={{
-              marginHorizontal: 16,
-              marginBottom: 24
-            }}>
-            <ModernButton
-              label="Login"
-              onPress={() => navigation.navigate('Login')}
-              variant="outline"
-              fullWidth
-            />
-          </View>
-          <Text style={{
-            textAlign: 'center',
-            marginVertical: 16,
-            color: (theme == 'dark' ? '#fff' : '#000'),
-          }}>2024 &copy; LUX App</Text>
-        </View>
+        </ScrollView>
       </ImageBackground>
     </KeyboardAvoidingView>
   );
@@ -310,5 +355,16 @@ const styles = StyleSheet.create({
   },
   link: {
     textDecorationLine: 'underline',
+  },
+  successBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(151, 240, 255, 0.1)',
+    borderLeftWidth: 4,
+    borderLeftColor: 'rgb(79, 216, 235)',
+    padding: 12,
+    marginHorizontal: 16,
+    marginBottom: 16,
+    borderRadius: 8,
   },
 });

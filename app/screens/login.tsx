@@ -1,6 +1,6 @@
 
 import React, { useContext, useEffect, useState } from 'react';
-import { useColorScheme, StyleSheet, Image, ImageBackground, TextStyle, View, Dimensions, KeyboardAvoidingView, Platform, Alert } from 'react-native';
+import { useColorScheme, StyleSheet, Image, ImageBackground, TextStyle, View, Dimensions, KeyboardAvoidingView, Platform, Alert, ScrollView, Animated } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '@/constants/RootStackParamList';
 import * as Font from 'expo-font';
@@ -8,11 +8,13 @@ import axios from 'axios';
 import { ROOT_FONT_FAMILY } from '@/constants/RootStyles';
 import { UserContext } from '../context/user-context';
 import { breakpoints } from '@/constants/Utilities';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 
 import ExternalWebLink from '@/components/ExternalWebLink';
 import { ModernTextInput } from '@/components/ModernTextInput';
 import { ModernButton } from '@/components/ModernButton';
 import ModernText from '@/components/ModernText';
+import { ModernView } from '@/components/ModernView';
 
 const { height, width } = Dimensions.get('window');
 
@@ -27,6 +29,8 @@ export default function LoginScreen({ navigation }: Props) {
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [loginError, setLoginError] = useState('');
   const [passwordError, setPasswordError] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
+  const [fadeAnim] = useState(new Animated.Value(0));
   const { userToken, setUser, setUserToken, setUserApplicationPassword } = useContext(UserContext);
 
   useEffect(() => {
@@ -39,9 +43,21 @@ export default function LoginScreen({ navigation }: Props) {
     loadFonts();
   }, []);
 
+  // Animate success message
+  useEffect(() => {
+    if (successMessage) {
+      Animated.sequence([
+        Animated.timing(fadeAnim, { toValue: 1, duration: 300, useNativeDriver: true }),
+        Animated.delay(2000),
+        Animated.timing(fadeAnim, { toValue: 0, duration: 300, useNativeDriver: true }),
+      ]).start();
+    }
+  }, [successMessage, fadeAnim]);
+
   const onLogin = () => {
     setLoginError('');
     setPasswordError('');
+    setSuccessMessage('');
     
     if (!login) {
       setLoginError('Username or email address is required');
@@ -66,15 +82,16 @@ export default function LoginScreen({ navigation }: Props) {
       setLoading(false);
       let _data = res.data
       if (!_data.success) {
-        Alert.alert('⚠️ Error', _data.error);
+        setLoginError(_data.error || 'Login failed');
         return;
       }
+      setSuccessMessage('Login successful!');
       await setUser(_data.user);
       await setUserToken(_data.token);
       await setUserApplicationPassword(_data.application_password);
     }).catch((err) => {
       setLoading(false);
-      Alert.alert('⚠️ Error', 'Check your internet connection & try again.');
+      setPasswordError('Check your internet connection & try again.');
       console.log(err);
     })
   }
@@ -82,6 +99,8 @@ export default function LoginScreen({ navigation }: Props) {
   if (!fontsLoaded) {
     return null;
   }
+
+  const isDark = theme === 'dark';
 
   return (
     <KeyboardAvoidingView
@@ -92,68 +111,93 @@ export default function LoginScreen({ navigation }: Props) {
     >
       <ImageBackground
         source={(theme == 'dark' ? require('@/assets/images/black-marble-gold-accents.jpeg') : require('@/assets/images/white-marble-gold-accents.jpeg'))}
-        resizeMode="cover" // Or "contain" to fit the image within the view
+        resizeMode="cover"
         style={styles.imageBackground}
       >
-        <View style={[
-          (theme == 'dark' ? styles.containerDark : styles.containerLight),
-          styles.container
-        ]}>
-          <View style={width >= breakpoints.md ? styles.innerContainerMd : styles.innerContainer}>
-            <ModernText variant="displayLarge" weight="bold" color={theme == 'dark' ? 'primary' : 'onSurface'} align="center">LUX</ModernText>
-            <Image
-              source={require('@/assets/images/lux-logo.png')}
-              resizeMode='contain'
-              style={styles.logo}
-            />
-            <View style={{ marginHorizontal: 16 }}>
-              <ModernTextInput
-                label="Username or Email Address"
-                placeholder="Enter your username or email"
-                value={login}
-                onChangeText={onLoginChange}
-                keyboardType="email-address"
-                error={loginError}
-                icon="account"
-                containerStyle={{ marginBottom: 16 }}
+        <ScrollView 
+          contentContainerStyle={{ flexGrow: 1 }}
+          scrollEnabled={false}
+          keyboardShouldPersistTaps="handled"
+        >
+          <View style={[
+            (theme == 'dark' ? styles.containerDark : styles.containerLight),
+            styles.container
+          ]}>
+            <View style={width >= breakpoints.md ? styles.innerContainerMd : styles.innerContainer}>
+              {/* Success Message */}
+              {successMessage && (
+                <Animated.View style={[styles.successBanner, { opacity: fadeAnim }]}>
+                  <MaterialCommunityIcons name="check-circle" size={20} color={isDark ? 'rgb(79, 216, 235)' : 'rgb(0, 104, 116)'} />
+                  <ModernText variant="bodySmall" color="tertiary" style={{ marginLeft: 8 }}>
+                    {successMessage}
+                  </ModernText>
+                </Animated.View>
+              )}
+
+              <ModernText variant="displayLarge" weight="bold" color={theme == 'dark' ? 'primary' : 'onSurface'} align="center">LUX</ModernText>
+              <Image
+                source={require('@/assets/images/lux-logo.png')}
+                resizeMode='contain'
+                style={styles.logo}
               />
-              <ModernTextInput
-                label="Password"
-                placeholder="Enter your password"
-                value={password}
-                onChangeText={onPasswordChange}
-                secureTextEntry={!passwordVisible}
-                error={passwordError}
-                icon="lock"
-                rightIcon={passwordVisible ? 'eye' : 'eye-off'}
-                onRightIconPress={() => setPasswordVisible(!passwordVisible)}
-                containerStyle={{ marginBottom: 24 }}
-              />
+              <ModernText variant="bodyMedium" color="onSurface" align="center" style={{ marginBottom: 24, opacity: 0.7 }}>
+                Welcome back to your account
+              </ModernText>
+
+              <View style={{ marginHorizontal: 16 }}>
+                <ModernTextInput
+                  label="Username or Email Address"
+                  placeholder="Enter your username or email"
+                  value={login}
+                  onChangeText={onLoginChange}
+                  keyboardType="email-address"
+                  error={loginError}
+                  icon="account"
+                  containerStyle={{ marginBottom: 16 }}
+                />
+                <ModernTextInput
+                  label="Password"
+                  placeholder="Enter your password"
+                  value={password}
+                  onChangeText={onPasswordChange}
+                  secureTextEntry={!passwordVisible}
+                  error={passwordError}
+                  icon="lock"
+                  rightIcon={passwordVisible ? 'eye' : 'eye-off'}
+                  onRightIconPress={() => setPasswordVisible(!passwordVisible)}
+                  containerStyle={{ marginBottom: 24 }}
+                />
+              </View>
+
+              <View style={{ marginHorizontal: 16, marginBottom: 16 }}>
+                <ModernButton
+                  label={loading ? "Logging in..." : "Login"}
+                  onPress={onLogin}
+                  loading={loading}
+                  disabled={loading || !login || !password}
+                  fullWidth
+                />
+              </View>
+
+              <View style={{ marginBottom: 16 }}>
+                <ExternalWebLink url={`${process.env.EXPO_PUBLIC_API_BASE_URL}/wp-login.php?action=lostpassword`} text="Forgot Password" />
+              </View>
+
+              <ModernText variant="bodyMedium" color="onSurface" align="center" style={{marginBottom: 16, opacity: 0.7}}>or</ModernText>
+
+              <View style={{ marginHorizontal: 16, marginBottom: 24 }}>
+                <ModernButton
+                  label="Create Account"
+                  onPress={() => navigation.navigate('Register')}
+                  variant="outline"
+                  fullWidth
+                />
+              </View>
+
+              <ModernText variant="bodySmall" color="onSurface" align="center" style={{marginVertical: 16, opacity: 0.6}}>2024 &copy; LUX App</ModernText>
             </View>
-            <View style={{ marginHorizontal: 16, marginBottom: 16 }}>
-              <ModernButton
-                label="Login"
-                onPress={onLogin}
-                loading={loading}
-                disabled={loading}
-                fullWidth
-              />
-            </View>
-            <View style={{ marginBottom: 16 }}>
-              <ExternalWebLink url={`${process.env.EXPO_PUBLIC_API_BASE_URL}/wp-login.php?action=lostpassword`} text="Forgot Password" />
-            </View>
-            <ModernText variant="bodyMedium" color="onSurface" align="center" style={{marginBottom: 16}}>or</ModernText>
-            <View style={{ marginHorizontal: 16, marginBottom: 24 }}>
-              <ModernButton
-                label="Register"
-                onPress={() => navigation.navigate('Register')}
-                variant="outline"
-                fullWidth
-              />
-            </View>
-            <ModernText variant="bodySmall" color="onSurface" align="center" style={{marginVertical: 16}}>2024 &copy; LUX App</ModernText>
           </View>
-        </View>
+        </ScrollView>
       </ImageBackground>
     </KeyboardAvoidingView>
   );
@@ -211,5 +255,16 @@ const styles = StyleSheet.create({
     width: "100%",
     height: 128,
     alignSelf: 'center',
+  },
+  successBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(151, 240, 255, 0.1)',
+    borderLeftWidth: 4,
+    borderLeftColor: 'rgb(79, 216, 235)',
+    padding: 12,
+    marginHorizontal: 16,
+    marginBottom: 16,
+    borderRadius: 8,
   },
 });
