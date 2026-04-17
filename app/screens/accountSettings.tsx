@@ -1,16 +1,17 @@
 
 import { useContext, useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View, useColorScheme } import ModernText from '@/components/ModernText';
-from 'react-native';
+import { ScrollView, StyleSheet, Text, View, useColorScheme, Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Button, TextInput } from 'react-native-paper';
 import axios from 'axios';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '@/constants/RootStackParamList';
-import { ThemeStyles } from '@/constants/Theme';
 import { UserContext } from '../context/user-context';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import React from 'react';
+import { ModernTextInput } from '@/components/ModernTextInput';
+import { ModernButton } from '@/components/ModernButton';
+import ModernText from '@/components/ModernText';
+import { ModernView } from '@/components/ModernView';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'AccountSettingsScreen'>;
 
@@ -152,91 +153,91 @@ export default function AccountSettingsScreen({route, navigation}:Props) {
   }
   return (
     <ScrollView style={styles.container}>
-      <View style={styles.row}>
-        <View style={styles.firstColumn}>
-          <TextInput
-            style={(theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight)}
-            label="First Name"
-            defaultValue={firstName}
-            onChangeText={text => setFirstName(text)}
+      <ModernView variant="none" style={{marginBottom: 32}}>
+        <ModernText variant="headlineSmall" weight="bold" color="onSurface" style={{marginBottom: 16}}>Account Information</ModernText>
+        <View style={styles.row}>
+          <View style={styles.firstColumn}>
+            <ModernTextInput
+              label="First Name"
+              placeholder="Enter first name"
+              value={firstName}
+              onChangeText={text => setFirstName(text)}
+              icon="account"
+            />
+          </View>
+          <View style={styles.lastColumn}>
+            <ModernTextInput
+              label="Last Name"
+              placeholder="Enter last name"
+              value={lastName}
+              onChangeText={text => setLastName(text)}
+              icon="account"
+            />
+          </View>
+        </View>
+        <View style={styles.row}>
+          <ModernTextInput
+            label="Email Address"
+            placeholder="Enter email"
+            keyboardType="email-address"
+            value={email}
+            onChangeText={(value) => {
+              const formatted_value = value.toLowerCase().replace(/\s/g, '');
+              setEmail(formatted_value); 
+            }}
+            autoCapitalize="none"
+            autoCorrect={false}
+            icon="email"
+            containerStyle={{ marginBottom: 16 }}
+            editable={false}
           />
         </View>
-        <View style={styles.lastColumn}>
-          <TextInput
-            style={(theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight)}
-            label="Last Name"
-            defaultValue={lastName}
-            onChangeText={text => setLastName(text)}
-          />
-        </View>
-      </View>
-      <View style={styles.row}>
-        <TextInput
-          style={(theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight)}
-          label="Email"
-          keyboardType="email-address"
-          value={email}
-          onChangeText={(value) => {
-            const formatted_value = value.toLowerCase().replace(/\s/g, '');
-            setEmail(formatted_value); 
-          }}
-          autoCapitalize="none"
-          autoCorrect={false}
-          textContentType="emailAddress" // Helps autofill on iOS
+        <ModernButton 
+          label="Update Account"
+          loading={userUpdating} 
+          disabled={userUpdating} 
+          onPress={updateProfile}
+          fullWidth
         />
-      </View>
-      <View style={{ marginBottom: 16 }}>
-        <Button loading={userUpdating} disabled={userUpdating} onPress={updateProfile} mode="contained">Update Profile</Button>
-      </View>
-      <View style={styles.row}>
-        <TextInput
-          style={(theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight)}
-          label="Old Password"
+      </ModernView>
+
+      <ModernView variant="none">
+        <ModernText variant="headlineSmall" weight="bold" color="onSurface" style={{marginBottom: 16}}>Security</ModernText>
+        <ModernTextInput
+          label="Current Password"
+          placeholder="Enter your current password"
           value={oldPassword}
           onChangeText={text => setOldPassword(text)}
-          secureTextEntry={!oldPasswordVisible}
-          right={
-            <TextInput.Icon 
-              icon={oldPasswordVisible ? 'eye' : 'eye-off'}
-              onPress={() => {
-                setOldPasswordVisible((!oldPasswordVisible))
-              }}
-            />}
+          secureTextEntry
+          icon="lock"
+          containerStyle={{ marginBottom: 16 }}
         />
-      </View>
-      <View style={styles.row}>
-        <TextInput
-          style={(theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight)}
+        <ModernTextInput
           label="New Password"
+          placeholder="Enter new password"
           value={newPassword}
           onChangeText={text => setNewPassword(text)}
-          secureTextEntry={!newPasswordVisible}
-          right={
-            <TextInput.Icon 
-              icon={newPasswordVisible ? 'eye' : 'eye-off'}
-              onPress={() => {
-                setNewPasswordVisible((!newPasswordVisible))
-              }}
-            />}
+          secureTextEntry
+          icon="lock"
+          containerStyle={{ marginBottom: 16 }}
         />
-      </View>
-      <View style={styles.row}>
-        <TextInput
-          style={(theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight)}
+        <ModernTextInput
           label="Confirm New Password"
+          placeholder="Confirm new password"
           value={confirmNewPassword}
           onChangeText={text => setConfirmNewPassword(text)}
-          secureTextEntry={!confirmNewPasswordVisible}
-          right={
-            <TextInput.Icon 
-              icon={confirmNewPasswordVisible ? 'eye' : 'eye-off'}
-              onPress={() => {
-                setConfirmNewPasswordVisible((!confirmNewPasswordVisible))
-              }}
-            />}
+          secureTextEntry
+          icon="lock"
+          containerStyle={{ marginBottom: 16 }}
         />
-      </View>
-      <Button loading={userUpdating} disabled={userUpdating} mode="contained" onPress={updatePassword}>Update Password</Button>
+        <ModernButton 
+          label="Update Password"
+          loading={userUpdating} 
+          disabled={userUpdating} 
+          onPress={updatePassword}
+          fullWidth
+        />
+      </ModernView>
     </ScrollView>
   );
 }

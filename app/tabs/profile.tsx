@@ -5,15 +5,17 @@ import { RootStackParamList } from '@/constants/RootStackParamList';
 import { ProductCardStyles } from '@/constants/RootStyles';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import axios from 'axios';
-import { ActivityIndicator, SegmentedButtons, Button, IconButton, TextInput } from 'react-native-paper';
+import { ActivityIndicator, Button, IconButton } from 'react-native-paper';
 import ProfileProductCard from '@/components/ProfileProductCard';
 import SkeletonLoader from '@/components/SkeletonLoader';
 import ConfirmModal from '@/components/ConfirmModal';
 import { RefreshControl } from 'react-native-gesture-handler';
-import { ThemeStyles } from '@/constants/Theme';
 import { breakpoints } from '@/constants/Utilities';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import ModernText from '@/components/ModernText';
+import ModernButton from '@/components/ModernButton';
+import ModernView from '@/components/ModernView';
+import { LIGHT_THEME, DARK_THEME } from '@/constants/Colors';
 
 const { width } = Dimensions.get('window');
 
@@ -141,88 +143,117 @@ export default function ProfileTab({navigation}:any) {
         //   <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         // }
       >
-        {loading && (
-          // <>
-          //   {Array.from({ length: 5 }).map((_, index) => (
-          //     <SkeletonLoader key={index} width="100%" height={64} style={styles.skeletonLoaderItem} />
-          //   ))}
-          // </>
-          <LoadingSpinner/>
-        )}
+        {loading && <LoadingSpinner/>}
         {(!loading && user) && (
           <View>
-            <View style={styles.sellerInfo}>
-              {avatarURL && (
-                <Image
-                  style={styles.profileImage}
-                  source={{ uri: avatarURL }}
-                  resizeMode="cover"
-                />
-              )}
-              <ModernText 
-                variant="headlineSmall"
-                weight="bold"
-                color="onSurface"
-                style={{marginBottom: 8}}
-              >
-                {sellerName}
-              </ModernText>
-              {/*(user && user.info) && (
-                <Text style={styles.sellerEmail}>{user.info?.email}</Text>
-              )*/}
-            </View>
+            <ModernView variant="card" rounded="lg" padding={16} style={{marginBottom: 16}}>
+              <View style={styles.sellerInfo}>
+                {avatarURL && (
+                  <Image
+                    style={styles.profileImage}
+                    source={{ uri: avatarURL }}
+                    resizeMode="cover"
+                  />
+                )}
+                <View style={{flex: 1}}>
+                  <ModernText 
+                    variant="headlineSmall"
+                    weight="bold"
+                    color="onSurface"
+                    style={{marginBottom: 8}}
+                  >
+                    {sellerName}
+                  </ModernText>
+                  <ModernText 
+                    variant="bodySmall"
+                    color="onSurfaceVariant"
+                  >
+                    Seller Profile
+                  </ModernText>
+                </View>
+              </View>
+            </ModernView>
+
             {(userProfile && userProfile.products.length > 0) && (
-              <View style={styles.sellerTabs}>
-                <Button mode="outlined" buttonColor={theme == 'dark' ? '#000' : '#fff'} onPress={() => {
-                  setListingStatus('all');
-                }} style={{ flex: 1, borderRadius: 4 }} 
-                  disabled={listingStatus == 'all'}>
-                  <View>
-                    <ModernText variant="titleSmall" weight="bold" align="center">{userProfile?.products ? userProfile.products.length : 0}</ModernText>
-                    <ModernText variant="labelSmall" color="secondary" align="center">All</ModernText>
-                  </View>
-                </Button>
-                <Button mode="outlined" buttonColor={theme == 'dark' ? '#000' : '#fff'} onPress={() => {
-                  setListingStatus('review');
-                }} style={{ flex: 1, borderRadius: 4 }} 
-                  disabled={listingStatus == 'review'}>
-                  <View>
-                    <ModernText variant="titleSmall" weight="bold" align="center">{userProfile ? inReviewCount : 0}</ModernText>
-                    <ModernText variant="labelSmall" color="secondary" align="center">In Review</ModernText>
-                  </View>
-                </Button>
-                {/*
-                  * To Do: Only listed products
-                <Button mode="outlined" buttonColor="#fff" onPress={() => {
-                  setListingStatus('all');
-                }} 
-                  disabled={listingStatus == 'listed'}>
-                  <View>
-                    <Text style={styles.sellerTabValue}>{userProfile?.products ? userProfile.products.length : 0}</Text>
-                    <Text style={styles.sellerTabLabel}>Listed</Text>
-                  </View>
-                </Button>
-                */}
-                <Button mode="outlined" buttonColor={theme == 'dark' ? '#000' : '#fff'} onPress={() => {
-                  setListingStatus('sold');
-                }} 
-                  style={{ flex: 1, borderRadius: 4 }}
-                  disabled={listingStatus == 'sold'}>
-                  <View>
-                    <ModernText variant="titleSmall" weight="bold" align="center">{userProfile ? soldCount : 0}</ModernText>
-                    <ModernText variant="labelSmall" color="secondary" align="center">Sold</ModernText>
-                  </View>
-                </Button>
-              </View>
+              <ModernView variant="card" rounded="lg" padding={0} style={{marginBottom: 16}}>
+                <View style={styles.sellerTabs}>
+                  <Pressable 
+                    style={[styles.tabButton, listingStatus === 'all' && styles.tabButtonActive]}
+                    onPress={() => setListingStatus('all')}
+                  >
+                    <ModernText 
+                      variant="titleSmall" 
+                      weight="bold" 
+                      align="center"
+                      color={listingStatus === 'all' ? 'primary' : 'onSurfaceVariant'}
+                    >
+                      {userProfile?.products ? userProfile.products.length : 0}
+                    </ModernText>
+                    <ModernText 
+                      variant="labelSmall" 
+                      align="center"
+                      color={listingStatus === 'all' ? 'primary' : 'onSurfaceVariant'}
+                    >
+                      All
+                    </ModernText>
+                  </Pressable>
+                  <Pressable 
+                    style={[styles.tabButton, listingStatus === 'review' && styles.tabButtonActive]}
+                    onPress={() => setListingStatus('review')}
+                  >
+                    <ModernText 
+                      variant="titleSmall" 
+                      weight="bold" 
+                      align="center"
+                      color={listingStatus === 'review' ? 'primary' : 'onSurfaceVariant'}
+                    >
+                      {userProfile ? inReviewCount : 0}
+                    </ModernText>
+                    <ModernText 
+                      variant="labelSmall" 
+                      align="center"
+                      color={listingStatus === 'review' ? 'primary' : 'onSurfaceVariant'}
+                    >
+                      In Review
+                    </ModernText>
+                  </Pressable>
+                  <Pressable 
+                    style={[styles.tabButton, listingStatus === 'sold' && styles.tabButtonActive]}
+                    onPress={() => setListingStatus('sold')}
+                  >
+                    <ModernText 
+                      variant="titleSmall" 
+                      weight="bold" 
+                      align="center"
+                      color={listingStatus === 'sold' ? 'primary' : 'onSurfaceVariant'}
+                    >
+                      {userProfile ? soldCount : 0}
+                    </ModernText>
+                    <ModernText 
+                      variant="labelSmall" 
+                      align="center"
+                      color={listingStatus === 'sold' ? 'primary' : 'onSurfaceVariant'}
+                    >
+                      Sold
+                    </ModernText>
+                  </Pressable>
+                </View>
+              </ModernView>
             )}
+
             {(userProfile && userProfile.products.length == 0) && (
-              <View style={{ paddingVertical: 16 }}>
+              <ModernView variant="card" rounded="lg" padding={24} style={{marginBottom: 16}}>
                 <ModernText variant="bodyLarge" color="onSurface" align="center" style={{marginBottom: 16}}>No products yet.</ModernText>
-                <Button mode="contained" onPress={() => {
-                  navigation.navigate('CreateProductScreen');
-                }}>Create Product</Button>
-              </View>
+                <ModernButton 
+                  label="Create Product"
+                  onPress={() => {
+                    navigation.navigate('CreateProductScreen');
+                  }}
+                  fullWidth
+                />
+              </ModernView>
             )}
+
             {(userProfile && userProfile.products) && (
               <View style={styles.productsList}>
                 {(userProfile.products.map((product: Product, i: number) => {
@@ -234,50 +265,50 @@ export default function ProfileTab({navigation}:any) {
                   }
                   return (
                     <View
+                      key={i}
                       style={{
                         width: (width >= breakpoints.md ? '33.33%' : '100%'),
                         paddingHorizontal: (width >= breakpoints.md ? 8 : 0),
                       }}
                     >
-                      <View 
-                        style={[
-                          styles.productItem,
-                          {
-                            backgroundColor: (theme == 'dark' ? '#000' : '#fff'),
-                            borderColor: (theme == 'dark' ? '#fff' : '#000'),
-                          }
-                        ]} 
-                        key={i}
+                      <ModernView 
+                        variant="card"
+                        rounded="lg"
+                        padding={0}
+                        style={styles.productItem}
                       >
                         <ProfileProductCard product={product} />
                         <View style={styles.productButtons}>
-                          <Button onPress={() => {
+                          <ModernButton 
+                            label="View"
+                            onPress={() => {
                               navigation.navigate('SingleProductScreen', {id: parseInt(product.id)});
                             }}
-                            icon="eye" mode="outlined"
-                            style={{ backgroundColor: (theme == 'dark' ? '#000' : '#f2f2f2') }}
-                          >
-                            View
-                          </Button>
-                          <Button onPress={() => {
+                            variant="outline"
+                            size="small"
+                            style={{flex: 1}}
+                          />
+                          <ModernButton 
+                            label="Edit"
+                            onPress={() => {
                               navigation.navigate('EditProductScreen', {id: parseInt(product.id)});
                             }}
-                            icon="pencil" mode="outlined"
-                            style={{ backgroundColor: (theme == 'dark' ? '#000' : '#f2f2f2') }}
-                          >
-                            Edit
-                          </Button>
-                          <Button onPress={() => {
+                            variant="outline"
+                            size="small"
+                            style={{flex: 1}}
+                          />
+                          <ModernButton 
+                            label="Delete"
+                            onPress={() => {
                               setProductIDToDelete(parseInt(product.id));
                               setConfirmModalShow(true);
                             }}
-                            icon="delete" mode="outlined"
-                            style={{ backgroundColor: (theme == 'dark' ? '#000' : '#f2f2f2') }}
-                          >
-                            Delete
-                          </Button>
+                            variant="error"
+                            size="small"
+                            style={{flex: 1}}
+                          />
                         </View>
-                      </View>
+                      </ModernView>
                     </View>
                   );
                 }))}
@@ -311,45 +342,31 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: "center",
-    justifyContent: "center",
     columnGap: 16,
-    padding: 8,
-    marginVertical: 16,
-    marginHorizontal: 8,
   },
   profileImage: {
     height: 96,
     width: 96,
-    borderRadius: '50%',
-  },
-  sellerName: {
-    textAlign: "center",
-    textTransform: "capitalize",
-    fontSize: 24,
-    marginBottom: 8,
-  },
-  sellerEmail: {
-    textAlign: "center",
-    color: "gray",
+    borderRadius: 48,
   },
   sellerTabs: {
     flex: 1,
     alignItems: "center",
-    justifyContent: "center",
+    justifyContent: "space-between",
     flexDirection: 'row',
-    columnGap: 16,
-    marginBottom: 8,
+    columnGap: 8,
   },
-  sellerTab: {
-    textAlign: "center",
+  tabButton: {
+    flex: 1,
+    paddingVertical: 16,
+    paddingHorizontal: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderBottomWidth: 2,
+    borderBottomColor: 'transparent',
   },
-  sellerTabValue: {
-    textAlign: "center",
-    fontWeight: "bold",
-  },
-  sellerTabLabel: {
-    textAlign: "center",
-    color: "gray",
+  tabButtonActive: {
+    borderBottomColor: 'rgb(0, 0, 0)',
   },
   productsList: {
     flexDirection: 'row',

@@ -3,7 +3,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import axios from 'axios';
 import { useCallback, useContext, useEffect, useState, useLayoutEffect, useRef } from 'react';
 import { StyleSheet, Pressable, View, useColorScheme, ScrollView, Alert } from 'react-native';
-import { Avatar, Button, Icon, IconButton, Card, Dialog } from 'react-native-paper';
+import { IconButton, Dialog } from 'react-native-paper';
 import * as ImagePicker from 'expo-image-picker';
 import { Image } from 'react-native';
 
@@ -16,8 +16,10 @@ import { UserContext } from '@/app/context/user-context';
 import React from 'react';
 import SelectDropdown from '@/components/SelectDropdown';
 import ModernText from '@/components/ModernText';
-import { ModernTextInput } from '@/components/ModernTextInput';
-import { ModernButton } from '@/components/ModernButton';
+import ModernTextInput from '@/components/ModernTextInput';
+import ModernButton from '@/components/ModernButton';
+import ModernView from '@/components/ModernView';
+import { LIGHT_THEME, DARK_THEME } from '@/constants/Colors';
 import { PaperSelect } from 'react-native-paper-select';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'EditProductScreen'>;

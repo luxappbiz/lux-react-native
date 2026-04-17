@@ -11,9 +11,14 @@ import Search from '@/components/Search';
 import SellerItem from '@/components/messages/SellerItem';
 import { useSubscriptionValidator } from '@/hooks/useSubscriptionValidator';
 import MembershipScreen from '../screens/membership';
+import ModernText from '@/components/ModernText';
+import ModernView from '@/components/ModernView';
+import { getThemeColors } from '@/constants/Colors';
 
 export default function MessagesTab({ navigation }: any) {
   const theme = useColorScheme();
+  const theme_colors = getThemeColors(theme);
+  const isDark = theme === 'dark';
   const _userContext = useContext(UserContext);
   const { isValid: hasValidSubscription, isChecking, subscriptionData } = useSubscriptionValidator();
   const skipSubscriptionCheck = process.env.EXPO_PUBLIC_SKIP_SUBSCRIPTION_CHECK === 'true';
@@ -65,7 +70,6 @@ export default function MessagesTab({ navigation }: any) {
         return hasValidSubscription ? (
           <IconButton
             icon="pencil"
-            color="white"
             onPress={() => {
               navigation.navigate('NewConversationScreen');
             }}
@@ -143,6 +147,7 @@ export default function MessagesTab({ navigation }: any) {
       alert('Error: Failed to get blocked users.');
     });
   }
+
   const handleSoftDelete = async (conversationId: any) => {
     if (!_userContext || !_userContext.user) return;
     Alert.alert(
@@ -180,9 +185,12 @@ export default function MessagesTab({ navigation }: any) {
 
   if (isChecking || hasValidSubscription === null) {
     return (
-      <View style={[styles.container, styles.centerContent, { backgroundColor: theme === 'dark' ? '#000' : '#f2f2f2' }]}>
-        <ActivityIndicator size="large" color={theme === 'dark' ? '#fff' : '#000'} />
-      </View>
+      <ModernView
+        variant="background"
+        style={[styles.container, styles.centerContent]}
+      >
+        <ActivityIndicator size="large" color={theme_colors.primary} />
+      </ModernView>
     );
   }
 
@@ -195,23 +203,49 @@ export default function MessagesTab({ navigation }: any) {
   );
 
   const renderSellerItem = ({ item, index }: any) => (
-    <View style={{ marginBottom: 16 }}>
+    <ModernView variant="none" style={{ marginBottom: 16, marginHorizontal: 8 }}>
       <SellerItem seller={item} openConversation={openConversation} />
-    </View>
+    </ModernView>
   );
 
   const renderConversationItem = ({ item }: any) => (
-    <View style={{ marginBottom: 8 }}>
+    <ModernView variant="none" style={{ marginBottom: 8, marginHorizontal: 8 }}>
       <ConversationItem conversation={item} navigation={navigation} onDelete={handleSoftDelete}/>
-    </View>
+    </ModernView>
   );
 
   const renderListHeader = () => (
     showSellers && (
-      <View style={styles.searchContainer}>
+      <ModernView
+        variant="none"
+        style={styles.searchContainer}
+        paddingHorizontal={12}
+        paddingVertical={12}
+      >
         <Search onSearch={handleSearch} searchText={searchStr} setSearchText={setSearchStr} />
-      </View>
+      </ModernView>
     )
+  );
+
+  const renderEmptyState = () => (
+    <ModernView variant="none" style={styles.emptyState}>
+      <ModernText
+        variant="headlineSmall"
+        color="onSurface"
+        weight="medium"
+        align="center"
+      >
+        No Conversations Yet
+      </ModernText>
+      <ModernText
+        variant="bodyMedium"
+        color="onSurfaceVariant"
+        align="center"
+        style={{ marginTop: 8 }}
+      >
+        Start a conversation with other members
+      </ModernText>
+    </ModernView>
   );
 
   return (
@@ -221,19 +255,23 @@ export default function MessagesTab({ navigation }: any) {
       keyboardVerticalOffset={50}
       style={[
         styles.container,
-        (theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#f2f2f2' }),
-        { flex: 1 }
+        { backgroundColor: theme_colors.background, flex: 1 }
       ]}
     >
       <FlatList
         data={showSellers ? sellers : filteredConversations}
         renderItem={showSellers ? renderSellerItem : renderConversationItem}
         keyExtractor={(item, index) => index.toString()}
+        ListEmptyComponent={!showSellers && !refreshing ? renderEmptyState : null}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor={theme_colors.primary}
+          />
         }
         ListHeaderComponent={renderListHeader}
-        contentContainerStyle={{ flexGrow: 1 }}
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: 96 }}
       />
     </KeyboardAvoidingView>
   );
@@ -248,7 +286,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   searchContainer: {
-    padding: 16,
-    marginBottom: 16,
+    paddingBottom: 16,
+  },
+  emptyState: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 24,
   },
 });

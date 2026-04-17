@@ -7,6 +7,7 @@ import { UserContext } from '../context/user-context';
 import { ModernTextInput } from '@/components/ModernTextInput';
 import { ModernButton } from '@/components/ModernButton';
 import ModernText from '@/components/ModernText';
+import { ModernView } from '@/components/ModernView';
 
 export default function ProfileTab({navigation}:any) {
   const [user, setUser] = useState({});
@@ -165,90 +166,94 @@ export default function ProfileTab({navigation}:any) {
   }
   return (
     <ScrollView style={styles.container}>
-      <ModernText variant="headlineSmall" weight="bold" color="onSurface" style={{marginBottom: 16}}>Profile Information</ModernText>
-      <View style={styles.row}>
-        <View style={styles.firstColumn}>
+      <ModernView variant="none" style={{marginBottom: 32}}>
+        <ModernText variant="headlineSmall" weight="bold" color="onSurface" style={{marginBottom: 16}}>Profile Information</ModernText>
+        <View style={styles.row}>
+          <View style={styles.firstColumn}>
+            <ModernTextInput
+              label="First Name"
+              placeholder="Enter first name"
+              value={firstName}
+              onChangeText={text => setFirstName(text)}
+              error={firstNameError}
+              icon="account"
+            />
+          </View>
+          <View style={styles.lastColumn}>
+            <ModernTextInput
+              label="Last Name"
+              placeholder="Enter last name"
+              value={lastName}
+              onChangeText={text => setLastName(text)}
+              error={lastNameError}
+              icon="account"
+            />
+          </View>
+        </View>
+        <View style={styles.row}>
           <ModernTextInput
-            label="First Name"
-            placeholder="Enter first name"
-            value={firstName}
-            onChangeText={text => setFirstName(text)}
-            error={firstNameError}
-            icon="account"
+            label="Email"
+            placeholder="Enter email"
+            keyboardType="email-address"
+            value={email}
+            onChangeText={setEmail}
+            autoCapitalize="none"
+            autoCorrect={false}
+            error={emailError}
+            icon="email"
+            containerStyle={{ marginBottom: 16 }}
+            editable={false}
           />
         </View>
-        <View style={styles.lastColumn}>
-          <ModernTextInput
-            label="Last Name"
-            placeholder="Enter last name"
-            value={lastName}
-            onChangeText={text => setLastName(text)}
-            error={lastNameError}
-            icon="account"
-          />
-        </View>
-      </View>
-      <View style={styles.row}>
+        <ModernButton 
+          label="Update Profile"
+          loading={userUpdating}
+          disabled={userUpdating}
+          onPress={updateProfile}
+          fullWidth
+        />
+      </ModernView>
+
+      <ModernView variant="none">
+        <ModernText variant="headlineSmall" weight="bold" color="onSurface" style={{marginBottom: 16}}>Change Password</ModernText>
         <ModernTextInput
-          label="Email"
-          placeholder="Enter email"
-          keyboardType="email-address"
-          value={email}
-          onChangeText={setEmail}
-          autoCapitalize="none"
-          autoCorrect={false}
-          error={emailError}
-          icon="email"
+          label="Current Password"
+          placeholder="Enter your current password"
+          secureTextEntry
+          value={oldPassword}
+          onChangeText={text => setOldPassword(text)}
+          error={oldPasswordError}
+          icon="lock"
           containerStyle={{ marginBottom: 16 }}
         />
-      </View>
-      <ModernButton 
-        label="Update Profile"
-        loading={userUpdating}
-        disabled={userUpdating}
-        onPress={updateProfile}
-        fullWidth
-        style={{ marginBottom: 32 }}
-      />
-
-      <ModernText variant="headlineSmall" weight="bold" color="onSurface" style={{marginBottom: 16}}>Change Password</ModernText>
-      <ModernTextInput
-        label="Current Password"
-        placeholder="Enter your current password"
-        secureTextEntry
-        value={oldPassword}
-        onChangeText={text => setOldPassword(text)}
-        error={oldPasswordError}
-        icon="lock"
-        containerStyle={{ marginBottom: 16 }}
-      />
-      <ModernTextInput
-        label="New Password"
-        placeholder="Enter new password"
-        secureTextEntry
-        value={newPassword}
-        onChangeText={text => setNewPassword(text)}
-        error={newPasswordError}
-        icon="lock"
-        containerStyle={{ marginBottom: 16 }}
-      />
-      <ModernTextInput
-        label="Confirm Password"
-        placeholder="Confirm new password"
-        secureTextEntry
-        value={confirmNewPassword}
-        onChangeText={text => setConfirmNewPassword(text)}
-        error={confirmPasswordError}
-        icon="lock"
-        containerStyle={{ marginBottom: 16 }}
-      />
-      <ModernButton
-        label="Update Password"
-        loading={userUpdating}
-        disabled={userUpdating}        
-        onPress={updatePassword}
-        fullWidth
-      />
+        <ModernTextInput
+          label="New Password"
+          placeholder="Enter new password"
+          secureTextEntry
+          value={newPassword}
+          onChangeText={text => setNewPassword(text)}
+          error={newPasswordError}
+          icon="lock"
+          containerStyle={{ marginBottom: 16 }}
+        />
+        <ModernTextInput
+          label="Confirm Password"
+          placeholder="Confirm new password"
+          secureTextEntry
+          value={confirmNewPassword}
+          onChangeText={text => setConfirmNewPassword(text)}
+          error={confirmPasswordError}
+          icon="lock"
+          containerStyle={{ marginBottom: 16 }}
+        />
+        <ModernButton
+          label="Update Password"
+          loading={userUpdating}
+          disabled={userUpdating}        
+          onPress={updatePassword}
+          fullWidth
+        />
+      </ModernView>
     </ScrollView>
   );
 }

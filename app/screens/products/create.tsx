@@ -3,16 +3,18 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import axios from 'axios';
 import { useContext, useEffect, useState, useRef } from 'react';
 import { StyleSheet, Pressable, View, useColorScheme, ScrollView, Alert } from 'react-native';
-import { Button, Card, Dialog } from 'react-native-paper';
+import { Dialog } from 'react-native-paper';
 import * as ImagePicker from 'expo-image-picker';
 import { Image } from 'react-native';
 import { UserContext } from '@/app/context/user-context';
 import SelectOptionsModal from '@/components/SelectOptionsModal';
 import React from 'react';
 import { PaperSelect } from 'react-native-paper-select';
-import { ModernTextInput } from '@/components/ModernTextInput';
-import { ModernButton } from '@/components/ModernButton';
+import ModernTextInput from '@/components/ModernTextInput';
+import ModernButton from '@/components/ModernButton';
 import ModernText from '@/components/ModernText';
+import ModernView from '@/components/ModernView';
+import { LIGHT_THEME, DARK_THEME } from '@/constants/Colors';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'CreateProductScreen'>;
 
@@ -381,26 +383,37 @@ export default function CreateProductScreen({route, navigation}:Props) {
         {galleryImages.map((galleryImage, galleryImageId) => {
           return (
             <View key={galleryImageId}>
-              <Card style={[
-                {...styles.galleryItem, padding:0 },
-                (theme === 'dark' ? {backgroundColor : '#000'} : {backgroundColor : '#ffffff'})
-              ]}
-              onPress={()=>{
-                setGalleryImageDialogueImageId(galleryImageId)
-              }}>
-                <Card.Cover 
-                  source={{ uri: galleryImage.uri }} 
-                  style={{ width: 156, height: 156 }}/>
-              </Card>              
+              <ModernView
+                variant="card"
+                rounded="md"
+                style={[
+                  styles.galleryItem,
+                  { overflow: 'hidden' }
+                ]}
+              >
+                <Pressable onPress={()=> setGalleryImageDialogueImageId(galleryImageId)}>
+                  <Image 
+                    source={{ uri: galleryImage.uri }} 
+                    style={{ width: 156, height: 156 }}/>
+                </Pressable>
+              </ModernView>
             </View>
           );
         })}
-        <Button icon="plus" style={[
-          styles.galleryItem,
-          styles.addGalleryItem,
-          (theme == 'dark' ? { backgroundColor: '#000' } : { backgroundColor: '#fff' }),
-          (theme == 'dark' ? { borderColor: '#fff' } : { borderColor: '#d8d8d8' }),
-        ]} onPress={selectGalleryImage}>Add</Button>
+        <ModernView
+          variant="card"
+          rounded="md"
+          style={[
+            styles.galleryItem,
+            styles.addGalleryItem,
+            { justifyContent: 'center', alignItems: 'center' }
+          ]}
+        >
+          <Pressable style={{ justifyContent: 'center', alignItems: 'center', width: '100%', height: '100%' }} onPress={selectGalleryImage}>
+            <ModernText variant="titleLarge" color="secondary">+</ModernText>
+            <ModernText variant="labelSmall" color="onSurfaceVariant">Add Image</ModernText>
+          </Pressable>
+        </ModernView>
       </View>
       <ModernButton
         label="Submit For Review"
@@ -415,16 +428,26 @@ export default function CreateProductScreen({route, navigation}:Props) {
       <Dialog visible={galleryImageDialogueImageId != null} onDismiss={hideGalleryImageDialogue}>
         <Dialog.Content>
           {galleryImageDialogueImageId != null && (
-            <Card>
-              <Card.Cover 
+            <ModernView variant="card" rounded="md" style={{ overflow: 'hidden' }}>
+              <Image 
                 source={{ uri: galleryImages[galleryImageDialogueImageId].uri }} 
-                style={{ width: '100%' }}/>
-            </Card>
+                style={{ width: '100%', height: 300 }}/>
+            </ModernView>
           )}
         </Dialog.Content>
         <Dialog.Actions>
-          <Button onPress={removeGalleryImage} mode="outlined">Remove</Button>
-          <Button onPress={hideGalleryImageDialogue} mode="outlined">Close</Button>
+          <ModernButton
+            label="Remove"
+            onPress={removeGalleryImage}
+            variant="error"
+            size="small"
+          />
+          <ModernButton
+            label="Close"
+            onPress={hideGalleryImageDialogue}
+            variant="secondary"
+            size="small"
+          />
         </Dialog.Actions>
       </Dialog>
     </ScrollView>

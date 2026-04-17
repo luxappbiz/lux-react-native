@@ -20,6 +20,8 @@ interface ModernTextInputProps {
   onRightIconPress?: () => void;
   containerStyle?: ViewStyle;
   disabled?: boolean;
+  autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
+  autoCorrect?: boolean;
 }
 
 export const ModernTextInput: React.FC<ModernTextInputProps> = ({
@@ -39,6 +41,8 @@ export const ModernTextInput: React.FC<ModernTextInputProps> = ({
   onRightIconPress,
   containerStyle,
   disabled = false,
+  autoCapitalize = 'sentences',
+  autoCorrect = true,
 }) => {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
@@ -126,6 +130,8 @@ export const ModernTextInput: React.FC<ModernTextInputProps> = ({
           multiline={multiline}
           numberOfLines={numberOfLines}
           keyboardType={keyboardType}
+          autoCapitalize={autoCapitalize}
+          autoCorrect={autoCorrect}
         />
 
         {rightIcon && (

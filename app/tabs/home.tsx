@@ -1,14 +1,18 @@
 import React, { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, useColorScheme, View, Alert, Dimensions } from 'react-native';
 import { UserContext } from '../context/user-context';
-import { ActivityIndicator, Button, Card, Dialog, IconButton, List, Menu, Modal, RadioButton, Text } from 'react-native-paper';
+import { ActivityIndicator, Dialog, RadioButton, List, IconButton } from 'react-native-paper';
 import axios from 'axios';
 import RBSheet from 'react-native-raw-bottom-sheet';
 import ProductCard from '@/components/ProductCard';
 import Search from '@/components/Search';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import SelectOptionsDialog from '@/components/SelectOptionsDialog';
+import ModernText from '@/components/ModernText';
+import ModernView from '@/components/ModernView';
+import ModernButton from '@/components/ModernButton';
 import { breakpoints } from '@/constants/Utilities';
+import { getThemeColors } from '@/constants/Colors';
 
 const { width } = Dimensions.get('window');
 
@@ -233,80 +237,89 @@ export default function HomeTab({ navigation }: any) {
     });
   }
 
-  const bg_color = (theme == 'dark' ? '#000' : '#fff');
-  const text_color = (theme == 'dark' ? '#fff' : '#000');
+  const theme_colors = getThemeColors(theme);
+  const isDark = theme === 'dark';
 
   return (
-    <View style={[
-      {
-        backgroundColor: (theme == 'dark' ? '#000' : '#f2f2f2'),
-        minHeight: "100%",
-        flex: 1
-      }
-    ]}>
-      <View
+    <ModernView
+      variant="background"
+      style={[
+        styles.container,
+        { backgroundColor: theme_colors.background },
+      ]}
+    >
+      {/* Filter Section */}
+      <ModernView
+        variant="surface"
         style={[
-          { backgroundColor: (theme == 'dark' ? '#000' : '#f2f2f2') },
-          styles.productsFiltersContainer
-        ]}
-      >
-        <View style={styles.searchContainer}>
-          <Search onSearch={handleSearch} searchText={searchStr} setSearchText={setSearchStr} />
-          {/*
-          <ProductListSortFilters order={order} categories={categories} onSort={handleSort}/>
-          */}
-        </View>
-        <View style={styles.filterButtonsContainer}>
-          <Button
-            onPress={() => {
-              handleSort();
-            }}
-            icon={order === 'asc' ? 'sort-descending' : 'sort-ascending'}
-            style={[
-              styles.priceButton,
-              { backgroundColor: bg_color },
-              { borderColor: (theme == 'dark' ? '#fff' : '#000') },
-            ]}
-            mode="outlined"
-          >
-            <Text style={{ margin: 0 }}>$</Text>
-          </Button>
-          <Button
-            onPress={() => {
-              setCategoriesDialogShow(true);
-            }}
-            icon="filter"
-            style={[
-              styles.priceButton,
-              { backgroundColor: bg_color },
-              { borderColor: (theme == 'dark' ? '#fff' : '#000') },
-            ]}
-            mode="outlined"
-          >
-            <Text style={{ margin: 0 }}>&#9871;</Text>
-          </Button>
-        </View>
-      </View>
-      {(!loading && products.length === 0) && (
-        <Text style={[
+          styles.filterSection,
           {
-            color: text_color,
-            marginHorizontal: 8
+            backgroundColor: isDark ? theme_colors.surfaceVariant : theme_colors.surface,
           },
-        ]}>No products found.</Text>
-      )}
-      {(!loading && products.length !== 0) && (
-        <View style={{ marginHorizontal: 8 }}>
-          <Text
-            style={[
-              {
-                color: text_color
-              },
-              styles.resultsText
-            ]}
-          >{results_text}</Text>
+        ]}
+        paddingHorizontal={12}
+        paddingVertical={12}
+        gap={12}
+      >
+        <Search onSearch={handleSearch} searchText={searchStr} setSearchText={setSearchStr} />
+        
+        <View style={styles.sortFilterButtons}>
+          <IconButton
+            icon={order === 'asc' ? 'sort-descending' : 'sort-ascending'}
+            mode="outlined"
+            onPress={handleSort}
+            style={styles.filterButton}
+            size={24}
+          />
+          <IconButton
+            icon="filter-outline"
+            mode="outlined"
+            onPress={() => setCategoriesDialogShow(true)}
+            style={styles.filterButton}
+            size={24}
+          />
         </View>
+      </ModernView>
+
+      {/* Results Section */}
+      {(!loading && products.length !== 0) && (
+        <ModernView variant="none" paddingHorizontal={12} paddingVertical={8}>
+          <ModernText
+            variant="labelMedium"
+            color="onSurfaceVariant"
+            weight="medium"
+          >
+            {results_text}
+          </ModernText>
+        </ModernView>
       )}
+
+      {/* Empty State */}
+      {(!loading && products.length === 0) && (
+        <ModernView
+          variant="none"
+          style={styles.emptyState}
+        >
+          <ModernText
+            variant="bodyLarge"
+            color="onSurface"
+            align="center"
+            weight="medium"
+          >
+            No products found
+          </ModernText>
+          <ModernText
+            variant="bodyMedium"
+            color="onSurfaceVariant"
+            align="center"
+            style={{ marginTop: 8 }}
+          >
+            Try adjusting your search or filters
+          </ModernText>
+        </ModernView>
+      )}
+
+      {/* Products List */}
       {loading ? (
         <LoadingSpinner />
       ) : (
@@ -317,17 +330,22 @@ export default function HomeTab({ navigation }: any) {
           onEndReachedThreshold={0.8}
           ListFooterComponent={ListEndLoader}
           style={[
-            { backgroundColor: (theme == 'dark' ? '#000' : '#f2f2f2') },
+            { backgroundColor: theme_colors.background },
             styles.productsList,
           ]}
           refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor={theme_colors.primary}
+            />
           }
           numColumns={width >= breakpoints.md ? '3' : '1'}
           contentContainerStyle={{
             flexGrow: 1,
             rowGap: 8,
             columnGap: 16,
+            paddingHorizontal: 8,
           }}
         />
       )}
@@ -352,7 +370,7 @@ export default function HomeTab({ navigation }: any) {
         }}>
         <View
           style={{
-            backgroundColor: bg_color,
+            backgroundColor: theme_colors.background,
             flex: 1,
             paddingHorizontal: 12
           }}>
@@ -412,43 +430,36 @@ export default function HomeTab({ navigation }: any) {
           setCategoriesDialogShow(false);
         }}
       />
-    </View>
+    </ModernView>
   );
 }
 
 const styles = StyleSheet.create({
-  productsFiltersContainer: {
-    flexDirection: "row",
-    alignItems: 'center',
+  container: {
+    flex: 1,
+  },
+  filterSection: {
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(0, 0, 0, 0.12)',
+  },
+  sortFilterButtons: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  filterButton: {
+    marginHorizontal: 0,
+  },
+  emptyState: {
+    flex: 1,
     justifyContent: 'center',
-    gap: 4,
-    padding: 8,
-    marginBottom: 8,
+    alignItems: 'center',
+    paddingHorizontal: 24,
+  },
+  productsList: {
+    flex: 1,
+    marginBottom: 96,
   },
   searchContainer: {
     flex: 1,
   },
-  filterButtonsContainer: {
-    flexDirection: "row",
-    gap: 4,
-  },
-  priceButton: {
-    borderRadius: 20,
-    minHeight: 40,
-    justifyContent: 'center',
-    alignItems: 'center'
-  },
-  productsList: {
-    flex: 1,
-    // width: '100%',
-    marginHorizontal: 8,
-    marginBottom: 96,
-  },
-  resultsText: {
-    fontSize: 12,
-    marginBottom: 8,
-  },
-  // skeletonLoaderItem: {
-  //   marginBottom: 16,
-  // },
 });

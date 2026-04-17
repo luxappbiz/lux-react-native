@@ -5,6 +5,7 @@ import { formatCurrency } from '@/constants/Utilities';
 import ModernText from './ModernText';
 import ModernView from './ModernView';
 import { useColorScheme } from '@/hooks/useColorScheme';
+import { LIGHT_THEME, DARK_THEME } from '@/constants/Colors';
 
 const ProductImageComponent = ({ url }: { url: string }) => {
   return (
@@ -18,6 +19,7 @@ const ProductImageComponent = ({ url }: { url: string }) => {
 export default function ProductCard({ product, onProductClick, onMoreOptionClick, currentUser }: any) {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
+  const colors = isDark ? DARK_THEME : LIGHT_THEME;
 
   return (
     <ModernView
@@ -28,7 +30,7 @@ export default function ProductCard({ product, onProductClick, onMoreOptionClick
         width: '100%',
         overflow: 'hidden',
         borderWidth: 1,
-        borderColor: isDark ? 'rgb(83, 67, 65)' : 'rgb(216, 194, 190)',
+        borderColor: colors.outlineVariant,
       }}
     >
       <Pressable onPress={() => onProductClick(product.id)}>
@@ -58,6 +60,7 @@ export default function ProductCard({ product, onProductClick, onMoreOptionClick
           <ModernText
             variant="titleSmall"
             weight="semibold"
+            color="onSurface"
             style={{ marginBottom: 8 }}
           >
             {product.name}
