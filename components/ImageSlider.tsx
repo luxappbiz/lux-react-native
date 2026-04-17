@@ -1,13 +1,12 @@
 import React from 'react';
-import { View, FlatList, Image, StyleSheet, Dimensions } from 'react-native';
+import { FlatList, Image, StyleSheet, Dimensions } from 'react-native';
 import { breakpoints } from '@/constants/Utilities';
+import ModernView from './ModernView';
 
-// Get screen width for image sizing
 const { width } = Dimensions.get('window');
 
-const ImageSlider = ({ images }) => {
-
-  const SliderItem = ({ item }) => (
+const ImageSlider = ({ images }: { images: string[] }) => {
+  const SliderItem = ({ item }: { item: string }) => (
     <Image
       source={{ uri: item }}
       style={styles.image}
@@ -16,7 +15,7 @@ const ImageSlider = ({ images }) => {
   );
 
   return (
-    <View>
+    <ModernView variant="none">
       <FlatList
         data={images}
         renderItem={SliderItem}
@@ -25,16 +24,16 @@ const ImageSlider = ({ images }) => {
         pagingEnabled={true}
         keyExtractor={(item, index) => index.toString()}
       />
-    </View>
+    </ModernView>
   );
 };
 
 const styles = StyleSheet.create({
   image: {
-    width: width - 32, // Full width of the screen
+    width: width - 32,
     padding: 16,
-    height: (width >= breakpoints.md ? 512 : 256), // Adjust height as needed
-    borderRadius: 4,
+    height: width >= breakpoints.md ? 512 : 256,
+    borderRadius: 8,
     margin: 16,
   },
 });

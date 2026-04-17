@@ -1,48 +1,80 @@
-
-import { useColorScheme, View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
-import { ProductCardStyles } from '@/constants/RootStyles';
+import { View } from 'react-native';
+import { Image } from 'react-native';
 import { formatCurrency } from '@/constants/Utilities';
+import ModernText from './ModernText';
+import ModernView from './ModernView';
+import { useColorScheme } from '@/hooks/useColorScheme';
 
-const ProductImageComponent = ({url}) => {
-  return <Image
-    style={ProductCardStyles.image}
-    source={{uri:url}}
-  />
-}
-
-export default function ProfileProductCard ({ product }: any) {
-  const theme = useColorScheme();
-  const text_color = (theme == 'dark' ? '#fff' : '#000');
+const ProductImageComponent = ({ url }: { url: string }) => {
   return (
-    <View>
-      {(product.images && product?.images.length) && (
-        <ProductImageComponent url={product?.images[0]}/>
-      )}
-      {(!(product.images && product?.images.length) && (product.gallery_image_urls && product?.gallery_image_urls.length)) && (
-        <ProductImageComponent url={product?.gallery_image_urls[0]}/>
-      )}
-      <View style={ProductCardStyles.cardBody}>
-        {product.status == 'pending' && (
-          <Text style={[
-            ProductCardStyles.status,
-            { color: text_color },
-          ]}>In Review</Text>
-        )}
-        {product.stock_status == 'outofstock' && (
-          <Text style={[
-            ProductCardStyles.soldOut,
-            { color: text_color },
-          ]}>Sold</Text>
-        )}
-        <Text style={[
-          ProductCardStyles.cardTitle,
-          { color: text_color },
-        ]}>{product.title}</Text>
-        <Text style={[
-          ProductCardStyles.price,
-          { color: text_color },
-        ]}>{formatCurrency(product.price)}</Text>
-      </View>
-    </View>
+    <Image
+      style={{ width: '100%', height: 192, borderTopLeftRadius: 8, borderTopRightRadius: 8 }}
+      source={{ uri: url }}
+    />
   );
 };
+
+export default function ProfileProductCard({ product }: any) {
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === 'dark';
+
+  return (
+    <ModernView
+      variant="card"
+      rounded="md"
+      shadow
+      style={{
+        width: '100%',
+        overflow: 'hidden',
+        borderWidth: 1,
+        borderColor: isDark ? 'rgb(83, 67, 65)' : 'rgb(216, 194, 190)',
+      }}
+    >
+      {product.images && product?.images.length ? (
+        <ProductImageComponent url={product?.images[0]} />
+      ) : product.gallery_image_urls && product?.gallery_image_urls.length ? (
+        <ProductImageComponent url={product?.gallery_image_urls[0]} />
+      ) : null}
+
+      <View style={{ padding: 16 }}>
+        {product.status === 'pending' && (
+          <ModernText
+            variant="labelMedium"
+            weight="bold"
+            color="tertiary"
+            style={{ marginBottom: 8, textTransform: 'uppercase' }}
+          >
+            In Review
+          </ModernText>
+        )}
+
+        {product.stock_status === 'outofstock' && (
+          <ModernText
+            variant="labelMedium"
+            weight="bold"
+            color="error"
+            style={{ marginBottom: 8, textTransform: 'uppercase' }}
+          >
+            Sold
+          </ModernText>
+        )}
+
+        <ModernText
+          variant="titleSmall"
+          weight="semibold"
+          style={{ marginBottom: 8 }}
+        >
+          {product.title}
+        </ModernText>
+
+        <ModernText
+          variant="bodyMedium"
+          weight="bold"
+          color="secondary"
+        >
+          {formatCurrency(product.price)}
+        </ModernText>
+      </View>
+    </ModernView>
+  );
+}

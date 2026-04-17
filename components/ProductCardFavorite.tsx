@@ -1,35 +1,58 @@
 import React from 'react';
-import { ProductCardStyles } from '@/constants/RootStyles';
+import { Image, View } from 'react-native';
 import { formatCurrency } from '@/constants/Utilities';
-import { useColorScheme, View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
+import ModernText from './ModernText';
+import ModernView from './ModernView';
+import { useColorScheme } from '@/hooks/useColorScheme';
 
-const ProductImageComponent = ({url}) => {
-  return <Image
-    style={ProductCardStyles.image}
-    source={{uri:url}}
-  />
-}
-
-export default function ProductCardFavorite ({ product }: any) {
-  const theme = useColorScheme();
+const ProductImageComponent = ({ url }: { url: string }) => {
   return (
-    <View>
-      {(product.images && product?.images.length) && (
-        <ProductImageComponent url={product?.images[0]}/>
-      )}
-      {(!(product.images && product?.images.length) && (product.gallery_image_urls && product?.gallery_image_urls.length)) && (
-        <ProductImageComponent url={product?.gallery_image_urls[0]}/>
-      )}
-      <View style={ProductCardStyles.cardBody}>
-        <Text style={[
-          ProductCardStyles.cardTitle,
-          (theme == 'dark' ? { color: '#fff' } : { color: '#000' }),
-        ]}>{product.name}</Text>
-        <Text style={[
-          ProductCardStyles.price,
-          (theme == 'dark' ? { color: '#fff' } : { color: '#000' }),
-        ]}>{formatCurrency(product.price)}</Text>
-      </View>
-    </View>
+    <Image
+      style={{ width: '100%', height: 192, borderTopLeftRadius: 8, borderTopRightRadius: 8 }}
+      source={{ uri: url }}
+    />
   );
 };
+
+export default function ProductCardFavorite({ product }: any) {
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === 'dark';
+
+  return (
+    <ModernView
+      variant="card"
+      rounded="md"
+      shadow
+      style={{
+        width: '100%',
+        overflow: 'hidden',
+        borderWidth: 1,
+        borderColor: isDark ? 'rgb(83, 67, 65)' : 'rgb(216, 194, 190)',
+      }}
+    >
+      {product.images && product?.images.length ? (
+        <ProductImageComponent url={product?.images[0]} />
+      ) : product.gallery_image_urls && product?.gallery_image_urls.length ? (
+        <ProductImageComponent url={product?.gallery_image_urls[0]} />
+      ) : null}
+
+      <View style={{ padding: 16 }}>
+        <ModernText
+          variant="titleSmall"
+          weight="semibold"
+          style={{ marginBottom: 8 }}
+        >
+          {product.name}
+        </ModernText>
+
+        <ModernText
+          variant="bodyMedium"
+          weight="bold"
+          color="secondary"
+        >
+          {formatCurrency(product.price)}
+        </ModernText>
+      </View>
+    </ModernView>
+  );
+}
