@@ -1,10 +1,12 @@
 
 import React, { useContext, useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View, Alert, useColorScheme } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Button, TextInput } from 'react-native-paper';
 import axios from 'axios';
 import { UserContext } from '../context/user-context';
+import { ModernTextInput } from '@/components/ModernTextInput';
+import { ModernButton } from '@/components/ModernButton';
+import ModernText from '@/components/ModernText';
 
 export default function ProfileTab({navigation}:any) {
   const [user, setUser] = useState({});
@@ -13,11 +15,17 @@ export default function ProfileTab({navigation}:any) {
   const _userContext = useContext(UserContext);
 
   const [firstName, setFirstName] = useState('');
+  const [firstNameError, setFirstNameError] = useState('');
   const [lastName, setLastName] = useState('');
+  const [lastNameError, setLastNameError] = useState('');
   const [email, setEmail] = useState('');
+  const [emailError, setEmailError] = useState('');
   const [oldPassword, setOldPassword] = useState('');
+  const [oldPasswordError, setOldPasswordError] = useState('');
   const [newPassword, setNewPassword] = useState('');
+  const [newPasswordError, setNewPasswordError] = useState('');
   const [confirmNewPassword, setConfirmNewPassword] = useState('');
+  const [confirmPasswordError, setConfirmPasswordError] = useState('');
 
   useEffect(() => {
     loadUserData();
@@ -57,6 +65,14 @@ export default function ProfileTab({navigation}:any) {
   }
 
   const updateProfile = async () => {
+    setFirstNameError('');
+    setLastNameError('');
+    
+    if (!firstName || !firstName.trim()) {
+      setFirstNameError('First name is required');
+      return;
+    }
+    
     let _user = await AsyncStorage.getItem('_user');
     _user = JSON.parse(_user)
     const userId = _user.ID
@@ -64,7 +80,6 @@ export default function ProfileTab({navigation}:any) {
     axios.put(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wc/v3/customers/' + userId, {
         "first_name": firstName,
         "last_name": lastName,
-        // "email": email, // 
       },
       {
         headers: {
@@ -74,34 +89,43 @@ export default function ProfileTab({navigation}:any) {
       setUser(res.data);
       setFirstName(res.data.first_name);
       setLastName(res.data.last_name);
+      Alert.alert('Success', 'Profile updated successfully');
     }).catch(err => {
       console.log(err);
-      alert('Error!!. Unable to update user information. Please check your internet and try again');
+      Alert.alert('Error', 'Unable to update user information. Please check your internet and try again');
     }).finally(() => {
       setUserUpdating(false);
     });
   }
 
   const updatePassword = async () => {
+    setOldPasswordError('');
+    setNewPasswordError('');
+    setConfirmPasswordError('');
+    
     let _user = await AsyncStorage.getItem('_user') as any;
     _user = JSON.parse(_user)
+    
     if (!oldPassword) {
-      alert('Please Enter Existing Password')
+      setOldPasswordError('Please enter your current password');
       return
     }
     if (!newPassword || !confirmNewPassword) {
-      alert('Please Enter Both New & Confirm Password')
+      if (!newPassword) setNewPasswordError('Please enter a new password');
+      if (!confirmNewPassword) setConfirmPasswordError('Please confirm your password');
       return
     }
-    if (newPassword != confirmNewPassword) {
-      alert('Please make sure both New & Confirm Password matches')
+    if (newPassword !== confirmNewPassword) {
+      setConfirmPasswordError('Passwords do not match');
       return
     }
+    
     const _user_application_password = await AsyncStorage.getItem('_user_application_password');
     if (!_user_application_password) {
-      alert('Please Login Again.')
+      Alert.alert('Error', 'Please login again');
       return;
     }
+    
     setUserUpdating(true)
     try {
       const validate_password_response = await axios.post(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/lux/v1/validate-password', {
@@ -110,10 +134,10 @@ export default function ProfileTab({navigation}:any) {
       })
       if (!validate_password_response.data || !validate_password_response.data.success) {
         setUserUpdating(false)
-        alert('Incorrect Current Password.')
+        setOldPasswordError('Incorrect current password');
         return;
       }
-      AsyncStorage.setItem('_user_application_password', validate_password_response.data.application_password)
+      await AsyncStorage.setItem('_user_application_password', validate_password_response.data.application_password)
       const password_update_response = await axios.post(process.env.EXPO_PUBLIC_API_BASE_URL + '/wp-json/wp/v2/users/me',{
         "password": newPassword,
       }, {
@@ -121,11 +145,13 @@ export default function ProfileTab({navigation}:any) {
           'Authorization': 'Basic ' + btoa(_user.user_login+":"+validate_password_response.data.application_password)
         }
       })
-      console.log(password_update_response.data)
-      alert('User Password Updated Successfully')
+      setOldPassword('');
+      setNewPassword('');
+      setConfirmNewPassword('');
+      Alert.alert('Success', 'Password updated successfully');
     } catch($error) {
       console.log($error)
-      alert('Error!! Unable to update user password.')
+      Alert.alert('Error', 'Unable to update password. Please try again');
     }
     setUserUpdating(false)
   }
@@ -133,77 +159,96 @@ export default function ProfileTab({navigation}:any) {
   if (userLoaded) {
     return (
       <View style={{padding:10, minHeight: "100%"}}>
-        <Text style={{textAlign:"center"}}>Loading...</Text>
+        <ModernText variant="bodyLarge" color="onSurface" align="center">Loading...</ModernText>
       </View>
     )  
   }
   return (
     <ScrollView style={styles.container}>
+      <ModernText variant="headlineSmall" weight="bold" color="onSurface" style={{marginBottom: 16}}>Profile Information</ModernText>
       <View style={styles.row}>
         <View style={styles.firstColumn}>
-          <TextInput
-            style={styles.textInput}
+          <ModernTextInput
             label="First Name"
-            defaultValue={firstName}
+            placeholder="Enter first name"
+            value={firstName}
             onChangeText={text => setFirstName(text)}
+            error={firstNameError}
+            icon="account"
           />
         </View>
         <View style={styles.lastColumn}>
-          <TextInput
-            style={styles.textInput}
+          <ModernTextInput
             label="Last Name"
-            defaultValue={lastName}
+            placeholder="Enter last name"
+            value={lastName}
             onChangeText={text => setLastName(text)}
+            error={lastNameError}
+            icon="account"
           />
         </View>
       </View>
       <View style={styles.row}>
-        <TextInput
-          style={styles.textInput}
+        <ModernTextInput
           label="Email"
+          placeholder="Enter email"
           keyboardType="email-address"
           value={email}
           onChangeText={setEmail}
           autoCapitalize="none"
           autoCorrect={false}
-          textContentType="emailAddress" // Helps autofill on iOS
+          error={emailError}
+          icon="email"
+          containerStyle={{ marginBottom: 16 }}
         />
       </View>
-      <Button 
+      <ModernButton 
+        label="Update Profile"
         loading={userUpdating}
         disabled={userUpdating}
         onPress={updateProfile}
-        mode="contained"
-        style={
-          {
-            marginBottom:16
-          }
-        }
-      >Update Profile</Button>
-      <TextInput
-        style={styles.textInput}
-        label="Old Password"
+        fullWidth
+        style={{ marginBottom: 32 }}
+      />
+
+      <ModernText variant="headlineSmall" weight="bold" color="onSurface" style={{marginBottom: 16}}>Change Password</ModernText>
+      <ModernTextInput
+        label="Current Password"
+        placeholder="Enter your current password"
+        secureTextEntry
         value={oldPassword}
         onChangeText={text => setOldPassword(text)}
+        error={oldPasswordError}
+        icon="lock"
+        containerStyle={{ marginBottom: 16 }}
       />
-      <TextInput
-        style={styles.textInput}
+      <ModernTextInput
         label="New Password"
+        placeholder="Enter new password"
+        secureTextEntry
         value={newPassword}
         onChangeText={text => setNewPassword(text)}
+        error={newPasswordError}
+        icon="lock"
+        containerStyle={{ marginBottom: 16 }}
       />
-      <TextInput
-        style={styles.textInput}
-        label="Confirm New Password"
+      <ModernTextInput
+        label="Confirm Password"
+        placeholder="Confirm new password"
+        secureTextEntry
         value={confirmNewPassword}
         onChangeText={text => setConfirmNewPassword(text)}
+        error={confirmPasswordError}
+        icon="lock"
+        containerStyle={{ marginBottom: 16 }}
       />
-      <Button
+      <ModernButton
+        label="Update Password"
         loading={userUpdating}
         disabled={userUpdating}        
-        mode='contained'
         onPress={updatePassword}
-      >Update Password</Button>
+        fullWidth
+      />
     </ScrollView>
   );
 }
@@ -216,6 +261,7 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     width: '100%',
+    marginBottom: 16,
   },
   firstColumn: {
     flex: 1,
@@ -224,13 +270,5 @@ const styles = StyleSheet.create({
   lastColumn: {
     flex: 1,
     marginLeft: 8,
-  },
-  textInput: {
-    width: '100%',
-    borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 8,
-    backgroundColor: '#fff',
-    marginBottom: 16
   },
 });

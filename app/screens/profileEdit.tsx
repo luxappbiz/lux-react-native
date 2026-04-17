@@ -2,13 +2,12 @@ import axios from 'axios';
 import * as ImagePicker from 'expo-image-picker';
 import React, { useContext } from 'react';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Image, useColorScheme, Pressable, Keyboard, StyleSheet, ScrollView, KeyboardAvoidingView } from 'react-native';
+import { Animated, Image, useColorScheme, Pressable, Keyboard, StyleSheet, ScrollView, KeyboardAvoidingView, Alert } from 'react-native';
 import { UserContext } from '../context/user-context';
-import { Button, TextInput } from 'react-native-paper';
 import { View } from 'react-native';
-// import SkeletonLoader from '@/components/SkeletonLoader';
 import LoadingSpinner from '@/components/LoadingSpinner';
-import { ThemeStyles } from '@/constants/Theme';
+import { ModernTextInput } from '@/components/ModernTextInput';
+import { ModernButton } from '@/components/ModernButton';
 
 export default function ProfileEditScreen({navigation}:any) {
   const theme = useColorScheme();
@@ -19,6 +18,7 @@ export default function ProfileEditScreen({navigation}:any) {
 
   const [avatarURL, setAvatarURL] = useState({});
   const [sellerName, setSellerName] = useState('');
+  const [sellerNameError, setSellerNameError] = useState('');
   const [updatingProfile, setUpdatingProfile] = useState(false);
   const keyboardHeight = useRef(new Animated.Value(0)).current;
 
@@ -74,6 +74,13 @@ export default function ProfileEditScreen({navigation}:any) {
   };
 
   const updateProfile = () => {
+    setSellerNameError('');
+    
+    if (!sellerName || !sellerName.trim()) {
+      setSellerNameError('Seller name is required');
+      return;
+    }
+    
     setUpdatingProfile(true)
     const formData = new FormData()
     formData.append('display_name', sellerName);
@@ -96,8 +103,8 @@ export default function ProfileEditScreen({navigation}:any) {
       alert('Profile Updated 🎉');
     }).catch((err) => {
       console.log("err.response");
-      console.log(err.response.data);
-      alert('Error, unable to update profile. Please check your internet and try again.');
+      console.log(err.response?.data);
+      Alert.alert('Error', 'Unable to update profile. Please check your internet and try again.');
     }).finally(()=>{
       setUpdatingProfile(false);
     });
@@ -126,9 +133,6 @@ export default function ProfileEditScreen({navigation}:any) {
       <Pressable onPress={selectImage}>
         {(avatarURL && avatarURL.uri) ? (
           <>
-            {/* {loadingProfileImage && (
-              <LoadingSpinner/>
-            )} */}
             <Image 
               style={{ 
                 width:'100%', 
@@ -148,40 +152,44 @@ export default function ProfileEditScreen({navigation}:any) {
           <View style={{
             padding: 96,
           }}>
-            <Button icon="plus" mode="contained">Select Image</Button>
+            <ModernButton 
+              icon="plus" 
+              label="Select Image"
+              onPress={selectImage}
+            />
           </View>
         )}
       </Pressable>
       {(avatarURL && avatarURL.uri) && (
-        <Button 
-          icon='close'
-          style={{
-            marginVertical: 16
-          }}
+        <ModernButton 
+          label='Remove Image'
           onPress={() => {
             setAvatarURL(null);
           }}
-          mode="outlined"
-        >Remove Image</Button>
+          variant="outline"
+          fullWidth
+          style={{
+            marginVertical: 16
+          }}
+        />
       )}
       <View style={{ marginBottom: 16 }}>
-        <TextInput
+        <ModernTextInput
           label="Seller Name"
-          defaultValue={user.display_name}
+          placeholder="Enter your seller name"
           value={sellerName}
           onChangeText={(value) => setSellerName(value)}
-          style={(theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight)}
-          placeholderTextColor="#000000"
+          error={sellerNameError}
+          icon="account"
         />
       </View>
-      <Button 
+      <ModernButton 
+        label="Update Profile"
         loading={updatingProfile} 
         disabled={updatingProfile} 
-        mode="contained" 
         onPress={updateProfile}
-      >
-        Update Profile
-      </Button>
+        fullWidth
+      />
     </KeyboardAvoidingView>
   );   
 }

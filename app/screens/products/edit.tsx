@@ -3,7 +3,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import axios from 'axios';
 import { useCallback, useContext, useEffect, useState, useLayoutEffect, useRef } from 'react';
 import { StyleSheet, Pressable, View, useColorScheme, ScrollView, Alert } from 'react-native';
-import { Avatar, Button, Icon, IconButton, Text, TextInput, Card, Dialog } from 'react-native-paper';
+import { Avatar, Button, Icon, IconButton, Card, Dialog } from 'react-native-paper';
 import * as ImagePicker from 'expo-image-picker';
 import { Image } from 'react-native';
 
@@ -11,11 +11,14 @@ import { formatCurrency } from '@/constants/Utilities';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import SkeletonLoader from '@/components/SkeletonLoader';
 
-import { ThemeStyles } from '@/constants/Theme';
 import SelectOptionsModal from '@/components/SelectOptionsModal';
 import { UserContext } from '@/app/context/user-context';
 import React from 'react';
 import SelectDropdown from '@/components/SelectDropdown';
+import ModernText from '@/components/ModernText';
+import { ModernTextInput } from '@/components/ModernTextInput';
+import { ModernButton } from '@/components/ModernButton';
+import { PaperSelect } from 'react-native-paper-select';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'EditProductScreen'>;
 
@@ -28,7 +31,9 @@ export default function EditProductScreen({route, navigation}:Props) {
   const [deletedThumbnail, setDeletedThumbnail] = useState('')
 
   const [name, setName] = useState('');
+  const [nameError, setNameError] = useState('');
   const [price, setPrice] = useState('');
+  const [priceError, setPriceError] = useState('');
   const [creatingProduct, setCreatingProduct] = useState(false);
   const [galleryImages, setGalleryImages] = useState([]) as any;
   const [category, setCategory] = useState() as any; // Uncategorized
@@ -290,45 +295,44 @@ export default function EditProductScreen({route, navigation}:Props) {
           <View style={{
             padding: 96,
           }}>
-            <Button icon="plus" mode="contained">Select Image</Button>
+            <ModernButton label="Select Image" onPress={selectImage} fullWidth />
           </View>
         )}
       </Pressable>
       {(thumbnail && thumbnail.uri) && (
-        <Button 
-          icon='close'
-          style={[
-            { backgroundColor: (theme == 'dark' ? '#000' : '#fff') },
-            { marginVertical: 8 }
-          ]}
+        <ModernButton 
+          label='Remove Image'
+          variant="outline"
+          fullWidth
+          style={{ marginVertical: 16 }}
           onPress={() => {
             setThumbnail(null);
             if (!deletedThumbnail) {
               setDeletedThumbnail(imageIds[thumbnail.uri])
             }
           }}
-          mode="outlined"
-        >Remove Image</Button>
+        />
       )}
       <View style={{ marginBottom: 16 }}>
-        <TextInput
-          label="Name"
+        <ModernTextInput
+          label="Product Name"
+          placeholder="Enter product name"
           value={name}
           onChangeText={text => setName(text)}
-          style={(theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight)}
-          placeholderTextColor="#000000"
+          error={nameError}
+          icon="tag"
         />
-        </View>
-        <View>
-        <TextInput
+      </View>
+      <View style={{ marginBottom: 16 }}>
+        <ModernTextInput
           label="Price"
+          placeholder="0.00"
           value={price}
           keyboardType='numeric'
-          onChangeText={text => setPrice(text.replace(/[^0-9]/g, ''))}
-          left={<TextInput.Icon icon="currency-usd" />}
+          onChangeText={text => setPrice(text.replace(/[^0-9.]/g, ''))}
           maxLength={10}
-          style={(theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight)}
-          placeholderTextColor="#000000"
+          error={priceError}
+          icon="currency-usd"
         />
       </View>
       <View style={{ marginVertical: 16 }}>
@@ -345,54 +349,53 @@ export default function EditProductScreen({route, navigation}:Props) {
             setSelectOptionsModalShow(false);
           }}
         />
-        <Button 
-          mode="outlined" 
+        <ModernButton 
+          label={categoryName ? 'Selected Category: ' + categoryName : 'Select Category'}
           onPress={() => {
             setSelectOptionsModalShow(true);
           }}
-          style={(theme == 'dark' ? { backgroundColor: '#000' } : { backgroundColor: '#fff' }) }
-        >
-          {categoryName ? 'Selected Category: ' + categoryName : 'Select Category'}
-        </Button>
+          variant="outline"
+          fullWidth
+        />
       </View>
       {category === 32 && (
         <>
           <View style={{ marginBottom: 16 }}>
-            <TextInput
+            <ModernTextInput
               label="Mileage"
+              placeholder="Enter mileage"
               value={mileage}
               onChangeText={setMileage}
               keyboardType="numeric"
-              style={theme === 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight}
-              placeholderTextColor="#000000"
+              icon="speedometer"
             />
           </View>
           <View style={{ marginBottom: 16 }}>
-            <TextInput
+            <ModernTextInput
               label="Horsepower (HP)"
+              placeholder="Enter horsepower"
               value={horsepower}
               onChangeText={setHorsepower}
               keyboardType="numeric"
-              style={theme === 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight}
-              placeholderTextColor="#000000"
+              icon="flash"
             />
           </View>
           <View style={{ marginBottom: 16 }}>
-            <TextInput
+            <ModernTextInput
               label="Interior Color"
+              placeholder="Enter interior color"
               value={interiorColor}
               onChangeText={setInteriorColor}
-              style={theme === 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight}
-              placeholderTextColor="#000000"
+              icon="palette"
             />
           </View>
           <View style={{ marginBottom: 16 }}>
-            <TextInput
+            <ModernTextInput
               label="Exterior Color"
+              placeholder="Enter exterior color"
               value={exteriorColor}
               onChangeText={setExteriorColor}
-              style={theme === 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight}
-              placeholderTextColor="#000000"
+              icon="palette"
             />
           </View>
           <View style={{ marginBottom: 16 }}>
@@ -418,21 +421,21 @@ export default function EditProductScreen({route, navigation}:Props) {
             />
           </View>
           <View style={{ marginBottom: 16 }}>
-            <TextInput
+            <ModernTextInput
               label="Make"
+              placeholder="Enter vehicle make"
               value={make}
               onChangeText={setMake}
-              style={theme === 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight}
-              placeholderTextColor="#000000"
+              icon="car"
             />
           </View>
           <View style={{ marginBottom: 16 }}>
-            <TextInput
+            <ModernTextInput
               label="Model"
+              placeholder="Enter vehicle model"
               value={model}
               onChangeText={setModel}
-              style={theme === 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight}
-              placeholderTextColor="#000000"
+              icon="car"
             />
           </View>
           <View style={{ marginBottom: 16 }}>
@@ -459,7 +462,7 @@ export default function EditProductScreen({route, navigation}:Props) {
           </View>
         </>
       )}
-      <Text style={{ marginBottom: 8 }}>Gallery Images</Text>
+      <ModernText variant="titleSmall" weight="semibold" color="onSurface" style={{marginBottom: 8}}>Gallery Images</ModernText>
       <View style={styles.gallery}>
         {galleryImages.map((galleryImage, galleryImageId) => {
           if (galleryImage.markAsDeleted) {
@@ -485,15 +488,14 @@ export default function EditProductScreen({route, navigation}:Props) {
           (theme == 'dark' ? { borderColor: '#fff' } : { borderColor: '#000' })
         ]} onPress={selectGalleryImage}>Add</Button>
       </View>
-      <Button 
+      <ModernButton
+        label="Update Product"
         loading={creatingProduct} 
         disabled={creatingProduct} 
-        style={{ marginBottom: 32 }} 
-        mode="contained" 
         onPress={updateProductWithImage}
-      >
-        Update Product
-      </Button>
+        fullWidth
+        style={{ marginBottom: 32 }}
+      />
       <Dialog visible={galleryImageDialogueImageId != null} onDismiss={hideGalleryImageDialogue}>
         <Dialog.Content>
           {galleryImageDialogueImageId != null && (

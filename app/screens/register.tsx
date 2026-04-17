@@ -1,18 +1,17 @@
 
 import React, { useContext, useEffect, useState } from 'react';
-import { StyleSheet, Image, ImageBackground, ImageStyle, Pressable, StyleProp, View, Text, TextStyle, useColorScheme, ScrollView, KeyboardAvoidingView, Platform, Dimensions, Linking } from 'react-native';
+import { StyleSheet, Image, ImageBackground, Pressable, View, TextStyle, useColorScheme, ScrollView, KeyboardAvoidingView, Platform, Dimensions, Linking, Alert } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '@/constants/RootStackParamList';
 import * as Font from 'expo-font';
-import { Button, TextInput } from 'react-native-paper';
 import axios from 'axios';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { PageDarkStyle, PageLightStyle, ROOT_FONT_FAMILY } from '@/constants/RootStyles';
-import { ThemeStyles } from '@/constants/Theme';
 import { UserContext } from '../context/user-context';
 import { breakpoints } from '@/constants/Utilities';
 
 import ExternalWebLink from '@/components/ExternalWebLink';
+import { ModernTextInput } from '@/components/ModernTextInput';
+import { ModernButton } from '@/components/ModernButton';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Register'>;
 
@@ -30,6 +29,9 @@ export default function RegisterScreen({ navigation }: Props) {
   const [confirmPasswordVisible, setConfirmPasswordVisible] = useState(false);
   const { user, setUser, userToken, setUserToken, userApplicationPassword, setUserApplicationPassword } = useContext(UserContext);
   const [errorMsg, setErrorMsg] = useState('');
+  const [emailError, setEmailError] = useState('');
+  const [passwordError, setPasswordError] = useState('');
+  const [confirmPasswordError, setConfirmPasswordError] = useState('');
 
   useEffect(() => {
     if (userToken) {
@@ -46,23 +48,27 @@ export default function RegisterScreen({ navigation }: Props) {
   }, []);
 
   useEffect(() => {
-    // is Form Valid
+    // Validate form
     let temp_form_valid = true
-    // to do email validation
-    if (email == null) {
+    setEmailError('');
+    setPasswordError('');
+    setConfirmPasswordError('');
+    
+    if (!email) {
       temp_form_valid = false;
     }
-    if (password == null) {
+    if (!password) {
       temp_form_valid = false;
     }
-    if (confirmPassword == null) {
+    if (!confirmPassword) {
       temp_form_valid = false;
     }
     if (!isEmailValid(email)) {
       temp_form_valid = false;
     }
-    if (password !== confirmPassword) {
+    if (password && confirmPassword && password !== confirmPassword) {
       temp_form_valid = false;
+      setConfirmPasswordError('Passwords must match');
     }
     setFormValid(temp_form_valid)
   }, [email, password, confirmPassword]);
@@ -74,10 +80,30 @@ export default function RegisterScreen({ navigation }: Props) {
   }
 
   const onRegister = () => {
-    if (!email || !password || !password.trim()) {
-      alert('Email address & password required.');
+    setEmailError('');
+    setPasswordError('');
+    
+    if (!email) {
+      setEmailError('Email address is required');
       return;
     }
+    if (!isEmailValid(email)) {
+      setEmailError('Invalid email address');
+      return;
+    }
+    if (!password || !password.trim()) {
+      setPasswordError('Password is required');
+      return;
+    }
+    if (!confirmPassword) {
+      setConfirmPasswordError('Please confirm your password');
+      return;
+    }
+    if (password !== confirmPassword) {
+      setConfirmPasswordError('Passwords must match');
+      return;
+    }
+    
     setLoading(true);
     axios.post(process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v2/register`, {
       email,
@@ -92,6 +118,11 @@ export default function RegisterScreen({ navigation }: Props) {
       setLoading(false);
       if (!_data.success) {
         setErrorMsg(_data.error);
+        if (_data.error.includes('already exists')) {
+          setEmailError(_data.error);
+        } else {
+          Alert.alert('⚠️ Error', _data.error);
+        }
         console.error(_data.error);
         return;
       }
@@ -100,9 +131,10 @@ export default function RegisterScreen({ navigation }: Props) {
       await setUserApplicationPassword(_data.application_password);
       navigation.replace('Home');
     }).catch((err) => {
-      setErrorMsg('Error, please check your internet connection & try again.');
-      console.error(err);
       setLoading(false);
+      setErrorMsg('Error, please check your internet connection & try again.');
+      Alert.alert('⚠️ Error', 'Check your internet connection & try again.');
+      console.error(err);
     });
   }
 
@@ -133,69 +165,52 @@ export default function RegisterScreen({ navigation }: Props) {
             resizeMode='contain'
             style={styles.logo}
           />
-          <View
-            style={{
+          <View style={{
               marginHorizontal: 16,
             }}>
-            <View style={{ marginBottom: 16 }}>
-              <TextInput
-                onChangeText={(value) => {
-                  const formatted_value = value.toLowerCase().replace(/\s/g, '').trim();
-                  setEmail(formatted_value);
-                }}
-                value={email}
-                label='Email Address'
-                style={(theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight)}
-                placeholderTextColor="#000000"
-              />
-              {(errorMsg !== '' && errorMsg.includes('already exists')) && (
-                <Text style={styles.instructions}>Email address already exists, use a different email or login.</Text>
-              )}
-            </View>
-            <TextInput
+            <ModernTextInput
+              label="Email Address"
+              placeholder="Enter your email"
+              value={email}
+              onChangeText={(value) => {
+                const formatted_value = value.toLowerCase().replace(/\s/g, '').trim();
+                setEmail(formatted_value);
+              }}
+              keyboardType="email-address"
+              error={emailError}
+              icon="email"
+              containerStyle={{ marginBottom: 16 }}
+            />
+            <ModernTextInput
+              label="Password"
+              placeholder="Enter your password"
+              value={password}
               onChangeText={(value) => {
                 const formatted_value = value.trim().replace(/\s/g, '');
                 setPassword(formatted_value);
               }}
               secureTextEntry={!passwordVisible}
-              value={password}
-              label='Password'
-              placeholderTextColor="#000000"
-              style={[
-                (theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight),
-                { marginBottom: 16 }
-              ]}
-              right={
-                <TextInput.Icon
-                  icon={passwordVisible ? 'eye' : 'eye-off'}
-                  onPress={() => {
-                    setPasswordVisible((!passwordVisible))
-                  }}
-                />}
+              error={passwordError}
+              icon="lock"
+              rightIcon={passwordVisible ? 'eye' : 'eye-off'}
+              onRightIconPress={() => setPasswordVisible(!passwordVisible)}
+              containerStyle={{ marginBottom: 16 }}
             />
-            <View style={{ marginBottom: 16 }}>
-              <TextInput
-                onChangeText={(value) => {
-                  const formatted_value = value.trim().replace(/\s/g, '');
-                  setConfirmPassword(formatted_value);
-                }}
-                secureTextEntry={!confirmPasswordVisible}
-                value={confirmPassword}
-                label='Confirm Password'
-                placeholderTextColor="#000000"
-                style={(theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight)}
-                right={
-                  <TextInput.Icon
-                    icon={confirmPasswordVisible ? 'eye' : 'eye-off'}
-                    onPress={() => {
-                      setConfirmPasswordVisible((!confirmPasswordVisible))
-                    }}
-                  />}
-              />
-              {(password != confirmPassword) && (
-                <Text style={styles.instructions}>Passwords must match.</Text>
-              )}
-            </View>
+            <ModernTextInput
+              label="Confirm Password"
+              placeholder="Confirm your password"
+              value={confirmPassword}
+              onChangeText={(value) => {
+                const formatted_value = value.trim().replace(/\s/g, '');
+                setConfirmPassword(formatted_value);
+              }}
+              secureTextEntry={!confirmPasswordVisible}
+              error={confirmPasswordError}
+              icon="lock"
+              rightIcon={confirmPasswordVisible ? 'eye' : 'eye-off'}
+              onRightIconPress={() => setConfirmPasswordVisible(!confirmPasswordVisible)}
+              containerStyle={{ marginBottom: 24 }}
+            />
           </View>
           <View style={{ flexDirection: 'row', paddingHorizontal: 16, }}>
             <Text style={{ color: (theme == 'dark' ? '#fff' : '#000') }}>By signing up, you agree to our </Text>
@@ -217,30 +232,28 @@ export default function RegisterScreen({ navigation }: Props) {
           <View style={{
             margin: 16,
           }}>
-            <Button
-              mode="contained"
+            <ModernButton
+              label="Register"
               onPress={() => onRegister()}
               loading={loading}
-              disabled={loading || !formValid}>
-              Register
-            </Button>
+              disabled={loading || !formValid}
+              fullWidth
+            />
           </View>
           <Text style={[
-            (theme == 'dark' ? ThemeStyles.textWhite : ThemeStyles.textBlack),
+            (theme == 'dark' ? { color: '#fff' } : { color: '#000' }),
             { textAlign: 'center', marginBottom: 16 }
-          ]}
-          >or</Text>
-          <View
-            style={{
+          ]}>or</Text>
+          <View style={{
               marginHorizontal: 16,
+              marginBottom: 24
             }}>
-            <Button
-              mode="outlined"
+            <ModernButton
+              label="Login"
               onPress={() => navigation.navigate('Login')}
-              style={(theme == 'dark' ? ThemeStyles.buttonOutlineWhite : ThemeStyles.buttonOutlineBlack)}
-            >
-              Login
-            </Button>
+              variant="outline"
+              fullWidth
+            />
           </View>
           <Text style={{
             textAlign: 'center',
@@ -294,10 +307,6 @@ const styles = StyleSheet.create({
     width: "100%",
     height: 128,
     alignSelf: 'center',
-  },
-  instructions: {
-    fontSize: 12,
-    color: '#ff0000'
   },
   link: {
     textDecorationLine: 'underline',

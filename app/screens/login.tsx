@@ -1,17 +1,18 @@
 
 import React, { useContext, useEffect, useState } from 'react';
-import { useColorScheme, StyleSheet, Image, ImageBackground, Text, TextStyle, View, Dimensions, KeyboardAvoidingView, Platform, Alert } from 'react-native';
+import { useColorScheme, StyleSheet, Image, ImageBackground, TextStyle, View, Dimensions, KeyboardAvoidingView, Platform, Alert } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '@/constants/RootStackParamList';
 import * as Font from 'expo-font';
-import { Button, TextInput } from 'react-native-paper';
 import axios from 'axios';
 import { ROOT_FONT_FAMILY } from '@/constants/RootStyles';
-import { ThemeStyles } from '@/constants/Theme';
 import { UserContext } from '../context/user-context';
 import { breakpoints } from '@/constants/Utilities';
 
 import ExternalWebLink from '@/components/ExternalWebLink';
+import { ModernTextInput } from '@/components/ModernTextInput';
+import { ModernButton } from '@/components/ModernButton';
+import ModernText from '@/components/ModernText';
 
 const { height, width } = Dimensions.get('window');
 
@@ -24,6 +25,8 @@ export default function LoginScreen({ navigation }: Props) {
   const [fontsLoaded, setFontsLoaded] = useState(false);
   const [loading, setLoading] = useState(false);
   const [passwordVisible, setPasswordVisible] = useState(false);
+  const [loginError, setLoginError] = useState('');
+  const [passwordError, setPasswordError] = useState('');
   const { userToken, setUser, setUserToken, setUserApplicationPassword } = useContext(UserContext);
 
   useEffect(() => {
@@ -37,12 +40,19 @@ export default function LoginScreen({ navigation }: Props) {
   }, []);
 
   const onLogin = () => {
-    if (!login || !password) {
-      Alert.alert('⚠️ Error', 'Username or email address & password are required.');
+    setLoginError('');
+    setPasswordError('');
+    
+    if (!login) {
+      setLoginError('Username or email address is required');
       return;
     }
+    if (!password) {
+      setPasswordError('Password is required');
+      return;
+    }
+    
     setLoading(true);
-    console.log(process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v2/login`)
     axios.post(process.env.EXPO_PUBLIC_API_BASE_URL + `/wp-json/lux/v2/login`, {
       login,
       password
@@ -62,7 +72,6 @@ export default function LoginScreen({ navigation }: Props) {
       await setUser(_data.user);
       await setUserToken(_data.token);
       await setUserApplicationPassword(_data.application_password);
-      // navigation.replace('Home');
     }).catch((err) => {
       setLoading(false);
       Alert.alert('⚠️ Error', 'Check your internet connection & try again.');
@@ -73,8 +82,6 @@ export default function LoginScreen({ navigation }: Props) {
   if (!fontsLoaded) {
     return null;
   }
-
-  const text_color = (theme == 'dark' ? '#fff' : '#000');
 
   return (
     <KeyboardAvoidingView
@@ -93,84 +100,58 @@ export default function LoginScreen({ navigation }: Props) {
           styles.container
         ]}>
           <View style={width >= breakpoints.md ? styles.innerContainerMd : styles.innerContainer}>
-            <Text style={(theme == 'dark' ? HeadingStyle : HeadingStyleDark)}>LUX</Text>
+            <ModernText variant="displayLarge" weight="bold" color={theme == 'dark' ? 'primary' : 'onSurface'} align="center">LUX</ModernText>
             <Image
               source={require('@/assets/images/lux-logo.png')}
               resizeMode='contain'
               style={styles.logo}
             />
             <View style={{ marginHorizontal: 16 }}>
-              <TextInput
-                onChangeText={onLoginChange}
+              <ModernTextInput
+                label="Username or Email Address"
+                placeholder="Enter your username or email"
                 value={login}
-                label='Username or Email Address'
-                style={[
-                  (theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight),
-                  { marginBottom: 16 },
-                ]}
-                underlineColor={text_color}
-                activeUnderlineColor={text_color}
-              // placeholderTextColor="#000"
+                onChangeText={onLoginChange}
+                keyboardType="email-address"
+                error={loginError}
+                icon="account"
+                containerStyle={{ marginBottom: 16 }}
               />
-              <TextInput
+              <ModernTextInput
+                label="Password"
+                placeholder="Enter your password"
+                value={password}
                 onChangeText={onPasswordChange}
                 secureTextEntry={!passwordVisible}
-                value={password}
-                label='Password'
-                style={[
-                  (theme == 'dark' ? ThemeStyles.textInputDark : ThemeStyles.textInputLight),
-                  { marginBottom: 16 },
-                ]}
-                // placeholderTextColor="#000"
-                underlineColor={text_color}
-                activeUnderlineColor={text_color}
-                right={
-                  <TextInput.Icon
-                    icon={passwordVisible ? 'eye' : 'eye-off'}
-                    onPress={() => {
-                      setPasswordVisible((!passwordVisible))
-                    }}
-                  />
-                }
+                error={passwordError}
+                icon="lock"
+                rightIcon={passwordVisible ? 'eye' : 'eye-off'}
+                onRightIconPress={() => setPasswordVisible(!passwordVisible)}
+                containerStyle={{ marginBottom: 24 }}
               />
             </View>
-            <Button
-              mode="contained"
-              onPress={() => onLogin()}
-              loading={loading}
-              disabled={loading}
-              style={[
-                ThemeStyles.buttonLight,
-                { marginHorizontal: 16, marginBottom: 16, }
-              ]}
-            >
-              Login
-            </Button>
+            <View style={{ marginHorizontal: 16, marginBottom: 16 }}>
+              <ModernButton
+                label="Login"
+                onPress={onLogin}
+                loading={loading}
+                disabled={loading}
+                fullWidth
+              />
+            </View>
             <View style={{ marginBottom: 16 }}>
               <ExternalWebLink url={`${process.env.EXPO_PUBLIC_API_BASE_URL}/wp-login.php?action=lostpassword`} text="Forgot Password" />
             </View>
-            <Text style={[
-              (theme == 'dark' ? ThemeStyles.textWhite : ThemeStyles.textBlack),
-              { textAlign: 'center', marginBottom: 16 }
-            ]}
-            >or</Text>
-            <View
-              style={{
-                marginHorizontal: 16,
-              }}>
-              <Button
-                mode="outlined"
+            <ModernText variant="bodyMedium" color="onSurface" align="center" style={{marginBottom: 16}}>or</ModernText>
+            <View style={{ marginHorizontal: 16, marginBottom: 24 }}>
+              <ModernButton
+                label="Register"
                 onPress={() => navigation.navigate('Register')}
-                style={(theme == 'dark' ? ThemeStyles.buttonOutlineWhite : ThemeStyles.buttonOutlineBlack)}
-              >
-                Register
-              </Button>
+                variant="outline"
+                fullWidth
+              />
             </View>
-            <Text style={{
-              textAlign: 'center',
-              marginVertical: 16,
-              color: (theme == 'dark' ? '#fff' : '#000'),
-            }}>2024 &copy; LUX App</Text>
+            <ModernText variant="bodySmall" color="onSurface" align="center" style={{marginVertical: 16}}>2024 &copy; LUX App</ModernText>
           </View>
         </View>
       </ImageBackground>
