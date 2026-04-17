@@ -2,8 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { Text, View, StyleSheet, Pressable, Image, Modal, Alert, useColorScheme } from 'react-native';
 import * as FileSystem from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
-import { Button } from 'react-native-paper';
 import TypingBubble from './TypingBubble';
+import { ModernButton } from '@/components/ModernButton';
+import { LIGHT_THEME, DARK_THEME } from '@/constants/Colors';
 
 interface MessageData {
   id: number | string;
@@ -38,7 +39,9 @@ export default function Message ({
   userAvatar?: string;
   currentUserAvatar?: string;
 }) {
-  const theme = useColorScheme();
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === 'dark';
+  const themeColors = isDark ? DARK_THEME : LIGHT_THEME;
   const [reactions, setReactions] = useState<{ user_id: number | string; emoji: string }[]>([]);
   const [myReaction, setMyReaction] = useState<string | null>(null);
   const [showImagePreview, setShowImagePreview] = useState(false);
@@ -198,29 +201,33 @@ export default function Message ({
         animationType="fade"
         onRequestClose={() => setShowImagePreview(false)}
       >
-        <View style={styles.modalOverlay}>
+        <View
+          style={[
+            styles.modalOverlay,
+            {
+              backgroundColor: isDark
+                ? 'rgba(0, 0, 0, 0.85)'
+                : 'rgba(0, 0, 0, 0.6)',
+            },
+          ]}
+        >
           <Image 
             source={{ uri: previewImageUri }}
             style={{ width: '90%', height: '70%', resizeMode: 'contain' }}
           />
-          <View style={{ flexDirection: 'row', justifyContent: 'flex-start', marginTop: 8 }}>
-            <Button
-              mode="outlined"
+          <View style={styles.modalButtonContainer}>
+            <ModernButton
+              label="Close"
               onPress={() => setShowImagePreview(false)}
-              style={{ marginHorizontal: 8 }}
-              textColor='#fff'
-            >
-              Close
-            </Button>
-            <Button
-              mode="contained"
+              variant="outline"
+              size="medium"
+            />
+            <ModernButton
+              label="Download"
               onPress={handleDownloadImage}
-              style={{ marginHorizontal: 8 }}
-              buttonColor='#fff'
-              textColor='#000'
-            >
-              Download
-            </Button>
+              variant="primary"
+              size="medium"
+            />
           </View>
         </View>
       </Modal>
@@ -362,8 +369,13 @@ const styles = StyleSheet.create({
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.6)',
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  modalButtonContainer: {
+    flexDirection: 'row',
+    gap: 12,
+    justifyContent: 'center',
+    marginTop: 16,
   }
 });

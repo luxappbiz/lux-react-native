@@ -1,65 +1,133 @@
 
-import { StyleSheet, View, Modal, Text, useColorScheme } from 'react-native';
-import { Button } from 'react-native-paper';
+import React from 'react';
+import { StyleSheet, View, Modal, useColorScheme, Pressable } from 'react-native';
+import { ModernView } from './ModernView';
+import { ModernText } from './ModernText';
+import { ModernButton } from './ModernButton';
+import { LIGHT_THEME, DARK_THEME } from '@/constants/Colors';
 
-export default function ConfirmModal(props) {
-  const theme = useColorScheme();
-  function confirmHandler() {
-    props.onConfirm();
-  }
+interface ConfirmModalProps {
+  visible: boolean;
+  text: string;
+  onConfirm: () => void;
+  onCancel: () => void;
+  title?: string;
+  confirmLabel?: string;
+  cancelLabel?: string;
+}
+
+export default function ConfirmModal({
+  visible,
+  text,
+  onConfirm,
+  onCancel,
+  title,
+  confirmLabel = 'Confirm',
+  cancelLabel = 'Cancel',
+}: ConfirmModalProps) {
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === 'dark';
+  const theme = isDark ? DARK_THEME : LIGHT_THEME;
 
   return (
-    <Modal visible={props.visible} animationType="slide">
-      <View style={styles.textContainer}
+    <Modal
+      visible={visible}
+      animationType="fade"
+      transparent={true}
+      onRequestClose={onCancel}
+    >
+      {/* Backdrop */}
+      <Pressable
         style={[
-          styles.textContainer,
-          (theme == 'dark' ? { backgroundColor: '#000000' } : { backgroundColor: '#ffffff' }),
+          styles.backdrop,
+          {
+            backgroundColor: isDark
+              ? 'rgba(0, 0, 0, 0.7)'
+              : 'rgba(0, 0, 0, 0.4)',
+          },
         ]}
-      >
-        <Text style={(theme == 'dark' ? { color: '#ffffff' } : { color: '#000000' })}>{props.text}</Text>
-        <View style={styles.buttonContainer}>
-          <View style={styles.button}>
-            <Button 
-              onPress={confirmHandler}
-              icon="check" mode="outlined" 
-              style={{ color: '#000000' }}
+        onPress={onCancel}
+      />
+
+      <View style={styles.centeredView}>
+        <ModernView
+          variant="surface"
+          rounded="lg"
+          padding={24}
+          shadow={true}
+          style={styles.modalView}
+        >
+          {/* Title (optional) */}
+          {title && (
+            <ModernText
+              variant="headlineSmall"
+              weight="semibold"
+              style={{ marginBottom: 16 }}
             >
-              Confirm
-            </Button>
+              {title}
+            </ModernText>
+          )}
+
+          {/* Message */}
+          <ModernText
+            variant="bodyMedium"
+            color="onSurface"
+            align="center"
+            style={{ marginBottom: 24 }}
+          >
+            {text}
+          </ModernText>
+
+          {/* Action Buttons */}
+          <View style={styles.buttonContainer}>
+            <View style={styles.button}>
+              <ModernButton
+                label={cancelLabel}
+                onPress={onCancel}
+                variant="outline"
+                size="medium"
+                fullWidth
+              />
+            </View>
+            <View style={styles.button}>
+              <ModernButton
+                label={confirmLabel}
+                onPress={onConfirm}
+                variant="primary"
+                size="medium"
+                fullWidth
+              />
+            </View>
           </View>
-          <View style={styles.button}>
-            <Button 
-              onPress={props.onCancel}
-              icon="close" mode="outlined" 
-              style={{ color: '#000000' }}
-            >
-              Cancel
-            </Button>
-          </View>
-        </View>
+        </ModernView>
       </View>
     </Modal>
   );
-};
+}
 
 const styles = StyleSheet.create({
-  textContainer: {
+  backdrop: {
+    ...StyleSheet.absoluteFillObject,
+  },
+  centeredView: {
     flex: 1,
-    flexDirection: 'column',
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 16,
-    marginBottom: 24,
+    paddingHorizontal: 20,
+  },
+  modalView: {
+    width: '100%',
+    maxWidth: 400,
+    borderRadius: 12,
   },
   buttonContainer: {
-    width: '100%',
     flexDirection: 'row',
-    justifyContent: 'center',
-    marginTop: 16,
+    gap: 12,
+    justifyContent: 'flex-end',
   },
   button: {
-    width: '40%',
-    marginHorizontal: 8,
+    flex: 1,
+    minWidth: 100,
   },
 });
 
