@@ -82,3 +82,34 @@ eas build --platform ios
 ```bash
 eas submit --platform ios
 ```
+
+## Accessibility
+
+This app is built with comprehensive accessibility support to ensure WCAG AA compliance and support for users with disabilities.
+
+### Features
+- ✅ Full screen reader support (iOS VoiceOver, Android TalkBack)
+- ✅ Complete keyboard navigation support
+- ✅ Semantic labels and hints on all interactive elements
+- ✅ Proper heading hierarchy for text elements
+- ✅ WCAG AA color contrast compliance (via Material Design 3)
+- ✅ Accessible error messages and form validation
+- ✅ testID properties for test automation
+
+### Documentation
+- **[ACCESSIBILITY.md](./ACCESSIBILITY.md)** - Comprehensive accessibility guide
+- **[ACCESSIBILITY_QUICK_REFERENCE.md](./ACCESSIBILITY_QUICK_REFERENCE.md)** - Quick reference for developers
+- **[ACCESSIBILITY_IMPLEMENTATION_SUMMARY.md](./ACCESSIBILITY_IMPLEMENTATION_SUMMARY.md)** - Detailed implementation summary
+
+### Testing Accessibility
+1. **iOS VoiceOver**: Settings > Accessibility > VoiceOver (Enable)
+2. **Android TalkBack**: Settings > Accessibility > TalkBack (Enable)
+3. **Keyboard Navigation**: Connect external Bluetooth keyboard and Tab through interface
+4. **Screen Reader**: Test with actual assistive technologies
+
+### Accessibility Standards
+- WCAG 2.1 Level AA compliance
+- Semantic HTML/React Native structures
+- Proper roles, labels, and states
+- Accessible color contrast (4.5:1 minimum)
+- Keyboard-accessible all features
