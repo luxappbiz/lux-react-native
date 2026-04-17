@@ -114,6 +114,9 @@ export const MD3_THEMES = {
   dark: DARK_THEME,
 };
 
+// Direct exports for theme usage
+export { LIGHT_THEME, DARK_THEME };
+
 // Helper to get current theme colors based on color scheme
 export const getThemeColors = (colorScheme: 'light' | 'dark' | null) => {
   return colorScheme === 'dark' ? DARK_THEME : LIGHT_THEME;

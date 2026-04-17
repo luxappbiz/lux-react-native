@@ -1,114 +1,110 @@
 import React, { useContext } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { DrawerContentScrollView } from "@react-navigation/drawer";
-import { StyleSheet, View, useColorScheme, Image, Linking } from "react-native";
-import { List, Text } from "react-native-paper";
+import { Image, Linking, Pressable, View } from "react-native";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { UserContext } from "@/app/context/user-context";
 import { useNavigation } from "expo-router";
+import ModernText from "@/components/ModernText";
+import ModernView from "@/components/ModernView";
+import { useColorScheme } from "@/hooks/useColorScheme";
+import { LIGHT_THEME, DARK_THEME } from "@/constants/Colors";
+
+interface MenuItem {
+  title: string;
+  icon: string;
+  onPress: () => void;
+}
 
 export default function SettingsDrawer({}: any) {
-  const theme = useColorScheme();
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === 'dark';
+  const theme = isDark ? DARK_THEME : LIGHT_THEME;
   const version = "0.2.5";
-  const RootNavigation = useNavigation();
+  const RootNavigation = useNavigation<any>();
   const { userToken, isUserLoading, setUser, setUserToken, setUserApplicationPassword } = useContext(UserContext);
 
+  const menuItems: MenuItem[] = [
+    { title: 'Create Product', icon: 'plus', onPress: () => RootNavigation.navigate("CreateProductScreen") },
+    { title: 'Membership', icon: 'card-account-details', onPress: () => RootNavigation.navigate("MembershipScreen") },
+    { title: 'Settings', icon: 'cog', onPress: () => RootNavigation.navigate("AccountSettingsScreen") },
+    { title: 'Support', icon: 'help-circle', onPress: () => RootNavigation.navigate("SupportScreen") },
+    { title: 'Terms of Use', icon: 'format-list-bulleted', onPress: () => Linking.openURL(`${process.env.EXPO_PUBLIC_API_BASE_URL}/terms/`).catch((err) => console.error("An error occurred", err)) },
+    { title: 'Log Out', icon: 'logout', onPress: async () => {
+      await AsyncStorage.clear();
+      await (setUser as any)(null);
+      await (setUserToken as any)(null);
+      await (setUserApplicationPassword as any)(null);
+    }},
+  ];
+
   return (
-    <DrawerContentScrollView style={{ flex: 1, height: "100%", backgroundColor: theme == "dark" ? "#000000" : "#f2f2f2" }}>
-      <View style={{ flex: 1, height: "100%", justifyContent: "space-between", alignItems: "stretch" }}>
-        <List.Section style={styles.settingsDrawer}>
-          <List.Item
-            title='Create Product'
-            style={styles.listItem}
-            onPress={async () => {
-              RootNavigation.navigate("CreateProductScreen");
-            }}
-            left={() => <List.Icon icon='plus' />}
-          />
-          {/*
-            * Disable Chat Menu item for now
-          <List.Item
-            title="Chats"
-            style={styles.listItem}
-            onPress={ async () => {
-              setDrawerOpen(false)
-              RootNavigation.navigate("ChatsScreen")
-            }}
-            left={() => <List.Icon icon="chat-outline" />}
-          />
-          */}
-          <List.Item
-            title='Membership'
-            style={styles.listItem}
-            onPress={async () => {
-              RootNavigation.navigate("MembershipScreen");
-            }}
-            left={() => <List.Icon icon='card-account-details' />}
-          />
-          <List.Item
-            title='Settings'
-            style={styles.listItem}
-            onPress={async () => {
-              // setDrawerOpen(false)
-              RootNavigation.navigate("AccountSettingsScreen");
-            }}
-            left={() => <List.Icon icon='cog' />}
-          />
-          <List.Item
-            title='Support'
-            style={styles.listItem}
-            onPress={async () => {
-              // setDrawerOpen(false)
-              RootNavigation.navigate("SupportScreen");
-            }}
-            left={() => <List.Icon icon='help-circle' />}
-          />
-          <List.Item
-            title='Terms of Use'
-            style={styles.listItem}
-            onPress={async () => {
-              Linking.openURL(`${process.env.EXPO_PUBLIC_API_BASE_URL}/terms/`).catch((err) => console.error("An error occurred", err));
-            }}
-            left={() => <List.Icon icon='format-list-bulleted' />}
-          />
-          <List.Item
-            title='Log Out'
-            style={styles.listItem}
-            onPress={async () => {
-              await AsyncStorage.clear();
-              // setDrawerOpen(false)
-              await setUser(null);
-              await setUserToken(null);
-              await setUserApplicationPassword(null);
-              // RootNavigation.navigate("Login")
-            }}
-            left={() => <List.Icon icon='logout' />}
-          />
-        </List.Section>
-        <View style={styles.settingsDrawerFooter}>
-          <Image source={require("@/assets/images/lux-logo.png")} resizeMode='contain' style={styles.logo} />
-          <Text>2024 &copy; LUX App</Text>
-          <Text>Version {version}</Text>
+    <DrawerContentScrollView style={{ flex: 1, height: "100%", backgroundColor: theme.surface }}>
+      <ModernView
+        variant="none"
+        style={{ flex: 1, height: "100%", justifyContent: "space-between", alignItems: "stretch" }}
+      >
+        <View style={{ flexGrow: 1 }}>
+          {menuItems.map((item, index) => (
+            <Pressable
+              key={index}
+              onPress={item.onPress}
+              style={({ pressed }) => ({
+                paddingHorizontal: 12,
+                paddingVertical: 16,
+                opacity: pressed ? 0.7 : 1,
+                borderBottomWidth: 1,
+                borderBottomColor: theme.outlineVariant,
+              })}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+                <MaterialCommunityIcons
+                  name={item.icon as any}
+                  size={24}
+                  color={theme.onSurface}
+                />
+                <ModernText
+                  variant="labelLarge"
+                  weight="medium"
+                  color="onSurface"
+                >
+                  {item.title}
+                </ModernText>
+              </View>
+            </Pressable>
+          ))}
         </View>
-      </View>
+
+        <ModernView
+          variant="none"
+          style={{
+            padding: 16,
+            alignItems: "center",
+            borderTopWidth: 1,
+            borderTopColor: theme.outlineVariant,
+          }}
+        >
+          <Image
+            source={require("@/assets/images/lux-logo.png")}
+            resizeMode='contain'
+            style={{ width: "100%", height: 64, marginBottom: 12 }}
+          />
+          <ModernText
+            variant="labelMedium"
+            weight="regular"
+            color="onSurface"
+          >
+            2024 © LUX App
+          </ModernText>
+          <ModernText
+            variant="labelSmall"
+            weight="regular"
+            customColor={theme.onSurfaceVariant}
+          >
+            Version {version}
+          </ModernText>
+        </ModernView>
+      </ModernView>
     </DrawerContentScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  settingsDrawer: {
-    flexGrow: 1,
-    height: "100%",
-  },
-  listItem: {
-    paddingLeft: 12,
-  },
-  settingsDrawerFooter: {
-    padding: 8,
-    alignItems: "center",
-  },
-  logo: {
-    width: "100%",
-    height: 64,
-    alignSelf: "center",
-  },
-});
