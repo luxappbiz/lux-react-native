@@ -1,6 +1,7 @@
 import React from 'react';
-import { TouchableOpacity, Text, StyleSheet, ViewStyle, TextStyle, ActivityIndicator } from 'react-native';
+import { TouchableOpacity, Text, StyleSheet, ViewStyle, TextStyle, ActivityIndicator, View } from 'react-native';
 import { useColorScheme } from '@/hooks/useColorScheme';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 
 type ButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'outline' | 'error';
 type ButtonSize = 'small' | 'medium' | 'large';
@@ -15,6 +16,7 @@ interface ModernButtonProps {
   fullWidth?: boolean;
   style?: ViewStyle;
   textStyle?: TextStyle;
+  icon?: string;
 }
 
 export const ModernButton: React.FC<ModernButtonProps> = ({
@@ -27,6 +29,7 @@ export const ModernButton: React.FC<ModernButtonProps> = ({
   fullWidth = false,
   style,
   textStyle,
+  icon,
 }) => {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
@@ -99,7 +102,16 @@ export const ModernButton: React.FC<ModernButtonProps> = ({
       {loading ? (
         <ActivityIndicator color={textColor} size="small" />
       ) : (
-        <Text style={textStl}>{label}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+          {icon && (
+            <MaterialCommunityIcons 
+              name={icon} 
+              size={buttonSize.fontSize + 4} 
+              color={textColor}
+            />
+          )}
+          <Text style={textStl}>{label}</Text>
+        </View>
       )}
     </TouchableOpacity>
   );
