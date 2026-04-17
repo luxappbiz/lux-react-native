@@ -130,7 +130,14 @@ export default function ProfileEditScreen({navigation}:any) {
         // flex: 1,
       }
     ]}>
-      <Pressable onPress={selectImage}>
+      <Pressable 
+        onPress={selectImage}
+        accessible={true}
+        accessibilityLabel="Select profile image"
+        accessibilityHint="Press to choose a photo from your device"
+        accessibilityRole="button"
+        testID="select-profile-image"
+      >
         {(avatarURL && avatarURL.uri) ? (
           <>
             <Image 
@@ -146,6 +153,7 @@ export default function ProfileEditScreen({navigation}:any) {
               onLoadEnd={()=>{
                 setLoadingProfileImage(false)
               }}
+              accessibilityLabel="Current profile image"
             />
           </>
         ) : (
@@ -171,6 +179,9 @@ export default function ProfileEditScreen({navigation}:any) {
           style={{
             marginVertical: 16
           }}
+          accessibilityLabel="Remove profile image"
+          accessibilityHint="Press to delete your current profile image"
+          testID="remove-profile-image"
         />
       )}
       <View style={{ marginBottom: 16 }}>
@@ -181,6 +192,9 @@ export default function ProfileEditScreen({navigation}:any) {
           onChangeText={(value) => setSellerName(value)}
           error={sellerNameError}
           icon="account"
+          accessibilityLabel="Seller Name"
+          accessibilityHint="Enter your business name or seller name"
+          testID="seller-name-input"
         />
       </View>
       <ModernButton 
@@ -189,6 +203,9 @@ export default function ProfileEditScreen({navigation}:any) {
         disabled={updatingProfile} 
         onPress={updateProfile}
         fullWidth
+        accessibilityLabel="Update Profile"
+        accessibilityHint="Press to save your profile changes"
+        testID="update-profile-button"
       />
     </KeyboardAvoidingView>
   );   

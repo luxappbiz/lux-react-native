@@ -26,7 +26,12 @@ const LoadingSpinner = () => {
   });
 
   return (
-    <View style={styles.container}>
+    <View 
+      style={styles.container}
+      accessible={true}
+      accessibilityLabel="Loading"
+      accessibilityRole="progressbar"
+    >
       <Animated.View style={[styles.loadingIcon, { transform: [{ rotate: spin }] }]}>
         <Ionicons name="sync-outline" size={128} color="#888" />
       </Animated.View>

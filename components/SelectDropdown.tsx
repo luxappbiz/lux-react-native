@@ -28,14 +28,26 @@ export default SelectDropdown = ({ selectText = 'Select an option', options, onS
     <TouchableOpacity 
       style={styles.optionItem}
       onPress={() => onOptionSelect(item)}
+      accessible={true}
+      accessibilityLabel={item.label}
+      accessibilityRole="menuitem"
+      testID={`dropdown-option-${item.value}`}
     >
       <Text>{item.label}</Text>
     </TouchableOpacity>
   );
 
   return (
-    <View style={styles.container}>
-      <TouchableOpacity onPress={toggleDropdown} style={styles.dropdownButton}>
+    <View style={styles.container} accessible={true} accessibilityLabel="Dropdown menu">
+      <TouchableOpacity 
+        onPress={toggleDropdown} 
+        style={styles.dropdownButton}
+        accessible={true}
+        accessibilityLabel={selectedOption ? selectedOption.label : selectText}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: dropdownVisible }}
+        testID="dropdown-button"
+      >
         {(selectText !== '') ? (
           <>
             <Text style={styles.selectedOption}>

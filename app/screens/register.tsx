@@ -194,7 +194,7 @@ export default function RegisterScreen({ navigation }: Props) {
               </Animated.View>
             )}
 
-            <ModernText variant="displayLarge" weight="bold" color={theme == 'dark' ? 'primary' : 'onSurface'} align="center">LUX</ModernText>
+            <ModernText variant="displayLarge" weight="bold" color={theme == 'dark' ? 'primary' : 'onSurface'} align="center" accessibilityRole="header">LUX</ModernText>
             <Image
               source={require('@/assets/images/lux-logo.png')}
               resizeMode='contain'
@@ -221,6 +221,9 @@ export default function RegisterScreen({ navigation }: Props) {
                 error={emailError}
                 icon="email"
                 containerStyle={{ marginBottom: 16 }}
+                accessibilityLabel="Email Address"
+                accessibilityHint="Enter your email address for account registration"
+                testID="register-email-input"
               />
 
               {/* Password Input */}
@@ -238,6 +241,9 @@ export default function RegisterScreen({ navigation }: Props) {
                 rightIcon={passwordVisible ? 'eye' : 'eye-off'}
                 onRightIconPress={() => setPasswordVisible(!passwordVisible)}
                 containerStyle={{ marginBottom: 16 }}
+                accessibilityLabel="Password"
+                accessibilityHint="Enter a secure password for your account"
+                testID="register-password-input"
               />
 
               {/* Confirm Password Input */}
@@ -255,17 +261,30 @@ export default function RegisterScreen({ navigation }: Props) {
                 rightIcon={confirmPasswordVisible ? 'eye' : 'eye-off'}
                 onRightIconPress={() => setConfirmPasswordVisible(!confirmPasswordVisible)}
                 containerStyle={{ marginBottom: 24 }}
+                accessibilityLabel="Confirm Password"
+                accessibilityHint="Re-enter your password to confirm"
+                testID="register-confirm-password-input"
               />
             </View>
 
             {/* Terms & Privacy */}
             <View style={{ flexDirection: 'row', paddingHorizontal: 16, marginBottom: 24, flexWrap: 'wrap' }}>
               <ModernText variant="bodySmall" color="onSurface">By signing up, you agree to our </ModernText>
-              <Pressable onPress={() => { handleExternalLinkPress(`${process.env.EXPO_PUBLIC_API_BASE_URL}/terms`) }}>
+              <Pressable 
+                onPress={() => { handleExternalLinkPress(`${process.env.EXPO_PUBLIC_API_BASE_URL}/terms`) }}
+                accessibilityLabel="Terms of Service"
+                accessibilityRole="link"
+                testID="terms-link"
+              >
                 <ModernText variant="bodySmall" color="tertiary" style={{ textDecorationLine: 'underline' }}>Terms</ModernText>
               </Pressable>
               <ModernText variant="bodySmall" color="onSurface"> and </ModernText>
-              <Pressable onPress={() => { handleExternalLinkPress(`${process.env.EXPO_PUBLIC_API_BASE_URL}/privacy-policy`) }}>
+              <Pressable 
+                onPress={() => { handleExternalLinkPress(`${process.env.EXPO_PUBLIC_API_BASE_URL}/privacy-policy`) }}
+                accessibilityLabel="Privacy Policy"
+                accessibilityRole="link"
+                testID="privacy-link"
+              >
                 <ModernText variant="bodySmall" color="tertiary" style={{ textDecorationLine: 'underline' }}>Privacy Policy</ModernText>
               </Pressable>
               <ModernText variant="bodySmall" color="onSurface">.</ModernText>
@@ -282,6 +301,9 @@ export default function RegisterScreen({ navigation }: Props) {
                 loading={loading}
                 disabled={loading || !formValid}
                 fullWidth
+                accessibilityLabel="Register"
+                accessibilityHint="Press to create your account with the provided information"
+                testID="register-button"
               />
             </View>
 
@@ -297,6 +319,9 @@ export default function RegisterScreen({ navigation }: Props) {
                 onPress={() => navigation.navigate('Login')}
                 variant="outline"
                 fullWidth
+                accessibilityLabel="Login"
+                accessibilityHint="Press to navigate to the login screen"
+                testID="go-to-login-button"
               />
             </View>
 

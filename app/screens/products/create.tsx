@@ -207,14 +207,30 @@ export default function CreateProductScreen({route, navigation}:Props) {
 
   return (
     <ScrollView style={styles.container}>
-      <Pressable onPress={selectImage}>
+      <Pressable 
+        onPress={selectImage}
+        accessible={true}
+        accessibilityLabel="Select product image"
+        accessibilityHint="Press to choose a product photo"
+        accessibilityRole="button"
+        testID="select-product-image"
+      >
         {(thumbnail && thumbnail.uri) ? (
-          <Image style={{width: '100%', height: 400}} source={{ uri: thumbnail.uri }} />
+          <Image 
+            style={{width: '100%', height: 400}} 
+            source={{ uri: thumbnail.uri }}
+            accessibilityLabel="Current product image"
+          />
         ) : (
           <View style={{
             padding: 96,
           }}>
-            <ModernButton label="Select Image" onPress={selectImage} fullWidth />
+            <ModernButton 
+              label="Select Image" 
+              onPress={selectImage} 
+              fullWidth 
+              testID="select-image-button"
+            />
           </View>
         )}
       </Pressable>
@@ -227,6 +243,9 @@ export default function CreateProductScreen({route, navigation}:Props) {
           variant="outline"
           fullWidth
           style={{ marginVertical: 16 }}
+          accessibilityLabel="Remove product image"
+          accessibilityHint="Press to delete the current product image"
+          testID="remove-product-image"
         />
       )}
       <View style={{ marginBottom: 16 }}>
@@ -237,6 +256,9 @@ export default function CreateProductScreen({route, navigation}:Props) {
           onChangeText={text => setName(text)}
           error={nameError}
           icon="tag"
+          accessibilityLabel="Product Name"
+          accessibilityHint="Enter the name of your product"
+          testID="product-name-input"
         />
       </View>
       <View style={{ marginBottom: 16 }}>
@@ -249,6 +271,9 @@ export default function CreateProductScreen({route, navigation}:Props) {
           maxLength={10}
           error={priceError}
           icon="currency-usd"
+          accessibilityLabel="Product Price"
+          accessibilityHint="Enter the price in dollars"
+          testID="product-price-input"
         />
       </View>
       <View style={{ marginVertical: 16 }}>
@@ -272,6 +297,9 @@ export default function CreateProductScreen({route, navigation}:Props) {
           }}
           variant="outline"
           fullWidth
+          accessibilityLabel="Select Category"
+          accessibilityHint={categoryName ? `Selected category: ${categoryName}` : 'Press to choose a product category'}
+          testID="select-category-button"
         />
       </View>
       {category === 32 && (
@@ -424,6 +452,9 @@ export default function CreateProductScreen({route, navigation}:Props) {
         style={{
           marginBottom: 56
         }}
+        accessibilityLabel="Submit Product For Review"
+        accessibilityHint="Press to submit your product to moderation"
+        testID="submit-product-button"
       />
       <Dialog visible={galleryImageDialogueImageId != null} onDismiss={hideGalleryImageDialogue}>
         <Dialog.Content>

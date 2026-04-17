@@ -22,6 +22,9 @@ interface ModernTextInputProps {
   disabled?: boolean;
   autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
   autoCorrect?: boolean;
+  accessibilityLabel?: string;
+  accessibilityHint?: string;
+  testID?: string;
 }
 
 export const ModernTextInput: React.FC<ModernTextInputProps> = ({
@@ -43,6 +46,9 @@ export const ModernTextInput: React.FC<ModernTextInputProps> = ({
   disabled = false,
   autoCapitalize = 'sentences',
   autoCorrect = true,
+  accessibilityLabel,
+  accessibilityHint,
+  testID,
 }) => {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
@@ -132,10 +138,21 @@ export const ModernTextInput: React.FC<ModernTextInputProps> = ({
           keyboardType={keyboardType}
           autoCapitalize={autoCapitalize}
           autoCorrect={autoCorrect}
+          accessibilityLabel={accessibilityLabel || label || placeholder}
+          accessibilityHint={accessibilityHint || (error && `Error: ${error}`)}
+          accessibilityRole="text"
+          accessibilityState={{ disabled: disabled || !editable }}
+          testID={testID}
         />
 
         {rightIcon && (
-          <Pressable onPress={onRightIconPress} style={{ padding: 4 }}>
+          <Pressable 
+            onPress={onRightIconPress} 
+            style={{ padding: 4 }}
+            accessibilityLabel="Toggle password visibility"
+            accessibilityRole="button"
+            testID="toggle-password"
+          >
             <MaterialCommunityIcons
               name={rightIcon}
               size={20}

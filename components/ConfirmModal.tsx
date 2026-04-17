@@ -14,6 +14,7 @@ interface ConfirmModalProps {
   title?: string;
   confirmLabel?: string;
   cancelLabel?: string;
+  testID?: string;
 }
 
 export default function ConfirmModal({
@@ -24,6 +25,7 @@ export default function ConfirmModal({
   title,
   confirmLabel = 'Confirm',
   cancelLabel = 'Cancel',
+  testID,
 }: ConfirmModalProps) {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
@@ -35,6 +37,8 @@ export default function ConfirmModal({
       animationType="fade"
       transparent={true}
       onRequestClose={onCancel}
+      accessibilityViewIsModal={true}
+      testID={testID}
     >
       {/* Backdrop */}
       <Pressable
@@ -47,6 +51,8 @@ export default function ConfirmModal({
           },
         ]}
         onPress={onCancel}
+        accessibilityLabel="Close dialog"
+        accessibilityRole="button"
       />
 
       <View style={styles.centeredView}>
@@ -63,6 +69,7 @@ export default function ConfirmModal({
               variant="headlineSmall"
               weight="semibold"
               style={{ marginBottom: 16 }}
+              accessibilityRole="header"
             >
               {title}
             </ModernText>
@@ -87,6 +94,7 @@ export default function ConfirmModal({
                 variant="outline"
                 size="medium"
                 fullWidth
+                testID="confirm-modal-cancel"
               />
             </View>
             <View style={styles.button}>
@@ -96,6 +104,7 @@ export default function ConfirmModal({
                 variant="primary"
                 size="medium"
                 fullWidth
+                testID="confirm-modal-confirm"
               />
             </View>
           </View>

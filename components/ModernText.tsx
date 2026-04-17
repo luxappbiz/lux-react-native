@@ -13,6 +13,7 @@ interface ModernTextProps extends TextProps {
   align?: TextAlign;
   lineHeight?: number;
   children: React.ReactNode;
+  accessibilityRole?: 'header' | 'text';
 }
 
 export const ModernText: React.FC<ModernTextProps> = ({
@@ -24,6 +25,7 @@ export const ModernText: React.FC<ModernTextProps> = ({
   lineHeight,
   style,
   children,
+  accessibilityRole,
   ...props
 }) => {
   const colorScheme = useColorScheme();
@@ -89,7 +91,11 @@ export const ModernText: React.FC<ModernTextProps> = ({
   };
 
   return (
-    <RNText style={[textStyle, style]} {...props}>
+    <RNText 
+      style={[textStyle, style]} 
+      accessibilityRole={accessibilityRole}
+      {...props}
+    >
       {children}
     </RNText>
   );

@@ -134,7 +134,7 @@ export default function LoginScreen({ navigation }: Props) {
                 </Animated.View>
               )}
 
-              <ModernText variant="displayLarge" weight="bold" color={theme == 'dark' ? 'primary' : 'onSurface'} align="center">LUX</ModernText>
+              <ModernText variant="displayLarge" weight="bold" color={theme == 'dark' ? 'primary' : 'onSurface'} align="center" accessibilityRole="header">LUX</ModernText>
               <Image
                 source={require('@/assets/images/lux-logo.png')}
                 resizeMode='contain'
@@ -154,6 +154,9 @@ export default function LoginScreen({ navigation }: Props) {
                   error={loginError}
                   icon="account"
                   containerStyle={{ marginBottom: 16 }}
+                  accessibilityLabel="Username or Email Address"
+                  accessibilityHint="Enter your username or email address to log in"
+                  testID="login-username-input"
                 />
                 <ModernTextInput
                   label="Password"
@@ -166,6 +169,9 @@ export default function LoginScreen({ navigation }: Props) {
                   rightIcon={passwordVisible ? 'eye' : 'eye-off'}
                   onRightIconPress={() => setPasswordVisible(!passwordVisible)}
                   containerStyle={{ marginBottom: 24 }}
+                  accessibilityLabel="Password"
+                  accessibilityHint="Enter your password to log in"
+                  testID="login-password-input"
                 />
               </View>
 
@@ -176,6 +182,9 @@ export default function LoginScreen({ navigation }: Props) {
                   loading={loading}
                   disabled={loading || !login || !password}
                   fullWidth
+                  accessibilityLabel="Login"
+                  accessibilityHint="Press to submit your login credentials"
+                  testID="login-button"
                 />
               </View>
 
@@ -191,6 +200,9 @@ export default function LoginScreen({ navigation }: Props) {
                   onPress={() => navigation.navigate('Register')}
                   variant="outline"
                   fullWidth
+                  accessibilityLabel="Create Account"
+                  accessibilityHint="Press to navigate to the account registration screen"
+                  testID="signup-button"
                 />
               </View>
 

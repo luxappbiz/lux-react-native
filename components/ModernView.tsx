@@ -16,6 +16,7 @@ interface ModernViewProps extends ViewProps {
   rounded?: 'none' | 'sm' | 'md' | 'lg' | 'full';
   shadow?: boolean;
   children?: React.ReactNode;
+  testID?: string;
 }
 
 export const ModernView: React.FC<ModernViewProps> = ({
@@ -31,6 +32,7 @@ export const ModernView: React.FC<ModernViewProps> = ({
   shadow = false,
   style,
   children,
+  testID,
   ...props
 }) => {
   const colorScheme = useColorScheme();
@@ -80,7 +82,7 @@ export const ModernView: React.FC<ModernViewProps> = ({
   };
 
   return (
-    <RNView style={[viewStyle, style]} {...props}>
+    <RNView style={[viewStyle, style]} testID={testID} {...props}>
       {children}
     </RNView>
   );

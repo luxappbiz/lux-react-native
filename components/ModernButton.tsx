@@ -17,6 +17,9 @@ interface ModernButtonProps {
   style?: ViewStyle;
   textStyle?: TextStyle;
   icon?: string;
+  accessibilityLabel?: string;
+  accessibilityHint?: string;
+  testID?: string;
 }
 
 export const ModernButton: React.FC<ModernButtonProps> = ({
@@ -30,6 +33,9 @@ export const ModernButton: React.FC<ModernButtonProps> = ({
   style,
   textStyle,
   icon,
+  accessibilityLabel,
+  accessibilityHint,
+  testID,
 }) => {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
@@ -98,6 +104,11 @@ export const ModernButton: React.FC<ModernButtonProps> = ({
       onPress={onPress}
       disabled={disabled || loading}
       activeOpacity={disabled ? 1 : 0.7}
+      accessibilityLabel={accessibilityLabel || label}
+      accessibilityHint={accessibilityHint}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: disabled || loading }}
+      testID={testID}
     >
       {loading ? (
         <ActivityIndicator color={textColor} size="small" />

@@ -21,6 +21,9 @@ export default function ProductCard({ product, onProductClick, onMoreOptionClick
   const isDark = colorScheme === 'dark';
   const colors = isDark ? DARK_THEME : LIGHT_THEME;
 
+  const productPrice = formatCurrency(product.price);
+  const productLabel = `${product.name}, ${productPrice}`;
+
   return (
     <ModernView
       variant="card"
@@ -32,8 +35,17 @@ export default function ProductCard({ product, onProductClick, onMoreOptionClick
         borderWidth: 1,
         borderColor: colors.outlineVariant,
       }}
+      accessible={true}
+      accessibilityLabel={productLabel}
+      accessibilityHint="Double tap to view product details"
+      accessibilityRole="button"
     >
-      <Pressable onPress={() => onProductClick(product.id)}>
+      <Pressable 
+        onPress={() => onProductClick(product.id)}
+        accessible={true}
+        accessibilityLabel={`Product image for ${product.name}`}
+        accessibilityRole="image"
+      >
         {product.images && product.images.length > 0 ? (
           <ProductImageComponent url={product.images[0]} />
         ) : product.gallery_image_urls && product.gallery_image_urls.length > 0 ? (
@@ -45,6 +57,7 @@ export default function ProductCard({ product, onProductClick, onMoreOptionClick
         <Pressable
           style={{ flex: 1 }}
           onPress={() => onProductClick(product.id)}
+          accessible={false}
         >
           {product.stock_status === 'outofstock' && (
             <ModernText
@@ -52,6 +65,7 @@ export default function ProductCard({ product, onProductClick, onMoreOptionClick
               weight="bold"
               color="error"
               style={{ marginBottom: 8, textTransform: 'uppercase' }}
+              accessibilityRole="text"
             >
               Sold Out
             </ModernText>
@@ -62,6 +76,7 @@ export default function ProductCard({ product, onProductClick, onMoreOptionClick
             weight="semibold"
             color="onSurface"
             style={{ marginBottom: 8 }}
+            accessibilityRole="text"
           >
             {product.name}
           </ModernText>
@@ -70,8 +85,9 @@ export default function ProductCard({ product, onProductClick, onMoreOptionClick
             variant="bodyMedium"
             weight="bold"
             color="secondary"
+            accessibilityRole="text"
           >
-            {formatCurrency(product.price)}
+            {productPrice}
           </ModernText>
         </Pressable>
 
@@ -81,6 +97,8 @@ export default function ProductCard({ product, onProductClick, onMoreOptionClick
               icon="dots-vertical"
               size={20}
               onPress={() => onMoreOptionClick(product.id)}
+              accessibilityLabel={`More options for ${product.name}`}
+              testID={`product-menu-${product.id}`}
             />
           </View>
         )}
