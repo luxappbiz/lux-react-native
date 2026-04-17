@@ -1,86 +1,87 @@
 import React from 'react';
-import { ProductCardStyles } from '@/constants/RootStyles';
+import { Image, Pressable, View } from 'react-native';
+import { IconButton } from 'react-native-paper';
 import { formatCurrency } from '@/constants/Utilities';
-import { useColorScheme, View, Text, Image, StyleSheet, TouchableOpacity, Pressable } from 'react-native';
-import { Button, IconButton } from 'react-native-paper';
+import ModernText from './ModernText';
+import ModernView from './ModernView';
+import { useColorScheme } from '@/hooks/useColorScheme';
 
-const ProductImageComponent = ({url}) => {
-  return <Image
-    style={ProductCardStyles.image}
-    source={{uri:url}}
-  />
-}
-
-export default function ProductCard ({ product, onProductClick, onMoreOptionClick, currentUser }: any) {
-  const theme = useColorScheme();
-
+const ProductImageComponent = ({ url }: { url: string }) => {
   return (
-    <View style={[
-      ProductCardStyles.card,
-      {
-        width: '100%',
-        position: 'relative',
-        backgroundColor: (theme == 'dark' ? '#000' : '#fff'),
-        borderColor: (theme == 'dark' ? 'silver' : '#888'),
-      },
-    ]}>
-      <Pressable
-        onPress={() => {
-          onProductClick(product.id);
-          // refRBSheet?.current?.open()
-        }}
-      >
-        {(product.images && product?.images.length > 0) && (
-          <ProductImageComponent url={product?.images[0]}/>
-        )}
-        {(!(product.images && product?.images.length > 0) && (product.gallery_image_urls && product?.gallery_image_urls.length)) && (
-          <ProductImageComponent url={product?.gallery_image_urls[0]}/>
-        )}
-      </Pressable>
-      <View style={ProductCardStyles.cardBody}>
-        <Pressable
-          style={{ flex: 3 }}
-          onPress={() => {
-            console.log('on Product click')
-            onProductClick(product.id);
-            // refRBSheet?.current?.open()
-          }}
-        >
-        {product.stock_status == 'outofstock' && (
-          <Text style={[
-            ProductCardStyles.soldOut,
-            { color: (theme == 'dark' ? '#fff' : '#000') },
-          ]}>Sold</Text>
-        )}
-        <Text style={[
-          ProductCardStyles.cardTitle,
-          { color: (theme == 'dark' ? '#fff' : '#000') },
-        ]}>{product.name}</Text>
-        <Text style={[
-          ProductCardStyles.price,
-          { color: (theme == 'dark' ? '#fff' : '#000') },
-        ]}>{formatCurrency(product.price)}</Text>
-        </Pressable>
-      </View>
-      {currentUser && product?.author?.id != currentUser.ID && (
-        <View style={styles.moreOptionsContainer}>
-          <IconButton
-            icon="dots-vertical" 
-            size={20}
-            onPress={() => {
-              onMoreOptionClick(product.id)
-            }}
-          />
-        </View>
-      )}
-    </View>
+    <Image
+      style={{ width: '100%', height: 192, borderTopLeftRadius: 8, borderTopRightRadius: 8 }}
+      source={{ uri: url }}
+    />
   );
 };
 
-const styles = StyleSheet.create({
-  moreOptionsContainer: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-  },
-});
+export default function ProductCard({ product, onProductClick, onMoreOptionClick, currentUser }: any) {
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === 'dark';
+
+  return (
+    <ModernView
+      variant="card"
+      rounded="md"
+      shadow
+      style={{
+        width: '100%',
+        overflow: 'hidden',
+        borderWidth: 1,
+        borderColor: isDark ? 'rgb(83, 67, 65)' : 'rgb(216, 194, 190)',
+      }}
+    >
+      <Pressable onPress={() => onProductClick(product.id)}>
+        {product.images && product.images.length > 0 ? (
+          <ProductImageComponent url={product.images[0]} />
+        ) : product.gallery_image_urls && product.gallery_image_urls.length > 0 ? (
+          <ProductImageComponent url={product.gallery_image_urls[0]} />
+        ) : null}
+      </Pressable>
+
+      <View style={{ padding: 16, position: 'relative', flex: 1 }}>
+        <Pressable
+          style={{ flex: 1 }}
+          onPress={() => onProductClick(product.id)}
+        >
+          {product.stock_status === 'outofstock' && (
+            <ModernText
+              variant="labelMedium"
+              weight="bold"
+              color="error"
+              style={{ marginBottom: 8, textTransform: 'uppercase' }}
+            >
+              Sold Out
+            </ModernText>
+          )}
+
+          <ModernText
+            variant="titleSmall"
+            weight="semibold"
+            style={{ marginBottom: 8 }}
+          >
+            {product.name}
+          </ModernText>
+
+          <ModernText
+            variant="bodyMedium"
+            weight="bold"
+            color="secondary"
+          >
+            {formatCurrency(product.price)}
+          </ModernText>
+        </Pressable>
+
+        {currentUser && product?.author?.id !== currentUser.ID && (
+          <View style={{ position: 'absolute', top: 0, right: 0 }}>
+            <IconButton
+              icon="dots-vertical"
+              size={20}
+              onPress={() => onMoreOptionClick(product.id)}
+            />
+          </View>
+        )}
+      </View>
+    </ModernView>
+  );
+}
