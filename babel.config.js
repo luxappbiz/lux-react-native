@@ -4,6 +4,12 @@ module.exports = function (api) {
     presets: ['babel-preset-expo', 'nativewind/babel'],
     env: {
       production: {
+        plugins: [
+          'react-native-paper/babel',
+        ],
+        compact: true,
+      },
+      development: {
         plugins: ['react-native-paper/babel'],
       },
     },
