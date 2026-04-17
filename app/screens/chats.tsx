@@ -1,6 +1,6 @@
 
 import { useEffect, useState, useContext } from 'react';
-import { StyleSheet, Text, View, FlatList } from 'react-native';
+import { StyleSheet, View, FlatList } from 'react-native';
 import axios from 'axios';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '@/constants/RootStackParamList';
@@ -9,6 +9,7 @@ import SkeletonLoader from '@/components/SkeletonLoader';
 import Message from '@/components/chats/Message';
 import ChatForm from '@/components/chats/ChatForm';
 import React from 'react';
+import ModernText from '@/components/ModernText';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ChatsScreen'>;
 

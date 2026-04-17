@@ -1,6 +1,7 @@
 
 import { useState, useLayoutEffect, useEffect, useContext, useCallback, useRef, createRef } from 'react';
-import { useColorScheme, StyleSheet, ScrollView, View, Text, FlatList, Clipboard, KeyboardAvoidingView, Platform, Animated, Keyboard, Alert, InteractionManager, Pressable, TextInput, NativeSyntheticEvent, NativeScrollEvent } from 'react-native';
+import { useColorScheme, StyleSheet, ScrollView, View, Text, FlatList, Clipboard, KeyboardAvoidingView, Platform, Animated, Keyboard, Alert, InteractionManager, Pressable, TextInput, NativeSyntheticEvent, NativeScrollEvent } import ModernText from '@/components/ModernText';
+from 'react-native';
 import { useHeaderHeight } from '@react-navigation/elements';
 import { IconButton, List } from 'react-native-paper';
 import axios from 'axios';

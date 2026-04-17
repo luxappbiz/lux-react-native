@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useContext } from 'react';
-import { StyleSheet, View, Text, ScrollView, Alert, Pressable, useColorScheme, ActivityIndicator } from 'react-native';
+import { StyleSheet, View, Text, ScrollView, Alert, Pressable, useColorScheme, ActivityIndicator } import ModernText from '@/components/ModernText';
+from 'react-native';
 import axios from 'axios';
 import { UserContext } from '../context/user-context';
 import RecipientTagsInput from '@/components/messages/RecipientTagsInput';

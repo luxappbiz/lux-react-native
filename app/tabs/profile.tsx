@@ -1,4 +1,3 @@
-
 import React, { useCallback, useEffect, useState, useLayoutEffect, useContext, useRef } from 'react';
 import { StyleSheet, ScrollView, Pressable, View, useColorScheme, KeyboardAvoidingView, Platform, Keyboard, Animated, Alert, Image, Dimensions } from 'react-native';
 import { UserContext } from '../context/user-context';
@@ -6,7 +5,7 @@ import { RootStackParamList } from '@/constants/RootStackParamList';
 import { ProductCardStyles } from '@/constants/RootStyles';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import axios from 'axios';
-import { ActivityIndicator, SegmentedButtons, Button, Text, IconButton, TextInput } from 'react-native-paper';
+import { ActivityIndicator, SegmentedButtons, Button, IconButton, TextInput } from 'react-native-paper';
 import ProfileProductCard from '@/components/ProfileProductCard';
 import SkeletonLoader from '@/components/SkeletonLoader';
 import ConfirmModal from '@/components/ConfirmModal';
@@ -14,6 +13,7 @@ import { RefreshControl } from 'react-native-gesture-handler';
 import { ThemeStyles } from '@/constants/Theme';
 import { breakpoints } from '@/constants/Utilities';
 import LoadingSpinner from '@/components/LoadingSpinner';
+import ModernText from '@/components/ModernText';
 
 const { width } = Dimensions.get('window');
 
@@ -159,12 +159,14 @@ export default function ProfileTab({navigation}:any) {
                   resizeMode="cover"
                 />
               )}
-              <Text 
-                style={[
-                  styles.sellerName,
-                  (theme == 'dark' ? ThemeStyles.textWhite : ThemeStyles.textBlack),
-                ]}
-              >{sellerName}</Text>
+              <ModernText 
+                variant="headlineSmall"
+                weight="bold"
+                color="onSurface"
+                style={{marginBottom: 8}}
+              >
+                {sellerName}
+              </ModernText>
               {/*(user && user.info) && (
                 <Text style={styles.sellerEmail}>{user.info?.email}</Text>
               )*/}
@@ -176,8 +178,8 @@ export default function ProfileTab({navigation}:any) {
                 }} style={{ flex: 1, borderRadius: 4 }} 
                   disabled={listingStatus == 'all'}>
                   <View>
-                    <Text style={styles.sellerTabValue}>{userProfile?.products ? userProfile.products.length : 0}</Text>
-                    <Text style={styles.sellerTabLabel}>All</Text>
+                    <ModernText variant="titleSmall" weight="bold" align="center">{userProfile?.products ? userProfile.products.length : 0}</ModernText>
+                    <ModernText variant="labelSmall" color="secondary" align="center">All</ModernText>
                   </View>
                 </Button>
                 <Button mode="outlined" buttonColor={theme == 'dark' ? '#000' : '#fff'} onPress={() => {
@@ -185,8 +187,8 @@ export default function ProfileTab({navigation}:any) {
                 }} style={{ flex: 1, borderRadius: 4 }} 
                   disabled={listingStatus == 'review'}>
                   <View>
-                    <Text style={styles.sellerTabValue}>{userProfile ? inReviewCount : 0}</Text>
-                    <Text style={styles.sellerTabLabel}>In Review</Text>
+                    <ModernText variant="titleSmall" weight="bold" align="center">{userProfile ? inReviewCount : 0}</ModernText>
+                    <ModernText variant="labelSmall" color="secondary" align="center">In Review</ModernText>
                   </View>
                 </Button>
                 {/*
@@ -207,15 +209,15 @@ export default function ProfileTab({navigation}:any) {
                   style={{ flex: 1, borderRadius: 4 }}
                   disabled={listingStatus == 'sold'}>
                   <View>
-                    <Text style={styles.sellerTabValue}>{userProfile ? soldCount : 0}</Text>
-                    <Text style={styles.sellerTabLabel}>Sold</Text>
+                    <ModernText variant="titleSmall" weight="bold" align="center">{userProfile ? soldCount : 0}</ModernText>
+                    <ModernText variant="labelSmall" color="secondary" align="center">Sold</ModernText>
                   </View>
                 </Button>
               </View>
             )}
             {(userProfile && userProfile.products.length == 0) && (
               <View style={{ paddingVertical: 16 }}>
-                <Text style={{ textAlign: 'center', marginBottom: 16 }}>No products yet.</Text>
+                <ModernText variant="bodyLarge" color="onSurface" align="center" style={{marginBottom: 16}}>No products yet.</ModernText>
                 <Button mode="contained" onPress={() => {
                   navigation.navigate('CreateProductScreen');
                 }}>Create Product</Button>

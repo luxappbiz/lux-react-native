@@ -4,12 +4,13 @@ import { ProductCardStyles } from '@/constants/RootStyles';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import axios from 'axios';
 import { StyleSheet, ScrollView, Pressable, View } from 'react-native';
-import { ActivityIndicator, Text, IconButton } from 'react-native-paper';
+import { ActivityIndicator, IconButton } from 'react-native-paper';
 
 import ProfileProductCard from '@/components/ProfileProductCard';
 import SkeletonLoader from '@/components/SkeletonLoader';
 import { RefreshControl } from 'react-native-gesture-handler';
 import { UserContext } from '../context/user-context';
+import ModernText from '@/components/ModernText';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'SellerProfileScreen'>;
 
@@ -79,15 +80,15 @@ export default function SellerProfileScreen({route, navigation}:Props) {
         {!loading && (
           <>
             <View style={styles.sellerInfo}>
-              <Text style={styles.sellerName}>{user.name}</Text>
+              <ModernText variant="headlineSmall" weight="bold" color="onSurface">{user.name}</ModernText>
               {(user && user.info) && (
-                <Text style={styles.sellerEmail}>{user.info.email}</Text>
+                <ModernText variant="bodySmall" color="secondary">{user.info.email}</ModernText>
               )}
             </View>
             <View style={styles.sellerTabs}>
               <View style={styles.sellerTab}>
-                <Text style={styles.sellerTabValue}>{user.products?.length}</Text>
-                <Text style={styles.sellerTabLabel}>listed</Text>
+                <ModernText variant="titleSmall" weight="bold" align="center">{user.products?.length}</ModernText>
+                <ModernText variant="labelSmall" color="secondary" align="center">listed</ModernText>
               </View>
             </View>
             {user.products && user.products.map((product:any, i:any)=>{

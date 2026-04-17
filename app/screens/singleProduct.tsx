@@ -4,7 +4,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import axios from 'axios';
 import React, { useLayoutEffect, useEffect, useState, useContext } from 'react';
 import { StyleSheet, ScrollView, View, Image, useWindowDimensions, useColorScheme, Pressable } from 'react-native';
-import { Button, IconButton, Text } from 'react-native-paper';
+import { Button, IconButton } from 'react-native-paper';
 import RenderHTML from 'react-native-render-html';
 import { Ionicons } from '@expo/vector-icons';
 import { SingleProductStyles } from '@/constants/RootStyles';
@@ -15,6 +15,7 @@ import LoadingSpinner from '@/components/LoadingSpinner';
 import ImageSlider from '@/components/ImageSlider';
 import { breakpoints } from '@/constants/Utilities';
 import VehicleDetails from '@/components/VehicleDetails';
+import ModernText from '@/components/ModernText';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'SingleProductScreen'>;
 
@@ -137,15 +138,21 @@ export const SingleProductScreen = ({ route, navigation }: Props) => {
           ]}
         >
           {(product.categories && product?.categories.length) && (
-            <Text style={[
-              styles.category,
-              { color: text_color }
-            ]}>{product?.categories[0].name}</Text>
+            <ModernText
+              variant="labelMedium"
+              weight="semibold"
+              style={{ marginBottom: 4 }}
+            >
+              {product?.categories[0].name}
+            </ModernText>
           )}
-          <Text style={[
-            styles.title,
-            { color: text_color }
-          ]}>{product.name}</Text>
+          <ModernText
+            variant="headlineSmall"
+            weight="bold"
+            style={{ marginBottom: 4 }}
+          >
+            {product.name}
+          </ModernText>
           {(product.author.id != userID) ? (
             <View style={[
               styles.sellerInfo,
@@ -161,8 +168,10 @@ export const SingleProductScreen = ({ route, navigation }: Props) => {
                 <Pressable style={styles.sellerNameConainer} onPress={() => {
                   console.log('Navigate to sellersScreen');
                 }}>
-                  <Text style={{ color: text_color, fontSize: 10 }}>Listed by</Text>
-                  <Text style={{ color: text_color, textTransform: 'capitalize' }}>{product.author.name}</Text>
+                  <ModernText variant="labelSmall" color="onSurface">Listed by</ModernText>
+                  <ModernText variant="bodySmall" weight="semibold" color="onSurface">
+                    {product.author.name}
+                  </ModernText>
                 </Pressable>
                 <Pressable style={{ flexDirection: 'row', columnGap: 8, padding: 8 }} onPress={() => {
                   navigation.navigate('ConversationScreen', {
@@ -171,7 +180,7 @@ export const SingleProductScreen = ({ route, navigation }: Props) => {
                 }}>
                   <Ionicons name="chatbubbles-outline" size={24} color={text_color} />
                   {width >= breakpoints.md && (
-                    <Text style={{ color: text_color }}>Message</Text>
+                    <ModernText variant="bodyMedium">Message</ModernText>
                   )}
                 </Pressable>
               </View>
@@ -186,16 +195,20 @@ export const SingleProductScreen = ({ route, navigation }: Props) => {
               )}
               <View style={styles.sellerInfoConainer}>
                 <View style={styles.sellerNameConainer}>
-                  <Text style={{ fontSize: 10, color: text_color }}>Listed by</Text>
-                  <Text style={{ fontSize: 10, color: text_color }}>You</Text>
+                  <ModernText variant="labelSmall" color="onSurface">Listed by</ModernText>
+                  <ModernText variant="bodySmall" weight="semibold" color="onSurface">You</ModernText>
                 </View>
               </View>
             </View>
           )}
-          <Text style={[
-            SingleProductStyles.price,
-            { color: text_color }
-          ]}>{formatCurrency(product.price)}</Text>
+          <ModernText
+            variant="bodyLarge"
+            weight="bold"
+            color="secondary"
+            style={{ marginBottom: 16 }}
+          >
+            {formatCurrency(product.price)}
+          </ModernText>
           {(product && product?.categories && product?.categories.length) && (
             <>
               {(product?.categories[0].name == 'Vehicles') && (

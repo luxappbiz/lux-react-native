@@ -1,6 +1,5 @@
-import { Text, type TextProps, StyleSheet } from 'react-native';
-
-import { useThemeColor } from '@/hooks/useThemeColor';
+import { type TextProps } from 'react-native';
+import ModernText from './ModernText';
 
 export type ThemedTextProps = TextProps & {
   lightColor?: string;
@@ -9,52 +8,37 @@ export type ThemedTextProps = TextProps & {
 };
 
 export function ThemedText({
-  style,
-  lightColor,
-  darkColor,
   type = 'default',
+  children,
   ...rest
 }: ThemedTextProps) {
-  const color = useThemeColor({ light: lightColor, dark: darkColor }, 'text');
+  // Map old ThemedText types to new ModernText variants
+  const getVariantAndWeight = (type: string) => {
+    switch (type) {
+      case 'title':
+        return { variant: 'headlineLarge' as const, weight: 'bold' as const };
+      case 'subtitle':
+        return { variant: 'headlineSmall' as const, weight: 'bold' as const };
+      case 'defaultSemiBold':
+        return { variant: 'bodyLarge' as const, weight: 'semibold' as const };
+      case 'link':
+        return { variant: 'bodyLarge' as const, weight: 'regular' as const, color: 'tertiary' as const };
+      case 'default':
+      default:
+        return { variant: 'bodyLarge' as const, weight: 'regular' as const };
+    }
+  };
+
+  const { variant, weight, color } = getVariantAndWeight(type);
 
   return (
-    <Text
-      style={[
-        { color },
-        type === 'default' ? styles.default : undefined,
-        type === 'title' ? styles.title : undefined,
-        type === 'defaultSemiBold' ? styles.defaultSemiBold : undefined,
-        type === 'subtitle' ? styles.subtitle : undefined,
-        type === 'link' ? styles.link : undefined,
-        style,
-      ]}
+    <ModernText
+      variant={variant}
+      weight={weight}
+      color={color}
       {...rest}
-    />
+    >
+      {children}
+    </ModernText>
   );
 }
-
-const styles = StyleSheet.create({
-  default: {
-    fontSize: 16,
-    lineHeight: 24,
-  },
-  defaultSemiBold: {
-    fontSize: 16,
-    lineHeight: 24,
-    fontWeight: '600',
-  },
-  title: {
-    fontSize: 32,
-    fontWeight: 'bold',
-    lineHeight: 32,
-  },
-  subtitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-  },
-  link: {
-    lineHeight: 30,
-    fontSize: 16,
-    color: '#0a7ea4',
-  },
-});

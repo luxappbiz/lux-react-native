@@ -1,6 +1,6 @@
 
 import React, { useContext, useEffect, useState } from 'react';
-import { useColorScheme, ScrollView, StyleSheet, Text, View, Linking } from 'react-native';
+import { useColorScheme, ScrollView, StyleSheet, View, Linking } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Button, Card, Divider, TextInput } from 'react-native-paper';
 import axios from 'axios';
@@ -11,6 +11,7 @@ import { UserContext } from '../context/user-context';
 
 import ConfirmModal from '@/components/ConfirmModal';
 import { getCurrentDateTime } from '@/constants/Utilities';
+import ModernText from '@/components/ModernText';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'AccountSettingsScreen'>;
 
@@ -81,7 +82,7 @@ export default function SupportScreen({ route, navigation }: Props) {
   if (loading) {
     return (
       <View style={{ padding: 10 }}>
-        <Text style={{ textAlign: "center" }}>Loading...</Text>
+        <ModernText variant="bodyLarge" color="onSurface" align="center">Loading...</ModernText>
       </View>
     )
   }
@@ -89,27 +90,15 @@ export default function SupportScreen({ route, navigation }: Props) {
     <ScrollView style={styles.container}>
       <View style={{ marginBottom: 16 }}>
         <View>
-          <Text style={[
-            styles.heading,
-            { color: (theme == 'dark' ? '#fff' : '#000') }
-          ]}>Contact Support</Text>
-          <Text style={[
-            styles.paragraph,
-            { color: (theme == 'dark' ? '#fff' : '#000') }
-          ]}>Are you experiencing issues with LUX mobile app, we would love to hear about your experience. Contact our support here luxappbiz@gmail.com or on our website.</Text>
+          <ModernText variant="headlineSmall" weight="bold" color="onSurface">Contact Support</ModernText>
+          <ModernText variant="bodyMedium" color="onSurface" style={{marginTop: 8}}>Are you experiencing issues with LUX mobile app, we would love to hear about your experience. Contact our support here luxappbiz@gmail.com or on our website.</ModernText>
         </View>
         <Button onPress={handleSupportButtonPress} mode="contained">Support Website</Button>
       </View>
       <View style={{ marginBottom: 16 }}>
         <View>
-          <Text style={[
-            styles.heading,
-            { color: (theme == 'dark' ? '#fff' : '#000') }
-          ]}>Delete Account</Text>
-          <Text style={[
-            styles.paragraph, ,
-            { color: (theme == 'dark' ? '#fff' : '#000') }
-          ]}>By clicking 'Delete Account', I agree to delete my account and remove all my personal information and data on LUX mobile app. I understand my user login will no longer work after confirming 'Delete Account'.</Text>
+          <ModernText variant="headlineSmall" weight="bold" color="onSurface">Delete Account</ModernText>
+          <ModernText variant="bodyMedium" color="onSurface" style={{marginTop: 8}}>By clicking 'Delete Account', I agree to delete my account and remove all my personal information and data on LUX mobile app. I understand my user login will no longer work after confirming 'Delete Account'.</ModernText>
         </View>
         <Button onPress={() => {
           setConfirmModalShow(true);

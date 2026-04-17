@@ -1,6 +1,7 @@
 
 import { useContext, useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View, useColorScheme } from 'react-native';
+import { ScrollView, StyleSheet, Text, View, useColorScheme } import ModernText from '@/components/ModernText';
+from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Button, TextInput } from 'react-native-paper';
 import axios from 'axios';

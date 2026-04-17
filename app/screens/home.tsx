@@ -2,12 +2,13 @@ import React from 'react'
 import { RootStackParamList } from '@/constants/RootStackParamList'
 import { createNativeStackNavigator, type NativeStackScreenProps } from '@react-navigation/native-stack'
 import { useState, useContext } from 'react'
-import { useColorScheme, View, Text, StyleSheet } from 'react-native'
+import { useColorScheme, View, StyleSheet } from 'react-native'
 import { IconButton } from 'react-native-paper'
 import { NavigationContainer } from '@react-navigation/native'
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import Ionicons from 'react-native-vector-icons/Ionicons'
 import { createDrawerNavigator } from '@react-navigation/drawer'
+import ModernText from '@/components/ModernText';
 
 import ProfileTab from '../tabs/profile';
 import FavoritesTab from '../tabs/favorites';
@@ -112,9 +113,9 @@ function TabNavigator({ navigation } : any) {
               <Ionicons name={true ? 'chatbubbles' : 'chatbubbles-outline'} color={text_color} size={size} />
               {_userContext?.user?.unread_messages_count > 0 && (
                 <View style={styles.unreadMessages}>
-                  <Text style={[styles.unreadMessagesText, { color: text_color }]}>
+                  <ModernText variant="labelSmall" weight="bold" color="primary">
                     {_userContext.user.unread_messages_count}
-                  </Text>
+                  </ModernText>
                 </View>
               )}
             </View>

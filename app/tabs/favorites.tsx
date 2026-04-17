@@ -1,5 +1,5 @@
 import React, { useCallback, useContext, useEffect, useState } from 'react';
-import { StyleSheet, Pressable, ScrollView, Text, View, useColorScheme, Dimensions } from 'react-native';
+import { StyleSheet, Pressable, ScrollView, View, useColorScheme, Dimensions } from 'react-native';
 import { RefreshControl } from 'react-native-gesture-handler';
 import { Button } from 'react-native-paper';
 import ProductCardFavorite from '@/components/ProductCardFavorite';
@@ -7,6 +7,7 @@ import SkeletonLoader from '@/components/SkeletonLoader';
 import { ProductCardStyles, ProductsListingStyles } from '@/constants/RootStyles';
 import { FavoriteContext } from '../context/favorite-context';
 import { breakpoints } from '@/constants/Utilities';
+import ModernText from '@/components/ModernText';
 
 const { width } = Dimensions.get('window');
 
@@ -34,7 +35,7 @@ export default function FavoritesTab({navigation}:any) {
         )}
         {(!loadingFavorite && favorites.length == 0) && (
           <View style={styles.emptyContainer}>
-            <Text style={{ color: (theme == 'dark' ? '#ffffff' : '#000000') }}>No favorites yet...</Text>
+            <ModernText variant="bodyLarge" color="onSurface">No favorites yet...</ModernText>
           </View>
         )}
         {(!loadingFavorite && favorites.length) && (
